@@ -1,0 +1,54 @@
+\section{Evaluation}
+This section discusses terrain setups during training and evaluation, and evaluation metrics. 
+
+\subsection{Terrain Setups}
+During policy training, we mix rigid contact model simulated by IsaacLab's default physics engine and our soft contact model so that the policy experience both rigid and soft terrain. 
+We employ extensive terrain parameter randomization and terrain curriculum to train a robust policy. 
+During policy evaluation, we leverage two types of terrains: (i) soft terrain simulated by 3D RFT with multiple terrain stiffness and (ii) soft terrain simulated by material point method (MPM). 
+As for the first terrain, we analyze the policy's adaptive behaviors when stepping onto terrain with variable terrain parameters. 
+As for the second terrain, we evaluate the policy's generalizability to higher-fidelity granular terrain model that is not used during policy training.
+
+% As shown in the left side of Fig.~\ref{fig:terrain-setup}, we simualte 3D RFT soft terrain with variable terrain parameters by linearly decaying material parameters with respect to the robot's base position. 
+We simualte 3D RFT soft terrain with variable terrain parameters by linearly decaying material parameters with respect to the robot's base position. 
+As robot traverses every $4$m, we decrease internal coefficient of friction, surface friction, and the material by $\tfrac{\text{param}_\text{ub} - \text{param}_\text{lb}}{\text{terrain level}}$ where we use $4$ terrain levels. 
+% The right side of Fig.~\ref{fig:terrain-setup} presents high-fidelity granular terrain simulated by MPM. 
+To simulate high-fidelity grain dynamics, we leverage implicit MPM solver and mujoco warp implemented in nividia newton~\cite{newton_physics}, the state-of-the-art multi-physics simulator. 
+We implemented custom solver coupling mechanism as the current version of newton simulator does not consider the force interaction between mujoco warp and implicit MPM. 
+Solver coupling works by retrieving contact impulse calculated by MPM solver, converting contact impulse into contact wrench, and applying back transformed contact wrench to the intruder (in this case, robot's foot). 
+Furthermore, when stepping implicit MPM, we approximate foot collision geometry as cuboid and assume each foot of biped holds half of robot's total mass as using the feet mass did not yield large enough contact force to support robot's mass. 
+% \begin{figure}[t]
+%     \centering
+%     % Remove inter-column space
+%     \setlength{\tabcolsep}{0pt}%
+%     \hspace{0pt}%
+%     % First minipage (left figure)
+%     \begin{minipage}[t]{0.5\linewidth}
+%         \includegraphics[width=\linewidth]{Figures_draft/Evaluation/isaac_rft_mid_stiffness.pdf}
+%         \label{fig:rl-action-inv-pyramid}
+%     \end{minipage}%  <-- THIS % IS CRITICAL (removes whitespace between minipages)
+%     \begin{minipage}[t]{0.5\linewidth}
+%         \includegraphics[width=\linewidth]{Figures_draft/Evaluation/newton_mpm.pdf}
+%         \label{fig:rl-action-slip-terrain}
+%     \end{minipage}
+%     \vspace{-3mm}
+%     \caption{
+%     The figure ilustrates soft terrain used during policy evaluation. 
+%     Left figure represents 3D RFT soft terrain with varying terrain parameters and the right figure depicts high-fidelity grain simulation by using MPM solver. 
+%     }
+%     \label{fig:terrain-setup}
+%     \vspace{-5.5mm}
+% \end{figure}
+
+\subsection{Evaluation Metrics}
+We use success rate (SR), velocity/orientation tracking accuracy $e^v, e^{\theta_z}$ as metrics with a thorough analysis of the action outputs.
+The success rate is measured by running $100$ episodes and counting the number of trials that succeed in reaching the end of a terrain.
+An episode is counted a failure if the robot violates height constraints ($p_z \geq 0.2 \, \text{m}$), orientation constraints ($\theta_x,\theta_y \in (-\tfrac{\pi}{4}, \tfrac{\pi}{4}) \, \text{rad}$), or fails to reach the end of the terrain within $10$ s.
+Tracking accuracy is measured as the absolute error of the base velocity, which evaluates the policy’s command tracking, with episodes run for $6$ s.
+
+% Talks about evaluation procedure.
+% \begin{itemize}
+%     \item Evaluation metrics: tracking accuracy, cost of transport
+%     \item Evaluation task: straight walking, circular path tracking, running, jumping
+%     \item Terrain in sim2sim task: basalt, beach, poppy seed in MPM 
+%     \item Terrain in hardware experiment: basalt, beach, poppy seed. 
+% \end{itemize}

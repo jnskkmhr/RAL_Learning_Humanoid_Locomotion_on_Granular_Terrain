@@ -1,0 +1,79 @@
+% \begin{figure}[t]
+% \vspace{0.1cm}
+% \centerline{\includegraphics[width=1.\linewidth]{Figures/Traversability_for_Bipedal_Robots/terrain_types_figure.pdf}}
+% \caption{Randomly generated rough terrains in MuJoCo for training data collection and instability analysis.}
+% \label{fig:data collection}
+% \vspace{-0.5\baselineskip}
+% \end{figure}
+
+\section{Instability learning for safe bipedal navigation planning}\label{sec: Instability learning for safe bipedal navigation planning}
+\subsection{Instability and Fallover Prediction}\label{sec:Instability and Fallover Prediction}
+To identify an effective self-supervised signal to train our learning-based traversability estimator specifically for bipedal navigation, we begin by analyzing various locomotion features for their correlations to fallover risk in bipedal locomotion. We collect walking data from Digit in MuJoCo simulator on randomly generated rough terrains with varying geometries, such as slopes, bumps, and surface roughness \Removed{roughness—as shown in Fig. \ref{fig:data collection}}. Digit is controlled using a terrain-aware ALIP controller \cite{shamsah2024terrain} commanded via random linear and angular velocities. The collected data is then parsed into gait cycles, and locomotion features are computed as the Root-Mean-Square (RMS) of raw signals per cycle. Each gait cycle is then labeled with a fallover event: 1 if a fall occurs within two subsequent steps, and 0 otherwise. \revision{All candidate features are normalized by their RMS during in-place stepping on flat ground prior to correlation analysis and training.}
+
+
+With this data, we evaluate the correlation between each feature and fallover events via logistic regression. Table~\ref{tab:instab2fallover} summarizes the results using McFadden’s $R^2$~\cite{mcfadden2021quantitative} and AUC-ROC score~\cite{hanley1982meaning}, where $R^2$ around 0.4 and a score close to 1 generally indicates a strong relationship. While features commonly used in grounded mobile robots, such as IMU signals and traction, show acceptable correlations, the \Removed{body-to-stance-foot angle} \revision{body-to-stance-foot angle (BSFA)} described in Fig. \ref{fig:overview} leads to better prediction accuracy \revision{(we refer to the per-cycle RMS as \emph{BSFA instability})}. This result is reasonable because the bipedal robot counteracts its body perturbation by placing its foot further from the body to increase control authority~\cite{gibson2022terrain}. Based on this finding, we adopt the \Removed{body-to-stance-foot angle} \revision{BSFA} as the supervisory signal for training our traversability estimation network to predict bipedal instability.
+
+\subsection{Learning Instability}
+We aim to predict the \Removed{body-to-stance-foot angle instability} \revision{BSFA instability} from the terrain and the robot state. In this work, we represent the geometrical features of the environment using a 2.5D elevation map \cite{miki2022elevation}. For the robot state, many components such as instant joint values are highly time-varying and hence difficult to consider as decision variables in planning. However, other states, such as yaw orientation and velocity action commands, are relatively less time-varying and play a critical role when the learned traversability is later exploited in planning. Hence, we define our instability estimation model as follows:
+\begin{align}
+    \delta = p_{\theta_{\delta}}(m_{\rm ego}, a), \label{eq:instability}
+\end{align}
+where $p_{\theta_{\delta}}(\cdot)$ is the target function to learn the relationship between $m_{\rm ego}$ and $a$, and the instability metric $\delta$. More specifically, $m_{\rm ego}$ is a 0.64 m $\times$ 0.64 m \Removed{robo-centric} \revision{robot-centric} (robot yaw-aligned) elevation map patch. $a$ is a command vector \Removed{$(v,w)$} $(v,w)^T$ with linear velocity $v$ and angular velocity $w$. \revision{We model $\delta$ as a Gaussian distribution with mean $\hat{\delta}$ and standard deviation $\sigma$, where $\sigma$ represents the aleatoric uncertainty arising from perception noise and unmodeled effects of instantaneous joint and robot states, and is subsequently used for risk-sensitive planning.}
+
+\begin{table}[!t]
+\vspace{0.1cm}
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.2}
+    \centering
+    \caption{Comparison of McFadden's $R^2$ and AUC-ROC scores for various locomotion features, evaluating their effectiveness in predicting fallover risk. The highest values in each column are shown in bold.}
+    \label{tab:instab2fallover}
+    {\small
+\begin{tabular}{c|cc}
+\hline
+ & McFadden's $R^2$
+ & AUC-ROC
+  \\ \hline
+ \begin{tabular}[c]{@{}c@{}}Energy (Control Effort) \cite{gan2022energy}\end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.184 \end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.784 \end{tabular}\\ \hline
+ \begin{tabular}[c]{@{}c@{}}IMU (PSD) \cite{castro2023does}\end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.217 \end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.837 \end{tabular}\\ \hline
+ \begin{tabular}[c]{@{}c@{}}Traction \cite{cai2023probabilistic, frey2023fast}\end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.097 \end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.770 \end{tabular}\\ \hline
+ \begin{tabular}[c]{@{}c@{}}Tangential/Normal Force Ratio\end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.016 \end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.806 \end{tabular}\\ \hline
+ \begin{tabular}[c]{@{}c@{}}Center of Pressure (x-dir)\end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.025 \end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.859 \end{tabular}\\ \hline
+ \begin{tabular}[c]{@{}c@{}}Center of Pressure (y-dir) \end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.059 \end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} 0.879 \end{tabular}\\ \hline
+ Body-to-stance-foot angle (Ours)
+ & \begin{tabular}[c]{@{}c@{}} \textbf{0.356} \end{tabular}
+ & \begin{tabular}[c]{@{}c@{}} \textbf{0.906} \end{tabular}\\ \hline
+\end{tabular}}
+\vspace{-0.5\baselineskip}
+\end{table}
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{Figures/NeuralNetwork/travformer.pdf}
+\caption{\Removed{Our TravFormer architecture} \revision{TravFormer architecture combines} convolutional feature extraction with attention mechanisms to predict terrain traversability metrics for bipedal locomotion. The model processes a height-adjusted elevation map patch $m_{\rm ego}$ representing local terrain and a command vector $a = [v,\omega]^T$. During training, the model uses robot-centric map patches \Removed{centered around} \revision{centered on} the robot. At planning time, the global terrain map is divided into multiple local patches, which are processed in batch.}
+\label{fig:travformer}
+\vspace{-0.5\baselineskip}
+\end{figure}
+
+To model this function, we propose \textit{TravFormer}, a neural network architecture specifically designed for traversability estimation of bipedal locomotion, as shown in Fig. \ref{fig:travformer}. TravFormer leverages a ResNet-18 backbone~\cite{renset} for terrain feature extraction and incorporates attention mechanisms~\cite{attn_is_all_u_need} to focus on stability-critical aspects of the terrain while enabling context-aware integration of the command inputs. The Transformer Decoder treats command embeddings as queries and terrain features as keys/values to generate the final traversability predictions. \Removed{In addition to the mean of instability, we also estimate the uncertainty of the prediction to implicitly reflect the uncertainty induced potentially by the unmodeled robot dynamics. However, as uncertainty serves as a dependent variable to the instability prediction, optimizing the instability and uncertainty simultaneously usually leads to unstable training~\cite{tlio}. Therefore, we adopt the two-phase sequential training strategy from~\cite{tlio} to address this training issue.} \revision{We use a two-phase schedule for stable joint optimization of $\hat{\delta}$ and $\sigma$, inspired from~\cite{tlio}} 
+
+\textbf{Phase 1 - Mean Squared Error (MSE) Training:}
+\Removed{In the initial phase, we train the network to minimize the MSE between predicted and ground truth values for instability.} \revision{In the initial phase, we train the network to minimize the MSE between the network prediction of BSFA instability and the labels collected in section~\ref {sec:Instability and Fallover Prediction}.} 
+We train for 10 epochs during this phase, which we find sufficient to establish a strong foundation to ensure convergence for the subsequent uncertainty learning.
+
+\textbf{Phase 2 - Gaussian Negative Log-Likelihood (NLL) Training~\cite{kendall2017uncertainties}}: After initializing with weights from the MSE phase, we extend the network with an additional output head to predict both the mean $\hat{\delta}$ and standard deviation. \Removed{The network is trained to minimize the negative log-likelihood of the ground truth values under a Gaussian distribution:} \revision{The network is trained to match the predicted BSFA instability distribution with the label distribution under a Gaussian assumption:} 
+\begin{equation}
+\mathcal{L}_{\text{GaussianNLL}} = \frac{1}{N}\sum_{i=1}^{N}\left[\frac{(\hat{\delta}_i - \delta_i)^2}{2\exp(2\log\sigma_i)} + \log\sigma_i\right],
+\end{equation}
+where $N$ is the total number of samples in a batch and ${\delta}$ \Removed{ represents ground truth instability.} \revision{denotes the BSFA instability label collected in Section~\ref{sec:Instability and Fallover Prediction}}.

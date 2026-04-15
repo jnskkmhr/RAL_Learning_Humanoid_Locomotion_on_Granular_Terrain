@@ -1,0 +1,195 @@
+\documentclass[letterpaper, 10 pt, journal, twoside]{IEEEtran}
+
+
+%\usepackage{graphics} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+%\usepackage{amsmath} % assumes amsmath package installed
+%\usepackage{amssymb}  % assumes amsmath package installed
+%original usepackage
+\usepackage{cite}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{graphicx}
+% \usepackage{subfloat}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{verbatim} 
+\usepackage{mathrsfs}
+% \usepackage{subfigure}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{empheq}
+\usepackage{lipsum}
+\usepackage{comment}
+\usepackage{mathtools, cuted}
+\usepackage{bm}
+\let\proof\relax
+\let\endproof\relax
+\usepackage{amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=black,bookmarks=false,hypertexnames=true]{hyperref} 
+\usepackage[textsize=tiny]{todonotes}
+\usepackage[font=footnotesize,skip=4pt]{caption}
+\usepackage{etoolbox}
+\apptocmd{\thebibliography}{\scriptsize}{}{}
+
+\IEEEoverridecommandlockouts
+% \overrideIEEEmargins
+
+
+
+\setlength {\marginparwidth }{2cm} 
+\newcommand{\revision}[1]{\textcolor{blue}{#1}}
+                                                
+\newcommand*{\Revised}{\textcolor{black}}
+\usepackage{soul}
+\newcommand{\vg}[1]{\bm{#1}}
+\renewcommand{\v}[1]{\mathbf{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem*{definition*}{Definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\makeatletter
+\newenvironment{formulation}[1][htb]{%
+    \renewcommand{\ALG@name}{Formulation}% Update algorithm name
+   \begin{algorithm}[#1]%
+  }{\end{algorithm}}
+\makeatother
+
+
+% For comments
+\newcommand{\yash}[1]{\textbf{\textcolor{WildStrawberry}{[Lu: #1]}}}
+\newcommand{\ye}[1]{\textbf{\textcolor{brickRed}{Ye: #1}}}
+\newcommand{\junnosuke}[1]{\textbf{\textcolor{blue}{#1}}}
+\newcommand{\insertfig}{\includegraphics[width=\linewidth, height=100pt]{example-image}}% define the image
+
+
+
+
+
+\newtheorem{rem}{Remark}
+
+
+\begin{document}
+\title{Learning Terrain-Adaptive Humanoid Locomotion on Granular Terrain}
+
+\author{Junnosuke Kamohara$^{1}$, 
+        Feiyang Wu$^{1}$, 
+        Ning An Zong$^{1}$, 
+        Cheng-Yuan Li$^{1}$, \\
+        Yashwanth Nakka$^{1}$, 
+        Seth Hutchinson$^{2}$, 
+        Ye Zhao$^{1}$%
+% \author{Anonymous Author(s)%
+% \thanks{This work was supported by NSF IIS-1924978, Georgia Tech Research Institute IRAD Grant.}
+% \thanks{Manuscript received: Jun, 15, 2025; Revised Oct, 23, 2025; Accepted Nov, 19, 2025.}%
+% \thanks{This paper was recommended for publication by
+% Editor Abderrahmane Kheddar upon evaluation of the Associate Editor and
+% Reviewers’ comments. This work was supported in part by the Office of Naval Research under Grant N000142312223; in part by the National Science Foundation (NSF) under Grant CMMI-2144309, and Grant FRR-2328254; and in part by United States Department of Agriculture (USDA) under Grant 2023-67021-41397.}%
+% \vspace{-0.5\baselineskip}
+\thanks{$^{1}$Institute for Robotics and Intelligent Machines, Georgia Institute of Technology, Atlanta, GA 30332, USA 
+        {\tt\footnotesize \{jkamohara3, feiyangwu, nzong8, cli895, ynakka3, yezhao\}@gatech.edu}
+        }%
+\thanks{$^{2}$Northeastern University, 360 Huntington Ave, Boston, MA 02115, USA 
+        {\tt\footnotesize s.hutchinson@northeastern.edu}
+        }%
+
+\thanks{Digital Object Identifier (DOI): see top of this page.}
+}
+
+
+% \markboth{IEEE Robotics and Automation Letters. Preprint Version.}
+% {Yoon \MakeLowercase{\textit{et al.}}: STATE-NAV: Stability-Aware Traversability Estimation for Bipedal Navigation on Rough Terrain} 
+
+
+
+
+
+
+\IEEEaftertitletext{\vspace{-8\baselineskip}}
+\maketitle
+%% The following lines are needed for disabling headers
+% \thispagestyle{empty}
+% \pagestyle{empty}
+
+\begin{strip}
+  \centering
+  \IEEEaftertitletext{\vspace{-5.2\baselineskip}}
+% \includegraphics[width=0.96\textwidth]{Figures/Introduction/teaser-compressed.pdf}
+%   \captionof{figure}{Overall diagram of the proposed traversability estimation and the navigation framework. A transformer-based bipedal instability estimator, \textit{TravFormer}, is trained using body-to-stance-foot angle (BSFA) instability as a self-supervised signal to generate stability-aware command velocity map from the geometric representation of the environment. This map is further used by a hierarchically integrated TravRRT* global planner and MPC local planner for safe navigation.}
+%   % \ye{[can we add the keyword "risk sensitive" somewhere in the figure?]}
+%   \label{fig:overview}
+%   \vspace{-1\baselineskip}
+\end{strip}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{abstract}
+Humanoid locomotion on deformable granular terrain such as sand and loose soil remains a significant challenge due to the complex multi-phase dynamics of the granular media. 
+Existing approaches either ignore granular dynamics or incorporate simplified one-dimensional force models that rely on heuristic tangential force models. 
+In this work, we present a reinforcement learning framework for humanoid locomotion on granular terrain that integrates a self-contained three-dimensional granular contact model based on resistive force theory (RFT) into the policy training pipeline. 
+Our solver produces the full three-dimensional contact wrench directly from 3D RFT, eliminating the need for separate tangential force heuristics. 
+We implement the contact model as a GPU-accelerated plugin to NVIDIA IsaacLab, enabling efficient large-scale parallel training. 
+Simulation experiments demonstrate that policies trained with our soft contact model achieve substantially higher success rates and tracking accuracy on granular terrain compared to baselines trained with rigid contact. 
+We further validate our approach through hardware experiments using the Unitree G1 humanoid robot across diverse real-world granular terrain including gravel, basalt, and soft beach sand. 
+To the best of our knowledge, this is the first demonstration of humanoid running on real-world granular terrain.
+\end{abstract}
+
+
+\begin{IEEEkeywords}
+Humanoids, legged robots, granular terrain.
+\end{IEEEkeywords}
+\vspace{-0.1in}
+
+\input{First_draft/Introduction}
+\input{First_draft/Related_Works}
+\input{First_draft/Method.tex}
+\input{First_draft/Evaluation}
+\input{First_draft/Experimental_Results}
+\input{First_draft/Conclusion_and_Future_Works}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \section*{APPENDIX}
+
+% \subsection{Equimomental Ellipsoids}
+% Add partial derivatives computed by MATLAB if we have enough space.
+
+% \subsection{Linear Time Varying MPC Dense QP Formulation}
+
+
+%\section*{ACKNOWLEDGMENT}
+
+%The preferred spelling of the word ÒacknowledgmentÓ in America is without an ÒeÓ after the ÒgÓ. Avoid the stilted expression, ÒOne of us (R. B. G.) thanks . . .Ó  Instead, try ÒR. B. G. thanksÓ. Put sponsor acknowledgments in the unnumbered footnote on the first page.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%put external references inside 
+
+\let\secfnt\undefined
+\newfont{\secfnt}{ptmb8t at 10pt}
+
+\bibliographystyle{IEEEtran}
+% \bibliographystyle{./bibliography/IEEEtran}
+\bibliography{./bibliography/reference}
+
+
+
+\end{document}

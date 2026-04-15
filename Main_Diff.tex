@@ -1,0 +1,181 @@
+\documentclass[lettersize,journal]{IEEEtran}  % 
+
+
+% \IEEEoverridecommandlockouts                       
+% \overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+
+
+%\usepackage{graphics} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+%\usepackage{amsmath} % assumes amsmath package installed
+%\usepackage{amssymb}  % assumes amsmath package installed
+%original usepackage
+\usepackage{cite}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{graphicx}
+% \usepackage{subfloat}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{verbatim} 
+\usepackage{mathrsfs}
+% \usepackage{subfigure}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{empheq}
+\usepackage{lipsum}
+\usepackage{comment}
+\usepackage{mathtools, cuted}
+\usepackage{bm}
+\let\proof\relax
+\let\endproof\relax
+\usepackage{amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=black,bookmarks=false,hypertexnames=true]{hyperref} 
+\usepackage[textsize=tiny]{todonotes}
+\usepackage[font=footnotesize,skip=4pt]{caption}
+\usepackage{etoolbox}
+\usepackage[normalem]{ulem} % for \sout
+
+\apptocmd{\thebibliography}{\scriptsize}{}{}
+
+%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\setlength {\marginparwidth }{2cm} 
+\newcommand{\revision}[1]{\textcolor{blue}{#1}}
+\newcommand{\Removed}[1]{\textcolor{red}{\sout{#1}}}
+
+                                                
+\newcommand*{\Revised}{\textcolor{black}}
+\usepackage{soul}
+\newcommand{\vg}[1]{\bm{#1}}
+\renewcommand{\v}[1]{\mathbf{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem*{definition*}{Definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\makeatletter
+\newenvironment{formulation}[1][htb]{%
+    \renewcommand{\ALG@name}{Formulation}% Update algorithm name
+   \begin{algorithm}[#1]%
+  }{\end{algorithm}}
+\makeatother
+
+
+% For comments
+\newcommand{\lu}[1]{\textbf{\textcolor{WildStrawberry}{[Lu: #1]}}}
+\newcommand{\ye}[1]{\textbf{\textcolor{brickRed}{Ye: #1}}}
+\newcommand{\ziwon}[1]{\textbf{\textcolor{blue}{#1}}}
+\newcommand{\lawrence}[1]{\textbf{\textcolor{cyan}{Lawrence: #1}}}
+\newcommand{\insertfig}{\includegraphics[width=\linewidth, height=100pt]{example-image}}% define the image
+
+
+
+
+
+\newtheorem{rem}{Remark}
+
+
+\begin{document}
+\title{[Diff] STATE-NAV: Stability-Aware Traversability Estimation for Bipedal Navigation on Rough Terrain}
+
+% \author{Ziwon Yoon$^{1}$, Lawrence Y. Zhu$^{1}$, Lu Gan$^{1}$, and Ye Zhao$^{1}$%
+\author{Anonymous Author(s)%
+
+% \thanks{This work was supported by NSF IIS-1924978, Georgia Tech Research Institute IRAD Grant.} %Use only for final RAL version
+% \thanks{$^{1}$Institute for Robotics and Intelligent Machines, Georgia Institute of Technology, Atlanta, GA 30332, USA 
+%         {\tt\footnotesize \{zyoon6, lawrencezhu, lgan, yezhao\}@gatech.edu}
+%         }%
+%\thanks{Digital Object Identifier (DOI): see top of this page.}
+}
+
+
+
+% \markboth{IEEE Robotics and Automation Letters.}
+% {Yoon \MakeLowercase{\textit{et al.}}: STATE-NAV: Stability-Aware Traversability Estimation for Bipedal Navigation over Rough Terrain} 
+
+
+
+
+\IEEEaftertitletext{\vspace{-4\baselineskip}}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{strip}
+  \centering
+  % Lawrence: the spacing with authors' name needs to be modified above: \IEEEaftertitletext{\vspace{-5.2\baselineskip}}
+\includegraphics[width=\textwidth]{Figures/Introduction/Teaser_v13.pdf}
+  \captionof{figure}{Overall diagram of the proposed traversability estimation and the navigation framework. A transformer-based bipedal instability estimator, \textit{TravFormer}, is trained using body-to-stance-foot angle as a self-supervised signal to generate stability-aware command velocity map from the geometric representation of the environment. This map is further used by a hierarchically integrated TravRRT* global planner and MPC local planner to safely navigate over diverse rough terrain.}
+  % \ye{[can we add the keyword "risk sensitive" somewhere in the figure?]}
+  \label{fig:overview}
+  \vspace{-0.5\baselineskip}
+\end{strip}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{abstract}
+Bipedal robots have advantages in maneuvering human-centered environments, but face greater failure risk compared to other stable mobile plarforms such as wheeled or quadrupedal robots. While learning-based traversability has been widely studied for these platforms, bipedal traversability has instead relied on manually designed rules with limited consideration of locomotion stability on rough terrain. In this work, we present the first learning-based traversability estimation and risk-sensitive navigation framework for bipedal robots operating in diverse, uneven environments. TravFormer, a transformer-based neural network, is trained to predict bipedal instability with uncertainty, enabling risk-aware and adaptive planning. Based on the network, we define traversability as stability-aware command velocity—the fastest command velocity that keeps instability below a user-defined limit. This velocity-based traversability is integrated into a hierarchical planner that combines traversability-informed Rapid Random Tree Star (TravRRT*) for time-efficient planning and Model Predictive Control (MPC) for safe execution. We validate our method in MuJoCo simulation and \revision{the real world}, demonstrating improved navigation performance, with enhanced robustness and time efficiency across varying terrains compared to existing methods. Project page: \href{https://state-nav.github.io/statenav/}{\textcolor{blue}{https://state-nav.github.io/statenav/}}
+\end{abstract}
+
+
+\begin{IEEEkeywords}
+Humanoids, legged robots, traversability, navigation, model predictive control, stability.
+\end{IEEEkeywords}
+\vspace{-0.1in}
+
+\input{Diff_sources/Introduction_Diff.tex}
+\input{Diff_sources/Related_Works_Diff.tex}
+\input{Diff_sources/Traversability_for_Bipedal_Locomotion_Diff.tex}
+\input{Diff_sources/Path_Planning_Diff.tex}
+\input{Diff_sources/Experimental_Results_Diff.tex}
+\input{Diff_sources/Conclusion_and_Future_Works_Diff.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \section*{APPENDIX}
+
+% \subsection{Equimomental Ellipsoids}
+% Add partial derivatives computed by MATLAB if we have enough space.
+
+% \subsection{Linear Time Varying MPC Dense QP Formulation}
+
+
+%\section*{ACKNOWLEDGMENT}
+
+%The preferred spelling of the word ÒacknowledgmentÓ in America is without an ÒeÓ after the ÒgÓ. Avoid the stilted expression, ÒOne of us (R. B. G.) thanks . . .Ó  Instead, try ÒR. B. G. thanksÓ. Put sponsor acknowledgments in the unnumbered footnote on the first page.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%put external references inside 
+
+\let\secfnt\undefined
+\newfont{\secfnt}{ptmb8t at 10pt}
+
+\bibliographystyle{IEEEtran}
+% \bibliographystyle{./bibliography/IEEEtran}
+\bibliography{./bibliography/external_ref}
+
+
+
+\end{document}

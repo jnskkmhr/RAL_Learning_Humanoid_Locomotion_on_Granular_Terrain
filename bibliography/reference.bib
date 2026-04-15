@@ -1,0 +1,443 @@
+###############################
+# Bipedal Locomotion in general
+###############################
+
+@article{gu2025humanoid,
+  title={Humanoid locomotion and manipulation: Current progress and challenges in control, planning, and learning},
+  author={Gu, Zhaoyuan and Li, Junheng and Shen, Wenlan and Yu, Wenhao and Xie, Zhaoming and McCrory, Stephen and Cheng, Xianyi and Shamsah, Abdulaziz and Griffin, Robert and Liu, C Karen and others},
+  journal={IEEE/ASME Transactions on Mechatronics},
+  year={2025}
+}
+
+@article{krotkov2018darpa,
+  title={The {DARPA} robotics challenge finals: Results and perspectives},
+  author={Krotkov, Eric and Hackett, Douglas and Jackel, Larry and Perschbacher, Michael and Pippine, James and Strauss, Jesse and Pratt, Gill and Orlowski, Christopher},
+  journal={The DARPA robotics challenge finals: Humanoid robots to the rescue},
+  pages={1--26},
+  year={2018},
+  publisher={Springer}
+}
+
+
+################
+# Granular model 
+################
+
+% -- dem
+@article{zhang2024chrono,
+  title={Chrono DEM-Engine: A Discrete Element Method dual-GPU simulator with customizable contact forces and element shape},
+  author={Zhang, Ruochun and Tagliafierro, Bonaventura and Vanden Heuvel, Colin and Sabarwal, Shlok and Bakke, Luning and Yue, Yulong and Wei, Xin and Serban, Radu and Negru{\c{t}}, Dan},
+  journal={Computer Physics Communications},
+  volume={300},
+  pages={109196},
+  year={2024},
+  publisher={Elsevier}
+}
+
+% -- mpm
+@article{daviet2016semi,
+  title={A semi-implicit material point method for the continuum simulation of granular materials},
+  author={Daviet, Gilles and Bertails-Descoubes, Florence},
+  journal={ACM Transactions on Graphics (TOG)},
+  volume={35},
+  number={4},
+  pages={1--13},
+  year={2016},
+  publisher={ACM New York, NY, USA}
+}
+
+% -- elastic model 
+@article{leesoft,
+  title={Soft Contact Model for Robust Locomotion of Legged Robots},
+  author={Lee, Yong-Hoon and Kim, Keuntae and Park, Jaehyun and Park, Chung Hyuk and Park, Hae-Won}
+}
+@article{lynch2020soft,
+  title={The soft-landing problem: Minimizing energy loss by a legged robot impacting yielding terrain},
+  author={Lynch, Daniel J and Lynch, Kevin M and Umbanhowar, Paul B},
+  journal={IEEE Robotics and Automation Letters},
+  volume={5},
+  number={2},
+  pages={3658--3665},
+  year={2020},
+  publisher={IEEE}
+}
+@article{lynch2024efficient,
+  title={Efficient, responsive, and robust hopping on deformable terrain},
+  author={Lynch, Daniel J and Pusey, Jason L and Gart, Sean W and Umbanhowar, Paul B and Lynch, Kevin M},
+  journal={IEEE Transactions on Robotics},
+  volume={41},
+  pages={782--800},
+  year={2024},
+  publisher={IEEE}
+}
+@article{ding2013foot,
+  title={Foot--terrain interaction mechanics for legged robots: Modeling and experimental validation},
+  author={Ding, Liang and Gao, Haibo and Deng, Zongquan and Song, Jianhu and Liu, Yiqun and Liu, Guangjun and Iagnemma, Karl},
+  journal={The International Journal of Robotics Research},
+  volume={32},
+  number={13},
+  pages={1585--1606},
+  year={2013},
+  publisher={SAGE Publications Sage UK: London, England}
+}
+@inproceedings{vasilopoulos2014compliant,
+  title={Compliant terrain legged locomotion using a viscoplastic approach},
+  author={Vasilopoulos, Vasileios and Paraskevas, Iosif S and Papadopoulos, Evangelos G},
+  booktitle={2014 IEEE/RSJ International Conference on Intelligent Robots and Systems},
+  pages={4849--4854},
+  year={2014},
+  organization={IEEE}
+}
+
+% -- RFT
+@article{li2013terradynamics,
+  title={A terradynamics of legged locomotion on granular media},
+  author={Li, Chen and Zhang, Tingnan and Goldman, Daniel I},
+  journal={science},
+  volume={339},
+  number={6126},
+  pages={1408--1412},
+  year={2013},
+  publisher={American Association for the Advancement of Science}
+}
+
+@article{agarwal2021surprising,
+  title={Surprising simplicity in the modeling of dynamic granular intrusion},
+  author={Agarwal, Shashank and Karsai, Andras and Goldman, Daniel I and Kamrin, Ken},
+  journal={Science advances},
+  volume={7},
+  number={17},
+  pages={eabe0631},
+  year={2021},
+  publisher={American Association for the Advancement of Science}
+}
+
+@article{treers2021granular,
+  title={Granular resistive force theory implementation for three-dimensional trajectories},
+  author={Treers, Laura K and Cao, Cyndia and Stuart, Hannah S},
+  journal={IEEE Robotics and Automation Letters},
+  volume={6},
+  number={2},
+  pages={1887--1894},
+  year={2021},
+  publisher={IEEE}
+}
+
+@article{agarwal2023mechanistic,
+  title={Mechanistic framework for reduced-order models in soft materials: Application to three-dimensional granular intrusion},
+  author={Agarwal, Shashank and Goldman, Daniel I and Kamrin, Ken},
+  journal={Proceedings of the National Academy of Sciences},
+  volume={120},
+  number={4},
+  pages={e2214017120},
+  year={2023},
+  publisher={National Academy of Sciences}
+}
+
+#######################################
+# granular physics as constraint in MBC
+#######################################
+
+@inproceedings{xiong2017stability,
+  title={A stability region criterion for flat-footed bipedal walking on deformable granular terrain},
+  author={Xiong, Xiaobin and Ames, Aaron D and Goldman, Daniel I},
+  booktitle={2017 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages={4552--4559},
+  year={2017},
+  organization={IEEE}
+}
+@inproceedings{gosyne2018bipedial,
+  title={Bipedial locomotion up sandy slopes: Systematic experiments using zero moment point methods},
+  author={Gosyne, Jonathan R and Hubicki, Christian M and Xiong, Xiaobin and Ames, Aaron D and Goldman, Daniel I},
+  booktitle={2018 IEEE-RAS 18th International Conference on Humanoid Robots (Humanoids)},
+  pages={994--1001},
+  year={2018},
+  organization={IEEE}
+}
+
+# granular physics as robot dynamics 
+@inproceedings{hubicki2016tractable,
+  title={Tractable terrain-aware motion planning on granular media: An impulsive jumping study},
+  author={Hubicki, Christian M and Aguilar, Jeff J and Goldman, Daniel I and Ames, Aaron D},
+  booktitle={2016 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages={3887--3892},
+  year={2016},
+  organization={IEEE}
+}
+@article{chang2020learning,
+  title={Learning terrain dynamics: A gaussian process modeling and optimal control adaptation framework applied to robotic jumping},
+  author={Chang, Alexander H and Hubicki, Christian M and Aguilar, Jeffrey J and Goldman, Daniel I and Ames, Aaron D and Vela, Patricio A},
+  journal={IEEE Transactions on Control Systems Technology},
+  volume={29},
+  number={4},
+  pages={1581--1596},
+  year={2020},
+  publisher={IEEE}
+}
+
+@ARTICLE{godon2025mud,
+  author={Godon, Simon and Prados, Carlos and Chemori, Ahmed and Ristolainen, Asko and Kruusmaa, Maarja},
+  journal={IEEE/ASME Transactions on Mechatronics}, 
+  title={Walking in Mud: Modeling, Control, and Experiments of Quadruped Locomotion}, 
+  year={2025},
+  volume={30},
+  number={6},
+  pages={6107-6118},
+  keywords={Legged locomotion;Robots;Quadrupedal robots;Force;Foot;Trajectory;Torque;Jacobian matrices;Vectors;Stability criteria;Control architecture;experiments;legged robotics;mud;yielding grounds},
+  doi={10.1109/TMECH.2025.3560588}}
+
+@ARTICLE{chen2025sand,
+  author={Chen, Xunjie and Huang, Xinyan and Yi, Jingang and Shan, Jerry W. and Liu, Tao},
+  journal={IEEE/ASME Transactions on Mechatronics}, 
+  title={A Dynamic Foot–Terrain Interaction Model for Biped Walking on Granular Media}, 
+  year={2025},
+  volume={},
+  number={},
+  pages={1-9},
+  keywords={Jamming;Media;Foot;Robots;Force;Computational modeling;Solid modeling;Shape;Legged locomotion;Strain;Foot–terrain interactions;force estimation;granular media;legged robots;shear jamming},
+  doi={10.1109/TMECH.2025.3573687}}
+
+
+@article{gangapurwala2022rloc,
+  title={Rloc: Terrain-aware legged locomotion using reinforcement learning and optimal control},
+  author={Gangapurwala, Siddhant and Geisert, Mathieu and Orsolino, Romeo and Fallon, Maurice and Havoutis, Ioannis},
+  journal={IEEE Transactions on Robotics},
+  volume={38},
+  number={5},
+  pages={2908--2927},
+  year={2022},
+  publisher={IEEE}
+}
+@article{medeiros2025load,
+  title={Load-bearing Assessment for Safe Locomotion of Quadruped Robots on Collapsing Terrain},
+  author={Medeiros, Vivian S and Dessy, Giovanni B and Boaventura, Thiago and Becker, Marcelo and Semini, Claudio and Barasuol, Victor},
+  journal={IEEE Robotics and Automation Letters},
+  year={2025},
+  publisher={IEEE}
+}
+
+##################################
+# learning based on granular media 
+##################################
+
+@article{miki2022learning,
+  title={Learning robust perceptive locomotion for quadrupedal robots in the wild},
+  author={Miki, Takahiro and Lee, Joonho and Hwangbo, Jemin and Wellhausen, Lorenz and Koltun, Vladlen and Hutter, Marco},
+  journal={Science robotics},
+  volume={7},
+  number={62},
+  pages={eabk2822},
+  year={2022},
+  publisher={American Association for the Advancement of Science}
+}
+
+@article{lee2020challenging,
+  title={Learning quadrupedal locomotion over challenging terrain},
+  author={Lee, Joonho and Hwangbo, Jemin and Wellhausen, Lorenz and Koltun, Vladlen and Hutter, Marco},
+  journal={Science robotics},
+  volume={5},
+  number={47},
+  pages={eabc5986},
+  year={2020},
+  publisher={American Association for the Advancement of Science}
+}
+
+@article{wu2025learn,
+  title={Learn to teach: Sample-efficient privileged learning for humanoid locomotion over real-world uneven terrain},
+  author={Wu, Feiyang and Nal, Xavier and Jang, Jaehwi and Zhu, Wei and Gu, Zhaoyuan and Wu, Anqi and Zhao, Ye},
+  journal={IEEE Robotics and Automation Letters},
+  year={2025},
+  publisher={IEEE}
+}
+@article{radosavovic2024real,
+  title={Real-world humanoid locomotion with reinforcement learning},
+  author={Radosavovic, Ilija and Xiao, Tete and Zhang, Bike and Darrell, Trevor and Malik, Jitendra and Sreenath, Koushil},
+  journal={Science Robotics},
+  volume={9},
+  number={89},
+  pages={eadi9579},
+  year={2024},
+  publisher={American Association for the Advancement of Science}
+}
+
+@article{choi2023learning,
+  title={Learning quadrupedal locomotion on deformable terrain},
+  author={Choi, Suyoung and Ji, Gwanghyeon and Park, Jeongsoo and Kim, Hyeongjun and Mun, Juhyeok and Lee, Jeong Hyun and Hwangbo, Jemin},
+  journal={Science Robotics},
+  volume={8},
+  number={74},
+  pages={eade2256},
+  year={2023},
+  publisher={American Association for the Advancement of Science}
+}
+
+@article{wang2025whole,
+  title={Whole-body constrained learning for legged locomotion via hierarchical optimization},
+  author={Wang, Haoyu and Zhou, Ruyi and Ding, Liang and Liu, Tie and Zhang, Zhelin and Xu, Peng and Gao, Haibo and Deng, Zongquan},
+  journal={IEEE Robotics and Automation Letters},
+  year={2025},
+  publisher={IEEE}
+}
+
+
+@article{luo2025mild,
+  title={MILD: Tractable Terrain Modeling for Learning Improved Bipedal Locomotion on Deformable Surfaces},
+  author={Luo, Zeren and Zhang, Jiahui and Xu, Zhe and Li, Wanyue and Li, Xinqi and Chen, Xuechao and Yu, Zhangguo and Tang, Annan and Lu, Peng},
+  journal={IEEE Robotics and Automation Letters},
+  volume={11},
+  number={2},
+  pages={1922--1929},
+  year={2025},
+  publisher={IEEE}
+}
+
+@article{chen2024identifying,
+  title={Identifying terrain physical parameters from vision-towards physical-parameter-aware locomotion and navigation},
+  author={Chen, Jiaqi and Frey, Jonas and Zhou, Ruyi and Miki, Takahiro and Martius, Georg and Hutter, Marco},
+  journal={IEEE Robotics and Automation Letters},
+  volume={9},
+  number={11},
+  pages={9279--9286},
+  year={2024},
+  publisher={IEEE}
+}
+
+####################
+% terrain adaptation
+####################
+
+@article{kumar2021rma,
+  title={Rma: Rapid motor adaptation for legged robots},
+  author={Kumar, Ashish and Fu, Zipeng and Pathak, Deepak and Malik, Jitendra},
+  journal={arXiv preprint arXiv:2107.04034},
+  year={2021}
+}
+
+@article{he2025attention,
+  title={Attention-based map encoding for learning generalized legged locomotion},
+  author={He, Junzhe and Zhang, Chong and Jenelten, Fabian and Grandia, Ruben and B{\"a}cher, Moritz and Hutter, Marco},
+  journal={Science Robotics},
+  volume={10},
+  number={105},
+  pages={eadv3604},
+  year={2025},
+  publisher={American Association for the Advancement of Science}
+}
+
+@inproceedings{valsecchi2023towards,
+  title={Towards legged locomotion on steep planetary terrain},
+  author={Valsecchi, Giorgio and Weibel, Cedric and Kolvenbach, Hendrik and Hutter, Marco},
+  booktitle={2023 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages={786--792},
+  year={2023},
+  organization={IEEE}
+}
+
+@article{kamohara2025rl,
+  title={RL-augmented Adaptive Model Predictive Control for Bipedal Locomotion over Challenging Terrain},
+  author={Kamohara, Junnosuke and Wu, Feiyang and Wamorkar, Chinmayee and Hutchinson, Seth and Zhao, Ye},
+  journal={arXiv preprint arXiv:2509.18466},
+  year={2025}
+}
+@inproceedings{yu2024learning,
+  title={Learning generic and dynamic locomotion of humanoids across discrete terrains},
+  author={Yu, Shangqun and Perera, Nisal and Marew, Daniel and Kim, Donghyun},
+  booktitle={2024 IEEE-RAS 23rd International Conference on Humanoid Robots (Humanoids)},
+  pages={1048--1055},
+  year={2024},
+  organization={IEEE}
+}
+
+#############
+# simulators
+#############
+@inproceedings{todorov2012mujoco,
+  title={Mujoco: A physics engine for model-based control},
+  author={Todorov, Emanuel and Erez, Tom and Tassa, Yuval},
+  booktitle={2012 IEEE/RSJ international conference on intelligent robots and systems},
+  pages={5026--5033},
+  year={2012},
+  organization={IEEE}
+}
+@article{mittal2025isaac,
+  title={Isaac lab: A gpu-accelerated simulation framework for multi-modal robot learning},
+  author={Mittal, Mayank and Roth, Pascal and Tigue, James and Richard, Antoine and Zhang, Octi and Du, Peter and Serrano-Munoz, Antonio and Yao, Xinjie and Zurbr{\"u}gg, Ren{\'e} and Rudin, Nikita and others},
+  journal={arXiv preprint arXiv:2511.04831},
+  year={2025}
+}
+
+
+#####################################
+% implementation and training details
+#####################################
+@inproceedings{chen2020learning,
+  title={Learning by cheating},
+  author={Chen, Dian and Zhou, Brady and Koltun, Vladlen and Kr{\"a}henb{\"u}hl, Philipp},
+  booktitle={Conference on robot learning},
+  pages={66--75},
+  year={2020},
+  organization={PMLR}
+}
+
+@inproceedings{rudin2022learning,
+  title={Learning to walk in minutes using massively parallel deep reinforcement learning},
+  author={Rudin, Nikita and Hoeller, David and Reist, Philipp and Hutter, Marco},
+  booktitle={Conference on Robot Learning},
+  pages={91--100},
+  year={2022},
+  organization={PMLR}
+}
+
+@article{schwarke2025rslrl,
+  title={RSL-RL: A Learning Library for Robotics Research},
+  author={Schwarke, Clemens and Mittal, Mayank and Rudin, Nikita and Hoeller, David and Hutter, Marco},
+  journal={arXiv preprint arXiv:2509.10771},
+  year={2025}
+}
+
+@inproceedings{ross2011reduction,
+  title={A reduction of imitation learning and structured prediction to no-regret online learning},
+  author={Ross, St{\'e}phane and Gordon, Geoffrey and Bagnell, Drew},
+  booktitle={Proceedings of the fourteenth international conference on artificial intelligence and statistics},
+  pages={627--635},
+  year={2011},
+  organization={JMLR Workshop and Conference Proceedings}
+}
+
+@article{schulman2017proximal,
+  title={Proximal policy optimization algorithms},
+  author={Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  journal={arXiv preprint arXiv:1707.06347},
+  year={2017}
+}
+
+@misc{Macklin_Warp_A_High-performance_2022,
+author = {Macklin, Miles},
+month = mar,
+note = {NVIDIA GPU Technology Conference (GTC)},
+title = {{Warp: A High-performance Python Framework for GPU Simulation and Graphics}},
+url = {https://github.com/NVIDIA/warp},
+year = {2022}
+}
+
+@misc{higgins2017beta,
+  title={Beta-VAE: Learning Basic Visual Concepts with a Constrained Variational Framework (ICLR)},
+  author={Higgins, I and Matthey, L and Pal, A and Burgess, C and Glorot, X and Botvinick, M and Mohamed, S and Lerchner, A},
+  year={2017}
+}
+
+@software{newton_physics,
+author = {{The Newton Contributors}},
+license = {Apache-2.0},
+month = apr,
+title = {{Newton: GPU-accelerated physics simulation for robotics and simulation research}},
+url = {https://github.com/newton-physics/newton},
+year = {2025}
+}
+
+@article{pinto2017asymmetric,
+  title={Asymmetric actor critic for image-based robot learning},
+  author={Pinto, Lerrel and Andrychowicz, Marcin and Welinder, Peter and Zaremba, Wojciech and Abbeel, Pieter},
+  journal={arXiv preprint arXiv:1710.06542},
+  year={2017}
+}

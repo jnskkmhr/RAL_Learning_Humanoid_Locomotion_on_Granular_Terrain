@@ -1,0 +1,349 @@
+\begin{figure*}[t]
+    \noindent\begin{minipage}{\linewidth}
+        \centering
+        \vspace{-5mm}
+        \includegraphics[width=1.0\linewidth]{Figures_draft/Method/rft_drawing.pdf}
+        \vspace{-30mm}
+    \end{minipage}
+    \caption{
+    Overview of soft contact model based on three-dimensional resistive force theory.
+        }
+    \label{fig:rft-overview}
+    \vspace{-5mm}
+\end{figure*}
+
+\section{Method}
+
+This work introduce three-dimensional granular contact model integrated into reinforcement learning-based humanoid locomotion training. 
+Sec III-A illustrates the soft contact solver derivation, Sec III-B details terrain adaptive RL controller based on teacher-student distillation, and Sec III-C presents multi-gait controller that enables running and jumping. 
+
+% we might do 
+% III-A: soft contact model 
+% III-B: Terrain adaptive RL (VAE + PPO + Teacher-Student RL) 
+% III-C: Environment Design (Observation, action space, Reward, Termination, Curriculum, Domain randomization) -> In DR, we highlight stiffness and slip diversity
+
+
+\subsection{Soft Contact Modelling via 3D Resistive Force Theory}
+
+\newcommand{\resforce}{\boldsymbol{\alpha}}
+\newcommand{\vecforce}{\boldsymbol{\alpha}^\text{gen}(\nvector, \vvector, \gvector)}
+\newcommand{\vecforcesimple}{\boldsymbol{\alpha}^\text{gen}}
+\newcommand{\nvector}{\hat{\boldsymbol{n}}}
+\newcommand{\vvector}{\hat{\boldsymbol{v}}}
+\newcommand{\gvector}{\hat{\boldsymbol{g}}}
+\newcommand{\gravity}{g}
+\newcommand{\materialset}{\phi}
+\newcommand{\density}{\rho_c}
+\newcommand{\intfric}{\mu_\text{int}}
+\newcommand{\surffric}{\mu_\text{surf}}
+\newcommand{\scalingmu}{f(\mu_\text{int})}
+\newcommand{\mediascaling}{\xi_n}
+\newcommand{\nvecforce}{\boldsymbol{\alpha}^\text{gen}_n}
+\newcommand{\tvecforce}{\boldsymbol{\alpha}^\text{gen}_t}
+
+\newcommand{\rvector}{\hat{\boldsymbol{r}}}
+\newcommand{\thetavector}{\hat{\boldsymbol{\theta}}}
+\newcommand{\zvector}{\hat{\boldsymbol{z}}}
+\newcommand{\normalprojection}{\boldsymbol{\hat{n}_{r\theta}}}
+
+\newcommand{\rvecforce}{\boldsymbol{\alpha}^\text{gen}_r}
+\newcommand{\thetavecforce}{\boldsymbol{\alpha}^\text{gen}_{\theta}}
+\newcommand{\zvecforce}{\boldsymbol{\alpha}^\text{gen}_z}
+
+\newcommand{\jointpos}{\mathbf{q_j}}
+\newcommand{\jointposinit}{\mathbf{q_{0,j}}}
+\newcommand{\jointvel}{\mathbf{\dot{q_j}}}
+\newcommand{\jointaccel}{\mathbf{\ddot{q_j}}}
+\newcommand{\torque}{\mathrm{\boldsymbol{\tau}_j}}
+\newcommand{\massmat}{\mathbf{M(\jointpos)}}
+\newcommand{\nonlinear}{\mathbf{b(\jointpos, \jointvel)}}
+\newcommand{\contactjacobian}{\mathbf{J_c(\jointpos)}}
+\newcommand{\contactwrench}{\mathbf{W_c}}
+\newcommand{\contactforce}{\mathbf{F_c}}
+\newcommand{\contactmoment}{\mathbf{M_c}}
+\newcommand{\jointnum}{N_j}
+\newcommand{\anchorpoint}{\mathbf{p_b}}
+\newcommand{\contactpoint}{\mathbf{p_i}}
+
+Accurately capturing intrusion in soft media is critical for unstable system like humanoid robots. To this end, we rely on three-dimensional resistive force theory (3D RFT) to develop soft contact solver tailored for humanoid locomotion on soft terrain. Leveraging three-dimensional granular model, we implements self-contained contact solver requiring no other tangential force model like prior research~\cite{choi2023learning, luo2025mild}. 
+
+RFT assumes that contact force on intruding body is sum of forces that infinitesimal elements experience. Hense, we compute contact forces on this finite-element and derive total contact force and moment acting on intruding body. Force per area $\alpha$ (or resistive force) on finite element is computed as follows:
+\begin{equation}
+    \resforce = \density g \scalingmu \vecforce
+    \label{eq:1}
+\end{equation}
+where $\nvector$ is surface normal vector, $\vvector$ is local velocity direction vector, $\gvector$ is gravity vector, $z$ is penetration depth, $ds$ is surface area of finite element, $\density$ is effective material density, $\intfric$ is internal coefficient of friction, and $\surffric$ is coefficient of surface friction. 
+$\density g \scalingmu$ represents media-dependent scaling coefficient $\mediascaling$ reflecting the intrusive strength of media, $\scalingmu$ is scaling coefficient depending on internal coefficient of friction, and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = f_1 \nvector + f_2 \vvector + f_3 \gvector$. 
+We use $\scalingmu = 894\intfric^3 - 386\intfric^2+89\intfric$ from the literature~\cite{agarwal2023mechanistic}. 
+Eq.~\ref{eq:1} is further modified to incorporate friction cone as follows: 
+\begin{equation}
+    \resforce = \density g \scalingmu \left[\nvecforce+\min\left(1, \frac{\surffric \left| \nvecforce\right|}{\tvecforce}\right)\tvecforce\right]
+    \label{eq:2}
+\end{equation}
+where $\nvecforce, \tvecforce$ are normal and tangential components of generic RFT function $\vecforcesimple$. 
+
+Now, force per area $\resforce$ on intruding infinite element is closed upon determining $\vecforcesimple$. 
+It is convenient to re-express $\vecforcesimple$ in terms of orhogonal basis and angles measured from these directions rather than the set $( \nvector, \vvector, \gvector)$. 
+This is motivated by the fact that well known 2D RFT~\cite{li2013terradynamics} uses orthogonal basis and angles. 
+To this end, we introduce orthogonal basis $( \rvector, \thetavector, \zvector )$ and corresponding rotation angle $( \beta, \gamma, \psi )$ where $\beta$ is the polar angle between $r$ axis and $r\theta$ plane, $\gamma$ is the angle between the velocity direction and $r$-axis, and $\psi$ is the surface twist angle between $r$-axis and projection of surface normal onto $r\theta$ plane denoted as $\normalprojection$. 
+After transforming coordinate system, generic RFT function is expressed as follows: 
+\begin{align}
+    \vecforcesimple &= \rvecforce \rvector + \thetavecforce \thetavector + \zvecforce \zvector \nonumber \\
+    \rvecforce(\beta, \gamma, \psi) &= f_1 \sin\beta\cos\psi + f_2\cos\gamma \nonumber \\
+    \thetavecforce(\beta, \gamma, \psi) &= f_1\sin\beta\sin\gamma \nonumber \\
+    \zvecforce(\beta, \gamma, \psi) &= -f_1\cos\beta - f_2\sin\gamma - f_3 
+\end{align}
+where characteristic angle $( \beta, \gamma, \psi )$ are computed from orientation and velocity direction of finite element, and scalar functions $( f_1, f_2, f_3 )$ that depend on characteristic angles are obtained by $4$th-order polynomial function fitted to granular intrusion experiment data. 
+
+% \subsection{Soft contact solver}
+With resistive force $\resforce$ calculated above, we now derive total contact force and moment applied to intruder with orbitrary shape and integrate this model to humanoid whole-body dynamics. 
+The humanoid robot is a floating-base system that can be described by whole body dynamics (WBD): 
+\begin{equation}
+    \massmat \jointaccel + \nonlinear = \torque + \sum_{c}^{N_c}\contactjacobian^\top \contactwrench
+    \label{eq:wbd}
+\end{equation}
+where $\massmat \in \mathbb{R}^{\jointnum\times(\jointnum + 6)}$ is the mass matrix, $\nonlinear \in \mathbb{R}^{\jointnum}$ is nonlinear term associated with corriolis and gravity, $\torque \in \mathbb{R}^{\jointnum}$ is generalized force, $\jointpos, \jointvel, \jointaccel \in \mathbb{R}^{\jointnum + 6}$ are generalized coordinate, velocity and acceleration, $\contactjacobian \in \mathbb{R}^{6\times\jointnum}$ is contact jacobian of contact point $c$, and $\contactwrench$ is contact wrench. 
+We first derive contact wrench $\contactwrench$ acting on intruding body and then apply this resulting wrench to the WBD as an external wrench acting on body. 
+While previous work~\cite{luo2025mild} include all finite element points in WBD, we keep contact solver simple by applying net contact wrench of body to WBD as done in another literature~\cite{choi2023learning}. 
+
+In proposed contact solver, we predefine the collider which is the set $\mathcal{C} = \{ \contactpoint \in \mathcal{S} \mid \forall i = 0, \ldots N\}$ where $\contactpoint$ is the grid points on intruder surface $\mathcal{S}$ and $N$ is number of grid points in collider. 
+Grid points in set $\mathcal{C}$ are treated as contact points when their $z$ positions are below the surface level ($z=0$). 
+Using resistive force $\resforce$ derivation from previous  section, contact force acting on finite element at contact point $\contactpoint$ is determined as $\mathbf{F_{c,i}} = \mediascaling \vecforcesimple |z_i|dS_i$ where $z_i$ is $z$ position of contact points and $dS_i$ is furface area of finite element. 
+Finally, as presented in Fig.\ref{fig:rft-overview}, the total contact force $\contactforce$ and moment $\contactmoment$ acting on intruding body are computed as follows: 
+\begin{align}
+    \contactforce &= \sum_i \mathbf{F_{c,i}} \nonumber \\
+    \contactmoment &= \sum_i (\contactpoint - \anchorpoint ) \times \mathbf{F_{c,i}}
+\end{align}
+where $\mathbf{p_b}$ is anchor point of intruding body, which is ankle joint position in our setup. 
+In practice for the humaniod dynamic simulation, we first solve contact wrench on two foot and apply resulting wrench to WBD in eq~\ref{eq:wbd} and integrate dynamics to update the system state.
+
+
+
+
+\subsection{Terrain-Adaptive Reinforcement Learning}
+
+\newcommand{\projgrav}{\mathbf{g}}
+\newcommand{\quatyaw}{\mathbf{q_z}}
+\newcommand{\quatyawdes}{\mathbf{q_z}^*}
+\newcommand{\linvel}{\mathbf{v_{xy}}}
+\newcommand{\linveldes}{\mathbf{v_{xy}^*}}
+\newcommand{\angvel}{\mathrm{\boldsymbol{\omega}_z}}
+\newcommand{\angveldes}{\mathrm{\boldsymbol{\omega}_z}^*}
+\newcommand{\zdes}{\mathrm{z}^*}
+\newcommand{\vz}{\mathrm{v}_\mathrm{z}}
+\newcommand{\wxy}{\mathrm{\boldsymbol{\omega}_{xy}}}
+
+% generic notation
+\newcommand{\action}{\mathbf{a_t}}
+\newcommand{\prevaction}{\mathbf{a_{t-1}}}
+\newcommand{\obs}{\mathbf{o_t}}
+\newcommand{\reward}{r_t}
+\newcommand{\privileged}{\mathbf{s_t}}
+\newcommand{\latent}{\mathbf{z_t}}
+\newcommand{\studentlatent}{\hat{\mathbf{z_t}}}
+
+\newcommand{\footpos}{\mathbf{p_f}}
+\newcommand{\footvel}{\mathbf{v_f}}
+\newcommand{\footcontact}{\mathbf{c_f}}
+\newcommand{\footforce}{\mathbf{F_c}}
+
+\newcommand{\tanfeetvel}{\|\dot{\mathbf{p}}_{\text{foot}, i}\|^2}
+\newcommand{\leftfootypos}{p_{\text{f},0,y}}
+\newcommand{\rightfootypos}{p_{\text{f},1,y}}
+\newcommand{\stepwidth}{d}
+
+\newcommand{\prior}{p(\mathbf{z_t})}
+\newcommand{\posterior}{p(\mathbf{z_t} | \mathbf{s_t})}
+
+% The object of the RL policy is to find whole-body joint command to track given command velocity. 
+% This problem can be formulated as a Markov Decision Process (MDP).
+We formulate velocity-tracking humanoid locomotion as a Markov Decision Process (MDP).
+At each timestep $t$, the agent receives the observation $\mathbf{o}_t$, performs an action $\mathbf{a}_t$ according to its current policy $\pi(\cdot|\mathbf{o}_t)$, and obtains a scalar reward $R_t$. 
+The goal of the agent is to maximize the discounted sum of rewards $\mathbb{E}_\pi [\sum_{t=0}^\infty \gamma^t R_t]$, where $\gamma\in [0,1)$ is the discount factor. 
+Our control architecture leverage terrain encoder as adaptation module and train it with teacher-student RL method. 
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Method/overview.pdf}
+    % \fbox{\rule{0pt}{6cm}\rule{\linewidth}{0pt}}
+    \caption{
+    System diagram of our proposed terrain-adaptive humanoid locomotion.
+    It has two-stage training where privileged techer network is first trained with VAE terrain encoder and MLP policy. 
+    Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
+    }
+    \label{fig:system-overview}
+    % \vspace{-5mm}
+\end{figure*}
+
+\textbf{Teacher-Student RL:}
+We apply teacher-student RL~\cite{chen2020learning} for sim-to-real transfer where we first train the teacher policy with a generic actor-critic method~\cite{schulman2017proximal}.  
+The teacher policy has access to privileged information including robot's global state, ground truth contact states, and terrain material properties such as stiffness and friction which are not accesible on the hardware.
+We train a teacher policy to reason about underlaying terrain by conditioning it on latent representation provided by a separate terrain encoder which will be detailed in the next sub-section. 
+% These privileged data are processed by a separate terrain encoder which will be detailed in the next sub-section. 
+% Hence, the teacher policy is implicitly trained to reason about underlaying terrain given privileged information~\cite{kumar2021rma}. 
+To facilitate sim-to-real transfer, we distill teacher policy and terrain encoder to deployable student policy and encoder via behavior cloning on policy action and latent embedding. 
+% Then, we train the student RL policy via behavior cloning to imitate the teacher policy.
+% The student policy has access to only observable information on the hardware since the resulting policy is deployed on the hardware. \junnosuke{This sentence is strange.}
+% We leverage the robotics simulation platform NVIDIA IsaacLab~\cite{mittal2025isaac} with its state-of-the-art physics engine for whole-body dynamics simulation.
+
+
+\textbf{Terrain encoder:}
+Previous method demonstrated the benefit of using latent variables for reasoning about the terrain and training terrain-adaptive locomotion~\cite{lee2020challenging, miki2022learning}. 
+To this end, we train proprioceptive encoder as the terrain adaptive module and feedback its latent output to the policy network. 
+During the teacher policy training, teacher terrain encoder $\phi_\text{teacher}(\mathbf{s_t})$ receives privileged observation $\mathbf{s_t}$ including robot's state, contact state, and terrain properties as input and output a latent variable $\mathbf{z_t}$ encoding robot-terrain information. 
+The resulting latent variable is concatenated with the current observation $\obs$ and processed by actor network. 
+During the student policy training, student terrain encoder $\phi_\text{student}(\mathbf{o_{t:t+H}})$ takes a history of proprioceptive information $\mathbf{o_{t:t+H}}$ and outputs a latent variable $\hat{\mathbf{z_t}}$. 
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma} that trains terrain encoder only via actor-critic loss, we explicitly enforce disentaglement in latent representation by leveraging beta variational auto encoder ($\beta$-VAE)~\cite{higgins2017beta}. 
+By leveraging VAE, we have explicit objective functions to shape latent representation which enables training more interpretable latent encoder. 
+The teacher network is jointly optimized by VAE loss and PPO loss: 
+\begin{align}
+    L_\text{teacher} &= L_\text{PPO} + L_\text{VAE} \nonumber \\
+    L_\text{VAE} &= \text{\textbf{MSE}}(\mathbf{s_t}, \mathbf{\hat{s_t}}) + \beta \mathbf{D_\text{KL}}(\posterior \| \prior)
+\end{align}
+where $\hat{\privileged}$ is reconstructed privileged observation, $\posterior$ is the posterior distibution of $\latent$ given privileged observation $\privileged$, and $\prior$ is the prior distribution of $\latent$ which is assumed to be $\mathcal{N}(0, \mathbf{1})$. 
+We train the student network to imitate the teacher action $\action$ and latent vector $\latent$ with behavior cloning loss: 
+\begin{align}
+    L_\text{student} &= \text{\textbf{MSE}}(\action, \hat{\action}) + \text{\textbf{MSE}}(\latent, \hat{\latent}) \nonumber \\
+    \action &\sim \pi_\text{teacher}, \hat{\action} \sim \pi_\text{student} \nonumber \\
+    \latent &\sim \phi_\text{teacher}, \hat{\latent} \sim \phi_\text{student}
+\end{align}
+where $\action$ and $\latent$ are action and latent embedding from a teachet network, and $\hat{\action}$ and $\hat{\latent}$ are action and latent embedding from a student network.
+
+\subsection{Environment Design}
+
+\textbf{Observation and Action space:}
+The teacher policy's actor network receives proprioceptive states $\obs$ and the latent representation $\latent$ from terrain encoder. 
+Proprioceptive information includes angular velocity $\angvel$, joint positions $\mathbf{p}_{\text{joint}}$, joint velocities $\dot{\mathbf{p}}_{\text{joint}}$, and the command velocity. 
+Additionally, we include the computed projected gravity $\projgrav$ based on IMU data. 
+Finally, the actions from the previous timestep $\mathbf{a}_{t-1}$ are also incorporated into the observation, which has been shown to produce smooth actions~\cite{rudin2022learning}. 
+The teacher policy's terrain encoder takes privileged state $\privileged$ as input, which includes base linear velocity $\linvel$, foot height in global frame $\footpos$, foot contact state $\footcontact$, contact force $\contactforce$, current swing time since lift phase $\mathrm{T_s}$, and the terrain stiffness, friction, and density. 
+Same as teacher actor, the student actor also receives proprioceptive states $\obs$ and the latent representation $\latent$ from student terrain encoder that takes H-step historical proprioceptive states $\obs^H$ as input. 
+The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint position offset from a nomimal joint position $\jointposinit$, i.e. $\action = \jointpos^\text{des} - \jointposinit$. 
+
+% \begin{table}[t]
+%     \centering
+%     \scriptsize
+%     \caption{List of observation space.}
+%     \begin{minipage}{0.9\linewidth}
+%         \centering
+%         \begin{tabular}{cc|cc}
+%         \hline
+%         \textbf{Observation} & \textbf{Dim} & \textbf{Observation} & \textbf{Dim} \\
+%         \hline
+%         Projected gravity & 3 & Base angular vel. & 3 \\
+%         Base angular vel. & 3 & Velocity commands & 3 \\
+%         Joint pos. & 10 & Joint vel. & 10 \\
+%         Previous action & 9 & Swing phase & 2 \\
+%         Planned footholds & 4 & Foot pos. & 6 \\
+%         Reference foot pos. & 6 \\
+%         \hline
+%         \end{tabular}
+%     \end{minipage}
+%     \label{tab:observation}
+% \end{table}
+
+\textbf{Reward functions:}
+Our reward design is summarized in Table~\ref{tab:reward}.
+We leverage existing reward functions implemented in IsaacLab for bipedal locomotion tasks, which include velocity command tracking, center of mass height tracking, and others.
+Reward functions specific to our problem include penalties on the foot orientation, joint energy, and contact impact.
+
+\begin{table}[t]
+    \centering
+    \scriptsize
+    \caption{List of reward functions.}
+    \begin{minipage}{0.9\linewidth}
+        \centering
+        % \scriptsize
+        \begin{tabular}{ccc}
+        \toprule
+        \textbf{Reward} & \textbf{Expression} & \textbf{Weight} \\
+        \midrule
+        {} & \textit{Task} & {} \\
+        \midrule
+        Track lin. vel. XY & $\exp\left(-\|\linvel - \linveldes\|^2 / {\sigma^2}\right)$ & $4$ \\
+        Track ang. vel. Z & $\exp\left(-\|\angvel - \angveldes\|^2 / {\sigma^2}\right)$ & $1$ \\
+        Track yaw quat. & $\exp\left(-\|\quatyaw - \quatyawdes\|^2 / {\sigma^2}\right)$ & $4$ \\
+        Track height & $\exp\left(-(\mathrm{z} - \zdes)^2 / {\sigma^2}\right)$ & $0.1$ \\
+        Termination & $-\mathrm{n}_\text{termination}$ & $200$ \\ 
+        Collision penalty & $-\mathrm{n}_\text{collision}$ & $10$ \\ 
+        \midrule
+        {} & \textit{Regularization} & {} \\
+        \midrule
+        Action rate & $\| \action - \prevaction \|^2$ & -$5\mathrm{e}\text{-}3$ \\
+        Lin. vel. Z & $\|\vz\|^2$ & -$1\mathrm{e}\text{-}2$ \\
+        Ang. vel. XY & $\| \wxy\|^2$ & -$1\mathrm{e}\text{-}4$ \\
+        Joint deviation & $| \jointpos - \jointposinit|$ & $-1.0$ \\
+        Joint vel. & $\|\jointvel \|^2$ & -$2\mathrm{e}\text{-}4$ \\
+        Joint accel. & $\|\jointaccel \|^2$ & -$2.5\mathrm{e}\text{-}7$ \\
+        Joint energy. & $\|\jointvel\cdot\torque \|^2$ & -$1\mathrm{e}\text{-}3$ \\
+        \midrule
+        {} & \textit{Style} & {} \\
+        \midrule
+        Straight base & $\| \projgrav \|^2$ & -$10$ \\ 
+        Feet orientation & $\| \mathbf{g_f} \|^2$ & -$1.0$ \\
+        Feet slide & $\mathrm{c_f} \cdot \footvel$ & -$0.01$ \\
+        Feet air time & $\max(\mathrm{T_s}, 0.5)$ & $0.5$ \\
+        No fly & $\mathrm{n}_\text{zero-contact}$ & -$0.5$ \\
+        Contact impact & $\mathrm{1_\text{first-contact}} \cdot \mathrm{F_z}$ & -$5\mathrm{e}\text{-}3$ \\
+        Feet distance & $\| \footpos - \footpos\|^2_{xy}$ & -$2$ \\
+        Feet clearance & $\| \footpos - \footpos\|^2_z$ & $5$ \\
+        \bottomrule
+        \end{tabular}
+    \end{minipage}
+    \vspace{-3mm}
+    \label{tab:reward}
+\end{table}
+
+\textbf{Implementation detail:}
+In this work, we employ Proximal Policy Optimization (PPO)~\cite{schulman2017proximal}, an on-policy model-free RL algorithm to train teacher policy.
+Both the actor and critic networks are implemented as separate three-layer MLPs with hidden sizes of ($512$, $256$, $128$) with the ELU activation function.
+The teacher terrain encoder is implemented as three-layer MLPs with hidden size of ($256$, $128$, $64$) with the ELU activation function. 
+The student teacher encoder receives H-step history proprioceptive state, thus we implement it as temporal convolutional network (TCN) with three-layer $1\mathrm{D}$ convolution networks and a single MLP.
+The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by a single MLP.
+
+Furthermore, to simulate deformable soft terrain, we implemented soft contact model with Warp~\cite{Macklin_Warp_A_High-performance_2022}, enabling simulation at hundreds of thousands of frames per second on a single RTX 4090 GPU.
+At each physics step, we compute contact force by calling our custom warp kernel and then apply resulting contact wrench to the target bodies. 
+We also built contact sensor in a similar way as rigid contact sensor implemented in IsaacLab~\cite{mittal2025isaac} to retrieve contact related information such as contact state, contact and swing duration, and contact wrench used when computing prvileged state and reward functions. 
+
+\textbf{Training:}
+We train the RL policy with $4096$ agents in parallel for $30,000$ iterations on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX Pro $6000$ Blackwell GPU.
+For both teacher and student training, we use PPO and DAgger algorithms implemented in \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
+The hyperparameters used during training are provided in the open-source code.
+During both training and inference, RL run at $50$ Hz, while low-level PD control and physics simulation run at $200$ Hz.
+
+To handle real-world uncertainties associated with granular terrain and robot dynamics, we employ domain randomization with parameters listed in Tab.~\ref{tab:DR}. 
+Furthermore, we introduce sets of training curriculums to improve policy exploration, including command velocity, tracking reward weight, and hard contact ground height. 
+We employ training iteration based curriculum to command velocity and tracking reward weight to slowly introduce challenging command. 
+We also gradually move hard contact ground toward -z direction so that only soft contact model will be active as the robots are moved to more challenging terrains. 
+
+
+\begin{table}[h]
+    \centering
+    \scriptsize
+    \caption{Randomization range of simulation parameters.}
+    \begin{minipage}{0.9\linewidth}
+        \centering
+        % \scriptsize
+        \begin{tabular}{ccc}
+            \toprule
+            \textbf{Parameter} & \textbf{Range} & \textbf{Unit} \\
+            \midrule
+            {} & \textit{Robot} & {} \\
+            \midrule
+            Added base mass & [$-5.0, 5.0$] & $\text{kg}$ \\
+            Center of mass offset & [$-3.0, 3.0$] & $\text{cm}$ \\
+            Actuator gain scale & [$0.9, 1.1$] & - \\
+            Push robot & [$-1.0, 1.0$] & $\text{m}/\text{s}$ \\
+            \midrule
+            {} & \textit{Terrain} & - \\
+            \midrule
+            Internal friction & [$0.1, 1.0$] & - \\
+            Surface friction & [$0.1, 1.0$] & - \\
+            Material density & [$1000.0, 3000.0$] & $\text{kg}/\text{m}^3$ \\
+            Packing ratio & [$0.5, 1.0$] & - \\
+            \bottomrule
+        \end{tabular}
+    \end{minipage}
+    \vspace{-3mm}
+    \label{tab:DR}
+\end{table}

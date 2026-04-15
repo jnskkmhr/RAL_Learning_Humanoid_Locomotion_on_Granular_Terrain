@@ -1,0 +1,417 @@
+
+% \begin{table*}[t]
+% \centering
+% \renewcommand{\arraystretch}{1.5}
+% \caption{Ablation study on the network for stability and lateral drift prediction. PICP($\sigma$) represents the prediction interval coverage probability for 1-$\sigma$ confidence intervals, with theoretical optimal coverage of 0.683. We report performance on both the mixed test set and the mean across individual terrain subsets.}
+% \label{tab:ablation}
+% \resizebox{\textwidth}{!}{%
+% \begin{tabular}{lcccccc|cccccc}
+% \hline
+% \multirow{3}{*}{Model Configuration} & \multicolumn{6}{c|}{Mixed Dataset} & \multicolumn{6}{c}{Terrain Subset Mean} \\
+% \cline{2-13}
+%  & \multicolumn{3}{c}{Stability} & \multicolumn{3}{c|}{Lateral Drift} & \multicolumn{3}{c}{Stability} & \multicolumn{3}{c}{Lateral Drift} \\
+% \cline{2-13}
+%  & RMSE$\downarrow$ & PICP($\sigma$) & NLL$\downarrow$ & RMSE$\downarrow$ & PICP($\sigma$) & NLL$\downarrow$ & RMSE$\downarrow$ & PICP($\sigma$) & NLL$\downarrow$ & RMSE$\downarrow$ & PICP($\sigma$) & NLL$\downarrow$ \\
+% \hline
+% Full Model (Transformer Decoder) & \textbf{0.677} &  0.664 &  0.654 &  0.041 &  0.622 &  -2.271 & \textbf{0.525} &  \textbf{0.704}  & 0.468 &  \textbf{0.036}  & \textbf{0.660} &  -2.353 \\
+% - w/o Transformer Decoder (MLP) & 0.727 &  0.767 &  \textbf{0.572} &  0.042 & 0.823 &  -2.204 & 0.596 &  0.780  & 0.567 &  0.039 &  0.814  & -2.133 \\
+% - w/o Deformable Attention & 0.717  & 0.688  & 0.767 &  0.041 &  0.718 &  -2.236 & 0.561 &  0.714 &  0.563 &  0.038 & 0.716 &  -2.286 \\
+% - w/o Spatial Attention & 0.694 &  \textbf{0.682} &  0.715 &  \textbf{0.040} & \textbf{0.715}  & \textbf{-2.353} & 0.527 &  0.722  & \textbf{0.424}  & \textbf{0.036} &  0.721  & \textbf{-2.406} \\
+% \hline
+% \end{tabular}%
+% }
+% \end{table*}
+
+
+
+
+\section{Experimental Results}
+\subsection{Learning Instability with TravFormer}
+\Removed{We collect data with the same setting we used for Section \ref{sec:Instability and Fallover Prediction}. The total simulation time is 8 hours, which corresponds to 72,000 gaitcycles after parsing.} \revision{We collected 72{,}000 gait cycles data which corresponds to 8 hours simulation time in total for the network training.} \Removed{With this data, we conduct experiments to evaluate TravFormer's ability to predict instability with its uncertainty based on elevation maps and command velocities. We design three ablated variants:} \revision{For evaluation, we tested three ablations:} (i) TravFormer without spatial attention, (ii) TravFormer without deformable attention, and (iii) \Removed{ TravFormer with its transformer decoder replaced by a multi-layer perceptron (MLP) decoder.} \revision{TravFormer with an transformer decoder replaced by an MLP decoder.} We report the root mean squared error (RMSE) and the absolute difference of prediction interval coverage probability ($|\Delta\text{PICP}|$) for all samples, with results shown in Table \ref{tab:ablation_table}. 
+\begin{table}[H]
+\caption{RMSE and $|\Delta\text{PICP}|$ results on 3 ablated variants and the full version of TravFormer. $|\Delta\text{PICP}|$ represents the absolute difference between the proportion of ground truth instability values fall within one standard deviation of the predicted range (constructed using predicted instability value $\delta$ and standard deviation $\sigma$, assuming Gaussian distribution) and the ideal coverage of 68.27\%. The best values are marked in bold.}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Variant & RMSE & $|\Delta\text{PICP}|$ \\
+\midrule
+TravFormer (Full) & 0.7065 & \textbf{0.0007} \\
+TravFormer w/o Spatial Attention & 0.7025 & 0.0564 \\
+TravFormer w/o Deformable Self-Attention & \textbf{0.6962} & 0.0098 \\
+TravFormer w/ MLP Decoder & 0.7958 & 0.1571 \\
+\bottomrule
+\end{tabular}
+\label{tab:ablation_table}
+\vspace{-0.1in}
+\end{table}
+The full TravFormer and the two variants that retain the transformer decoder achieve similarly strong performance, outperforming the MLP decoder by 11.8\% in RMSE for instability prediction. Furthermore, the full model—which combines spatial attention with deformable self-attention—achieves the best uncertainty estimation among all variants.
+
+
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=1.\linewidth]{Figures/Results/trav_and_pathplan_site.pdf}}
+\caption{Comparison of estimated traversability maps and paths planned by the proposed method and baselines.
+%with different trade-off weights between traversability and the path length. 
+The starting and goal points are marked by a gray diamond and a yellow star, respectively. (a) Diagonal bird-eye view of the \textit{rough terrain} environment and the screenshots of the robot traversing along the path by the proposed method. (b) Initialized elevation map of the MuJoCo environment (a). (c), (d), (e) Traversability maps based on (b) and path plans by the QuadFoothold~\cite{wellhausen2021rough},  ManualBiped~\cite{mccrory2023bipedal}, and LearnedInS baselines, respectively. Red and yellow paths are the results of different trade-off weight values $w=3$ and $0.5$. (f) Traversability map based on (b) and the path plan of the proposed method, STATE, with $\delta_{\rm limit} = 3$.
+ } 
+\label{fig:trav_and_path_plan_site}
+  \vspace{-0.5\baselineskip}
+\end{figure}
+
+
+
+\begin{figure}[t]
+\vspace{0.1cm}
+\centerline{\includegraphics[width=1.\linewidth]{Figures/Results/trav_and_pathplan_urban.pdf}}
+\caption{Comparison of estimated traversability maps and paths planned by the proposed method and baselines.
+%with different trade-off weights between traversability and the path length. 
+The starting and goal points are marked by a gray diamond and a yellow star, respectively. (a) Diagonal bird-eye view of the \textit{ramp} environment and the screenshots of the robot traversing along the path by the proposed method. (b) Initialized elevation map of the MuJoCo environment (a). (c) Traversability map based on (b) and path plans by the LearnedInS baseline. Red and yellow paths are the results of different trade-off weight values $w=3$ and $0.5$. (d) Traversability map based on (b) and the path plan of the proposed method, STATE, with $\delta_{\rm limit} = 3$.
+}
+\label{fig:trav_and_path_plan_roads}
+  \vspace{-1\baselineskip}
+\end{figure}
+
+
+\subsection{Experimental Setup}
+\subsubsection{Implementation}
+We run the Digit robot in MuJoCo simulation, where point cloud is provided by LiDAR and depth cameras mounted on the robot. The RRT* has an iteration number of 500, and the MPC planner has a horizon length $N$ of 5 walking steps with \mbox{$w_g = 1$}, \mbox{$w_{\theta} = 5$}, and \mbox{$w_r = 0.1$}. At the beginning of each test, the robot turns around in place at the starting location for 20 seconds to scan the environment and initialize the elevation map. The elevation map and the traversability of the area are kept updated while the robot explores the environment. \Removed{The whole framework runs on a desktop computer with an Intel Core i9-14900K CPU and NVIDIA GeForce RTX 4090 GPU.}
+
+
+\subsubsection{Planner Benchmarking}
+To demonstrate the advantages of the proposed method, we design a set of baselines that combine different traversability metrics with various global and local planning strategies. For \revision{the cost formulation in} global planning, instead of \eqref{eq:edge_cost_proposed}, a trade-off between traversability and path length $ c_{ij} = \sum_{k \in M} \left(1 + w(1/t_k) \right)^p \Delta l_k$ is used for baselines, where $t_k$ is the \textit{traversability score} of each approach, and $w$ is the tunable weights \cite{wermelinger2016navigation}. We test two different weight parameters $w = 0.5$ and $3$ \revision{under $p=1$}, to evaluate the effect of the weight on the navigation performance. For local planning, all planners, including the proposed method and the baselines, use the MPC planner introduced in \ref{subsec:Local MPC Planner}. Although the baselines do not define traversability in terms of velocity, we extend their MPC implementations to include a comparable velocity constraint as in~\eqref{eq:localcmd}, ensuring a fair comparison. Specifically, each baseline uses its $v^*, \omega^*$ proportional to its respective traversability score, $t_k a_{\rm max}$, where $a_{\rm max} = (0.5 \;m/s,\; 0.75\;rad/s)$ is the maximum velocity used in Section~\ref{subsec: Stability-Aware Command Velocity for Risk-sensitive Navigation}. %\ye{[the sentence above is not clear. This is important for readers to understand the baselines. Maybe add some more details. At least, we should tell explictly that baseline methods also solve MPCs.]}
+In summary, we test the planners as follows:
+\begin{itemize}
+    \item \textbf{Stability-Aware Traversability Estimation (STATE)}: The planner utilizes the stability-aware command velocity \eqref{eq:edge_cost_proposed}, computed with $\delta_{\rm limit} = 3$ and $\alpha = 0.97$. \revision{$\delta_{\rm limit} = 3$ is selected since BSFA instability is roughly 2 for stable forward walking at $0.5$ m/s, so $\delta_{\rm limit} = 3$ gives 50\% more stability margin for stable walking at 0.5 m/s.}
+    \item \textbf{Learned Instability (LearnedInS)}: \Removed{Traversability estimation} \revision{This method} is based on the learned risk-sensitive instability output \eqref{eq:instability}, predicted with a maximum linear command velocity input of $(0.5\;m/s, 0)$ and $\alpha = 0.97$. We take the scaled inverse of the instability to generate a traversability score $t_k$, normalized so that flat terrain corresponds to a score of 1, and the higher instability prediction is mapped to a lower score.
+    \item \textbf{Manual Traversability Cost Design for Bipeds (ManualBiped) \cite{mccrory2023bipedal}}: Traversability estimation uses the manual cost design introduced in \cite{mccrory2023bipedal}, which penalizes the slopes and height differences above certain thresholds. Since this design was originally designed to calculate a cost, we apply a scaled inverse transformation in the same manner as in LearnedInS to obtain a traversability score.
+    \item \textbf{Quadrupedal Foothold Score (QuadFoothold) \cite{wellhausen2021rough}}: Traversability estimation is based on the foothold quality score proposed in \cite{wellhausen2021rough}, originally developed for indicating valid area that quadrupeds can reliably take its foothold on.  
+\end{itemize}
+
+
+\subsubsection{Testing Environments}
+We validate our approach in various simulated environments. We test the algorithms 10 times each in three \Removed{different} 10 m x 10 m MuJoCo environments in Figs. \ref{fig:trav_and_path_plan_site}, \ref{fig:trav_and_path_plan_roads}, and \ref{fig:challenging_terrain}: \textit{rough terrain, ramp, challenging terrain}, respectively. 
+
+\begin{table*}[t]
+\vspace{0.1cm}
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \caption{Navigation results for \textit{rough terrain} and \textit{ramp} environments. Success rate is recorded by counting the number of trials that succeeded in reaching the goal. Mean and maximum instability values are taken from the instability recording of each successful trial, and then averaged across the trials. The best values among the planners are marked in bold, and all other values are annotated with the percentage difference relative to the best value.}
+    \label{tab:navigation results}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{c|c|cc|cc|cc|cc}
+\hline
+ \multicolumn{2}{c|}{Traversability Estimation} & \multicolumn{2}{c|}{STATE (proposed)} & \multicolumn{2}{c|}{LearnedInS} & \multicolumn{2}{c|}{ManualBiped} & \multicolumn{2}{c}{QuadFoothold}\\
+\cline{1-10}
+ \multicolumn{2}{c|}{Global Planner Hyperparameter} & \multicolumn{2}{c|}{$\delta_{\rm limit}=3$} & $w=0.5$ & $w=3$ & $w=0.5$ & $w=3$ & $w=0.5$ & $w=3$ \\
+\hline\hline
+
+Rough &Success Rate
+& \multicolumn{2}{c|}{\textbf{100\%}}
+& 90\%
+& \textbf{100\%}
+& 90\%
+& 90\%
+& 80\%
+& 70\%
+\\ \cline{2-10}
+
+% terrain &Mean Instability
+% & \multicolumn{2}{c|}{2.58 (+4.9\%)}
+% & 2.57 (+4.5\%)
+% & \textbf{2.46 (+0\%)}
+% & 2.79 (+13\%)
+% & 2.94 (+20\%)
+% & 3.24 (+32\%)
+% & 3.12 (+27\%)
+% \\ \cline{2-10}
+
+terrain &Max Instability
+& \multicolumn{2}{c|}{\textbf{4.82 (+0\%)}}
+& 7.90 (+64\%)
+& 5.37 (+11\%)
+& 7.09 (+47\%)
+& 8.31 (+72\%)
+& 7.50 (+56\%)
+& 7.36 (+53\%)
+\\ \cline{2-10}
+& Path Smoothness 
+& \multicolumn{2}{c|}{\textbf{0.079 (+0\%)}} 
+& 0.119 (+50\%) 
+& 0.086 (+8.2\%) 
+& 0.106 (+34\%) 
+& 0.124 (+56\%) 
+& 0.114 (+44\%) 
+& 0.102 (+29\%) 
+\\ \cline{2-10}
+
+% & \begin{tabular}[c]{@{}c@{}}Mean Foot\\Position Deviation\end{tabular}
+% & \multicolumn{2}{c|}{\textbf{0.024 (+0\%)}} 
+% & 0.036 (+51\%) 
+% & 0.025 (+3.5\%) 
+% & 0.061 (+155\%) 
+% & 0.049 (+107\%) 
+% & 0.086 (+260\%) 
+% & 0.074 (+210\%) 
+% \\ \cline{2-10}
+% & \begin{tabular}[c]{@{}c@{}}Max Foot\\Position Deviation\end{tabular}
+% & \multicolumn{2}{c|}{0.322 (+44\%)} 
+% & 0.606 (+170\%) 
+% & \textbf{0.224 (+0\%)} 
+% & 0.816 (+260\%) 
+% & 0.729 (+230\%) 
+% & 0.805 (+260\%) 
+% & 0.869 (+290\%) 
+% \\ \cline{2-10}
+
+&Navigation Time
+& \multicolumn{2}{c|}{
+\begin{tabular}[c]{@{}c@{}} 32.6 s \\ (+33\%) \end{tabular}
+}
+& \begin{tabular}[c]{@{}c@{}} 37.3 s \\ (+55\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} 36.3 s \\ (+51\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} 29.7 s \\ (+23\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} 24.3 s \\ (+0.8\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} 24.6 s \\ (+2.1\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} \textbf{24.1 s} \\ (+0\%) \end{tabular}
+\\ \hline\hline
+
+Ramp &Success Rate
+& \multicolumn{2}{c|}{\textbf{100\%}}
+& 80\%
+& 80\%
+& 20\%
+& 70\%
+& 20\%
+& 50\%
+\\ \cline{2-10}
+
+% &Mean Instability
+% & \multicolumn{2}{c|}{2.79 (+5.3\%)}
+% & 2.66 (+0.4\%)
+% & \textbf{2.65 (+0\%)}
+% & 2.67 (+0.7\%)
+% & 2.76 (+4.1\%)
+% & 3.13 (+18\%)
+% & 3.04 (+15\%)
+% \\ \cline{2-10}
+
+&Max Instability
+& \multicolumn{2}{c|}{\textbf{4.67 (+0\%)}}
+& 7.19 (+54\%)
+& 7.39 (+58\%)
+& 6.51 (+39\%)
+& 5.69 (+21\%)
+& 6.89 (+47\%)
+& 6.61 (+41\%)
+\\ \cline{2-10}
+& Path Smoothness 
+& \multicolumn{2}{c|}{\textbf{0.062 (+0\%)}} 
+& 0.150 (+143\%) 
+& 0.156 (+152\%) 
+& 0.152 (+146\%) 
+& 0.115 (+86\%) 
+& 0.148 (+139\%) 
+& 0.135 (+118\%) 
+\\ \cline{2-10}
+
+% & \begin{tabular}[c]{@{}c@{}}Mean Foot\\Position Deviation\end{tabular}
+% & \multicolumn{2}{c|}{0.118 (+383\%)} 
+% & \textbf{0.024 (+0\%)} 
+% & 0.025 (+2.0\%) 
+% & 0.032 (+31\%) 
+% & 0.029 (+19\%) 
+% & 0.032 (+31\%) 
+% & 0.031 (+28\%)
+% \\ \cline{2-10}
+% & \begin{tabular}[c]{@{}c@{}}Max Foot\\Position Deviation\end{tabular}
+% & \multicolumn{2}{c|}{0.755 (+500\%)} 
+% & \textbf{0.126 (+0\%)} 
+% & 0.184 (+46\%) 
+% & 0.378 (+200\%) 
+% & 0.272 (+116\%) 
+% & 0.457 (+263\%) 
+% & 0.412 (+227\%) 
+% \\ \cline{2-10}
+
+&Navigation Time
+& \multicolumn{2}{c|}{
+\begin{tabular}[c]{@{}c@{}} 38.7 s \\ (+34\%) \end{tabular}
+}
+& \begin{tabular}[c]{@{}c@{}} 40.8 s \\ (+41\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} 42.6 s \\ (+47\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} 39.1 s \\ (+35\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} 35.0 s \\ (+21\%) \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} \textbf{28.9 s} \\ \textbf{(+0\%)} \end{tabular}
+& \begin{tabular}[c]{@{}c@{}} 29.5 s \\ (+2.1\%) \end{tabular}
+\\ \hline\hline
+
+\end{tabular}%
+}
+  \vspace{-0.5\baselineskip}
+\end{table*}
+
+
+
+% \begin{table*}[t]
+%     \centering
+%     \renewcommand{\arraystretch}{1.5}
+%     \caption{navigation results for \textit{Hills}}
+%     \label{tab:navigation results}
+%     \resizebox{\textwidth}{!}{%
+% \begin{tabular}{c|c|cc|cc|cc|cc}
+% \hline
+%  \multicolumn{2}{c|}{Traversability Estimation} & \multicolumn{2}{c|}{Proposed Method} & \multicolumn{2}{c|}{Learned Instability} & \multicolumn{2}{c|}{Bipedal Heuristics} & \multicolumn{2}{c}{Quadrupedal Foothold}\\
+% \cline{1-10}
+%  \multicolumn{2}{c|}{middle-level planning} & \multicolumn{2}{c|}{Stability-Aware} & Proportional & Max & Proportional & Max & Proportional & Max \\
+% \hline\hline
+
+% Hills &Success Rate
+% & \multicolumn{2}{c|}{\textbf{100\%}}
+% & 90\%
+% & 0\%
+% & \textbf{100\%}
+% & 0\%
+% & 20\%
+% & 0\%
+% \\ \cline{2-10}
+% &Average Instability
+% & \multicolumn{2}{c|}{2.40}
+% & 2.30
+% & -
+% & \textbf{2.19}
+% & -
+% & 2.80
+% & -
+% \\ \cline{2-10}
+% &Maximum Instability
+% & \multicolumn{2}{c|}{\textbf{4.03}}
+% & 4.15
+% & -
+% & 4.05
+% & -
+% & 6.53
+% & -
+% \\ \cline{2-10}
+% &Navigation Time
+% & \multicolumn{2}{c|}{42.6 s}
+% & 50.9 s
+% & -
+% & 61.4 s
+% & -
+% & \textbf{29.9 s}
+% & -
+% \\ \hline\hline
+
+% \end{tabular}%
+% }
+% \end{table*}
+
+
+
+
+\subsection{Results}
+\subsubsection{Benefit of Traversability Learning for Bipedal Locomotion}\label{sec: Traversability tailored for bipedal locomotion}
+We first evaluate how well the proposed traversability measures the difficulty in bipedal locomotion in comparison to prior methods. Fig. \ref{fig:trav_and_path_plan_site} illustrates the traversability maps and the path plans generated by each planner in the \textit{rough terrain} scenario. We observe that the QuadFoothold baseline primarily detects risk along the edges of the gray stepping stones, but fails to capture the overall difficulty of the stepped terrain. ManualBiped baseline also underestimates the risk posed by the gray stepped regions, likely due to manually chosen thresholds and hand-crafted rules, which might not be fine-tuned to this type of terrain. Consequently, both planners plan paths that traverse the hazardous areas regardless of the traversability cost weight, which results in lower success rates and higher instability in Table.~\ref{tab:navigation results}. In contrast, our STATE method and the LearnedInS baseline with a high traversability weight leverage our bipedal instability-supervised neural network, assessing stepped areas as more dangerous and successfully avoiding them. These approaches achieve a 100\% success rate and lower instability records, demonstrating the advantage of a traversability estimator tailored to bipedal stability.
+
+\subsubsection{Benefit of Stability-Aware Command Velocity-based Traversability in Global Planning}\label{sec: Benefit of using stability-constrained command velocity-based traversability in global planning}
+We then examine the robustness of the proposed global planning strategy by comparing the planning results in different environments. Figs. \ref{fig:trav_and_path_plan_site} and  \ref{fig:trav_and_path_plan_roads} depict the path planned by STATE and LearnedInS on \textit{rough terrain} and \textit{ramp} environments, respectively. We can observe that STATE plans a safe and efficient path in both environments with a single hyperparameter $\delta_{\rm limit}$. %Note that, on \textit{rough terrain}, STATE not only detours the risky stepped area but also walks through the bumpy area that is less dangerous. 
+In contrast, the planning results of LearnedInS are highly dependent on environments. On \textit{rough terrain}, the weight $w=3$ produces a safe and time-efficient path, comparable to that of STATE. However, on \textit{ramp}, the same weight $w=3$ results in unsafe paths with a lower success rate and higher instability, and even a longer navigation time. This is because the length difference between the shortcut and detour paths is greater in the \textit{ramp} than that in the \textit{rough terrain}, necessitating a higher weight to trigger a detour. However, our proposed stability-aware command is environment-agnostic, allowing the planner to choose paths that maintain a relatively consistent instability level.
+\revision{
+\begin{rem}[Environment-agnostic hyperparameter tuning of STATE]
+\label{rem:hyperparameter}%
+For the baseline traversability score definition $t \in [0,1]$ with the cost $c_{ij} = \sum_{k \in M} (1 + w(1/t_k))^p \Delta l_k$, the hyperparameters $w$ and $p$ must be re-tuned for each environment, since the score and path length have unrelated scales and units. As a result, in urban environments, no safe paths are obtained with any $w$ smaller than 100 (not tested beyond $w = 100$) under $p = 1$, and stable navigation requires $p = 2$. However, with $p = 2$, LearnedInS selects an overly conservative path on \textit{rough terrain}, resulting in a longer navigation time of 38.3~s. In contrast, tuning $\delta_{\text{limit}}$ in STATE is intuitive and robot-specific, requiring no iterative tuning across environments. These results highlight the main advantage of STATE: defining traversability by stability-aware velocity enables consistent and environment-agnostic path planning without tedious hyperparameter tuning.
+\end{rem}
+}
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=.9\linewidth]{Figures/Results/challenging.pdf}}
+\caption{Path plans of the proposed method and the baselines with the weight $w=3$ in \textit{challenging terrain} environment. The starting and goal points are marked by a gray diamond and a yellow star, respectively. Green, yellow, blue, and red paths are by the proposed method (STATE), LearnedInS, ManualBiped, and QuadFoothold planners, respectively.}
+\label{fig:challenging_terrain}
+  \vspace{-0.5\baselineskip}
+\end{figure}
+
+\begin{table}[t]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \caption{Navigation results for \textit{challenging terrain} environment. Success rate is recorded by counting the number of trials that succeed in reaching the goal. %Mean instability, max instability, and navigation time are calculated for each successful trial and then averaged across the trials. 
+    }
+    \label{tab:navigation results for challenging}
+    \setlength{\tabcolsep}{1pt}
+    {\small
+\begin{tabular}{l|c|c|c|c}
+\hline
+\multirow{2}{*}{} & \multicolumn{1}{c|}{\begin{tabular}[c]{@{}c@{}} STATE \end{tabular}} & \multicolumn{1}{c|}{\begin{tabular}[c]{@{}c@{}} LearnedInS\end{tabular}} & \multicolumn{1}{c|}{\begin{tabular}[c]{@{}c@{}} ManualBiped \end{tabular} } & \multicolumn{1}{c}{\begin{tabular}[c]{@{}c@{}} QuadFoodhold \end{tabular} }\\
+\hline
+Success Rate & \textbf{80\%} & {60\%} & {30\%} & 20\% \\ \hline
+
+% Mean Instability &
+% \begin{tabular}[c]{@{}c@{}} 2.62 \\ (+29\%) \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} 2.42 \\ (+19\%) \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} \textbf{2.03} \\ \textbf{(+0\%)} \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} 3.49 \\ (+72\%) \end{tabular} 
+% \\ \hline
+
+Max Instability &
+\begin{tabular}[c]{@{}c@{}} 6.54 \\ (+3.0\%) \end{tabular} &
+\begin{tabular}[c]{@{}c@{}} 7.32 \\ (+15\%) \end{tabular} &
+\begin{tabular}[c]{@{}c@{}} \textbf{6.35} \\ \textbf{(+0\%)} \end{tabular} &
+\begin{tabular}[c]{@{}c@{}} 12.5 \\ (+97\%) \end{tabular} 
+\\ \hline
+Path Smoothness &
+\begin{tabular}[c]{@{}c@{}}\textbf{0.153}\\\textbf{(+0\%)}\end{tabular} &
+\begin{tabular}[c]{@{}c@{}}0.166\\(+8.5\%)\end{tabular} &
+\begin{tabular}[c]{@{}c@{}}0.246\\(+61\%)\end{tabular} &
+\begin{tabular}[c]{@{}c@{}}0.164\\(+7.2\%)\end{tabular}
+\\ \hline
+
+% \begin{tabular}[c]{@{}c@{}}Mean Foot\\Position Deviation\end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} 0.037 \\ (+32\%) \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} 0.033 \\ (+18\%) \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} \textbf{0.028} \\ \textbf{(+0\%)} \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} 0.036 \\ (+29\%) \end{tabular}
+% \\ \hline
+% \begin{tabular}[c]{@{}c@{}}Max Foot\\Position Deviation\end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} 0.707 \\ (+65\%) \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} 0.693 \\ (+62\%) \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} 0.558 \\ (+30\%) \end{tabular} &
+% \begin{tabular}[c]{@{}c@{}} \textbf{0.429} \\ \textbf{(+0\%)} \end{tabular}
+% \\ \hline
+
+Navigation Time &
+\begin{tabular}[c]{@{}c@{}} 61.6 s \\ (+24\%) \end{tabular} &
+\begin{tabular}[c]{@{}c@{}} 73.5 s \\ (+48\%) \end{tabular} &
+\begin{tabular}[c]{@{}c@{}} 255.3 s \\ (+416\%) \end{tabular} &
+\begin{tabular}[c]{@{}c@{}} \textbf{49.5 s} \\ \textbf{(+0\%)} \end{tabular}
+\\ \hline
+\end{tabular}%
+}
+  \vspace{-0.5\baselineskip}
+\end{table}
+
+
+
+
+\subsubsection{Benefit of Stability-Aware Command Velocity-based Traversability in MPC Local Planning}\label{sec: Benefit of using stability-constrained command velocity-based traversability in local planning}
+Next, we evaluate how stability-aware command velocity improves the execution of global paths in the local MPC planner. Although a global path may be traversable, it often includes regions requiring delicate locomotion, making terrain-aware velocity regulation critical. To evaluate the differences that arise only from local MPC planning behavior, we use the \textit{challenging terrain} environment with a baseline weight setting of 
+\mbox{$w=3$}, where both the proposed method and LearnedInS generate nearly identical global paths \revision{but the path contains slopes and rough terrains that demands the robot careful speed regulation}, as shown in Fig.~\ref{fig:challenging_terrain}. \Removed{In the final segment of the path, the robot must ascend a moderate slope, demanding careful speed regulation.} The navigation results are summarized in Table~\ref{tab:navigation results for challenging}. Note that MPC planners without command constraints, commonly used in prior works, consistently failed and are excluded. \revision{The proposed algorithm achieves the highest success rate—though not $100\%$—while maintaining a favorable balance between instability and navigation time shown in Table \ref{tab:navigation results for challenging}.} This improvement is attributed to a more effective adaptation of motion aggressiveness to terrain conditions: accelerating in favorable terrain and modulating speed in challenging terrain. By contrast, the linear scaling in baselines cannot fully capture the nonlinear relationship between terrain, command, and locomotion stability. \revision{The full simulation results of all four methods are shown in the supplementary video.}
+
+\Removed{\label{sec: navigation in challenging terrain}
+Finally, we present the navigation results in challenging terrain as shown in Fig. \ref{fig:challenging terrain}, demonstrating how the proposed benefits work together to improve navigation performance. The proposed algorithm achieves the highest success rate—though not $100\%$—while maintaining a favorable balance between instability and navigation time shown in Table \ref{tab:navigation results for challenging}. The full simulation results of all four methods are shown in the supplementary video.}
+
+\subsubsection{Real-World Validation} \label{sec: hardware results}
+\revision{Beyond simulation, we further validate the proposed framework in real-world settings. The robot perceives its environment using a ZED 2i stereo camera mounted on the chest, providing both point cloud perception and localization. All algorithms are run on an external laptop with an Intel Core i7-12700H CPU and an NVIDIA RTX 3060 Mobile GPU. The framework is transferred to hardware with minimal modifications by increasing the MPC horizon length to $7$ and reducing the number of TravRRT* iterations to $400$. The perception and localization modules operate concurrently, with the traversability map and global plan updated every 5~s, and the MPC local planner running at 3~Hz, ensuring real-time performance. We test the system in three outdoor  environments, as shown in Fig.~\ref{fig:real_world}. With the proposed stack, TravRRT* generates safe navigation paths that avoid untraversable regions identified by TravFormer, while the local MPC planner adaptively slows down when stepping over ground obstacles or slopes and accelerates on flat terrain to maintain time efficiency. This active velocity modulation can be observed in the video. The robot successfully reaches the goal in $32$, $34$, and $54$~s while maintaining maximum BSFA instabilities of $2.0$, $1.7$, and $3.4$, respectively, demonstrating the real-world applicability of the proposed framework.}
+
+
+
+% NRE: 32s, 1.06, 2.01
+% Dunkin: 34s, 1.05, 1.7
+% MRDC: 54.3 s, 1.3, 3.38, 
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=1\linewidth]{Figures/Results/real_world_expr_mapstretched.pdf}}
+\caption{Real-world demonstration of the proposed navigation stack. The left column shows the testing environments and the path plans taken by the robot. The right column shows the traversability map and path plan generated by TravFormer and TravRRT*.}
+\label{fig:real_world}
+  \vspace{-0.5\baselineskip}
+\end{figure}
+
+

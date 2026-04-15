@@ -1,0 +1,115 @@
+\section{Bipedal Navigation Planning}
+\subsection{Traversability Estimation via Stability-Aware Command Velocity}\label{subsec: Stability-Aware Command Velocity for Risk-sensitive Navigation}
+%Most existing approaches incorporate traversability as a cost term and jointly optimize it with other planning objectives, such as path length~\cite{cai2023probabilistic, fan2021step, yang2021real, castro2023does, mccrory2023bipedal, lee2025trg}. While such trade-offs may be acceptable for more stable platforms, bipedal locomotion demands prioritizing stability to prevent failure. 
+While prior work often treats traversability as a tunable cost term, such trade-offs are less suitable for bipedal robots, where stability is critical. Instead, we define traversability as the fastest command velocity that satisfies a stability constraint, formulated in a risk-sensitive manner to account for uncertainty.
+
+Given a user-defined instability limit $\delta_{\rm limit}$ and the risk level $\alpha$, we compute the risk-sensitive stability-aware command \mbox{$a^* = (v^*, w^*)$}, which characterizes the traversability of the given local map patch~$m_{\rm ego}$:
+\begin{align}
+     v^*_{m_{\rm ego}} &= \max \left\{ v \mid \operatorname{VaR}\left( p_{\theta_\delta}(m_{\rm ego}, [v, 0]), \alpha \right) < \delta_{{\rm limit}} \right\}, \label{eq:maximum_v}\\
+     \omega^*_{m_{\rm ego}} &= \max \left\{ \omega \mid \operatorname{VaR}\left( p_{\theta_\delta}(m_{\rm ego}, [0, \omega]), \alpha \right) < \delta_{{\rm limit}} \right\}, \label{eq:maximum_w}
+\end{align}
+
+\begin{figure}[t]
+\centerline{\includegraphics[width=1.\linewidth]{Figures/Path_Planning/trav_optimisation.pdf}}
+\caption{Stability-aware command-velocity selection via iterative search. Starting from the maximum candidate velocity $a_{\max}$, the Iterative Search block feeds $a_{\max}$ into the TravFormer model and then successively replaces it with the next lower candidate sweeping downward until the risk-sensitive stability criterion is met.}
+\label{fig:sweeping downward algorithm}
+\vspace{-0.5\baselineskip}
+\end{figure}
+
+where $\operatorname{VaR}(\cdot)$ denotes the Value at Risk\Removed{~\cite{cornuejols2018optimization}}~\cite{fan2021step}, calculated from the predicted mean and variance under a Gaussian assumption. This fastest velocity is found approximately by sweeping the command velocity from its maximum candidate $a_{\rm max} = (0.5\;m/s, 0.75\;rad/s)$ downward to zero as in Fig. \ref{fig:sweeping downward algorithm}, with a resolution $\Delta a = (0.05\;m/s, 0.075\;rad/s)$. For terrains where the predicted instability exceeds the threshold even at zero command velocity, we assign minimal values of 0.001 m/s and 0.001 rad/s as the stability-aware command velocities, respectively, to penalize traversal through those regions. Note that $\delta_{\rm limit}$ is a robot-specific hyperparameter that does not need to be adjusted according to environmental conditions, but instead serves to configure the robot’s stability during locomotion. In this paper, we use $\delta_{\rm limit} = 3$ and $\alpha = 0.97$. Representing traversability as the fastest command velocity under an instability constraint allows the planner to generate navigation-time-optimal paths without weight tuning, while keeping instability within acceptable bounds. This velocity can also be used to constrain the local MPC planner, ensuring stable execution of the high-level navigation plan.
+% \st{To onstain a continuous traversability representation over the entire environment~$ m$, we perform this process for the batch of local elevation maps $m_{\rm ego}$ at uniformly sampled 2D Cartesian points and yaw orientations in the global map, and interpolate between the sampled points and orientations. In our experiments, we used 0.5 m and $45 ^{\circ}$ resolution.} 
+\revision{
+\begin{rem}[Use of risk-sensitive traversability]
+\label{rem:VaR}%
+We observe that as command velocity increases, the predicted instability grows in a superlinear manner with increasing uncertainty, particularly on steep terrain. By accounting for this behavior, VaR is incorporated to mitigate overestimation of safe velocities and promote stable navigation under uncertainty.
+\end{rem}
+}
+\subsection{Traversability-Informed RRT* Global Planner}
+We propose traversability-informed RRT* (TravRRT*) built upon the works of~\cite{karaman2011sampling, chen2024adaptive, gammell2014informed} to generate a global path that minimizes navigation time while aiming to keep instability below a user-defined limit and risk level. During sample generation, the traversability-informed RRT* samples nodes with probability proportional to local traversability, encouraging the search toward more navigable paths. For the cost calculation, the cost $c_{ij}$ of an edge connecting a parent node \mbox{$n_i = (x_i,y_i)$} to a child node \mbox{$n_j = (x_j,y_j)$} is defined as the expected traversal time along the edge, subject to stability constraints:
+\begin{align}
+    c_{ij} &= \sum_{k \in M} \left( \frac{\Delta l_k}{v_k^*} + \frac{\Delta \theta_k}{\omega_k^*} \right),
+    % where\;\;&v^*_j = \max \left\{ v \mid \operatorname{VaR}\left( p_{\theta_\delta}(m_j, [v, 0]), \alpha \right) < \delta_{{\rm limit}} \right\} \nonumber\\
+    % &\omega^*_j = \max \left\{ \omega \mid \operatorname{VaR}\left( p_{\theta_\delta}(m_j, [0, \omega]), \alpha \right) < \delta_{{\rm limit}} \right\} 
+    \label{eq:edge_cost_proposed}
+\end{align}
+where $M$ is the set of uniformly sampled intermediate points along the edge. The $\Delta l_k$ and $\Delta \theta_k$ are the linear displacement and heading change at point $k$, while $v^*_k$ and $\omega^*_k$ are the stability-aware linear and angular velocity commands for that point computed by Eq.~\eqref{eq:maximum_v},~\eqref{eq:maximum_w}. By incorporating both translational and rotational traversal time at each intermediate point, this cost formulation allows the planner to select paths that are not only stable but also time-efficient, accounting for both translating and turning motions. 
+% \begin{figure}[t]
+% \centerline{\includegraphics[width=1.\linewidth]{Figures/Path Planning/RRT_tree.pdf}}
+% \caption{Graphical illustration for calculating RRT* edge cost. Left figure shows the expansion of RRT* tree with more sample in blue-colored high traversability area, while the right figure shows the detailed process of the cost calculation for the edge.}
+% \label{fig:RRT* graphics}
+% \vspace{-0.1in}
+% \end{figure}
+
+\subsection{MPC Local Planner}\label{subsec:Local MPC Planner}
+To ensure stable execution of the global path generated by the RRT* planner, we formulate an MPC planner that tracks waypoints while accounting for the reduced-order walking dynamics of Digit. We begin with the Linear Inverted Pendulum (LIP) model~\cite{gibson2022terrain} to derive discrete dynamics in the local sagittal direction, assuming the fixed step duration \( T \). The CoM position change $\Delta x_q^{\text{loc}}$ between the $q^{\rm th}$ and ${q+1}^{\rm th}$ walking steps, along with the CoM velocity $v_q^{\text{loc}}$, is modeled as a function of the footstep length $u_q^f$ \cite{shamsah2024terrain}.
+\begin{align}
+\Delta x_q^{\text{loc}}(u_q^f) &= v_q^{\text{loc}} \frac{\sinh(\omega T)}{\omega} + (1 - \cosh(\omega T)) u_q^f , \label{eq:LIP_xcom}\\
+v_{q+1}^{\text{loc}}(u_q^f) &= \cosh(\omega T) v_q^{\text{loc}} - \omega \sinh(\omega T) u_q^f,
+\label{eq:LIP_xdcom}
+\end{align}
+where \( \omega = \sqrt{g/H} \) and \( g \) is the gravitational constant and \( H \) is the CoM height. This local dynamics can be transformed into 2D world coordinate by incorporating the robot heading angle $ \phi $ in the world frame:
+\begin{align}
+    x_{q+1} &= x_q + \Delta x_q^{\text{loc}}(u_q^f) \cos(\phi_q), \label{eq:MPC_xw} \\
+    y_{q+1} &= y_q + \Delta x_q^{\text{loc}}(u_q^f) \sin(\phi_q), \label{eq:MPC_yw} \\
+    \phi_{q+1} &= \phi_q + u_q^{\Delta \phi},  \label{eq:MPC_phiw}
+\end{align}
+where \mbox{$u_q^{\Delta \phi}$} is the heading angle change during the step $q$. For better readability, we express the above dynamics \eqref{eq:LIP_xcom}-\eqref{eq:MPC_phiw} compactly as \mbox{$ \mathbf{x}_{q+1} = \Phi(\mathbf{x}_q, \mathbf{u}_q) $} with the state variable \mbox{$\mathbf{x}_q = (x_q, y_q, \phi_q, v^{loc}_q)$}, and the control variable \mbox{$ \mathbf{u}_q = (u_q^f, u_q^{\Delta \phi})$}. Using this dynamics model, we formulate our MPC problem as follows:
+\begin{align}
+    \min_{\mathbf{x}_q, \mathbf{u}_q } \quad& m(\mathbf{x}_{N+1}) + \sum_{q=0}^{N} l(\mathbf{x}_q, \mathbf{u}_q),\\
+    \textrm{s.t.} \quad & \mathbf{x}_0 = \hat{\mathbf{x}}_0, \\
+    \quad&\mathbf{x}_{q+1} = \Phi{(\mathbf{x}_q, \mathbf{u}_q)},\\
+    \quad& v_{q}^{\text{loc}}/v^* + u_q^{\Delta \phi} / (w^*T) \leq 1,\label{eq:localcmd}
+\end{align}
+where $\hat{\mathbf{x}}_0$ is the initial state, and the cost function consists of a terminal cost $m(\mathbf{x}_{N+1})$ which encourages aligning the final heading $\phi_{N+1}$ to the direction to the local waypoint $\phi_g$ and reaching the waypoint position $(x_g, y_g)$, and the running cost $ l(\mathbf{x}_q, \mathbf{u}_q)$ which penalizes excessive velocities to promote smooth motion:
+\begin{align}
+    m(\mathbf{x}_{N+1}) &= w_g\Vert (x_{N+1}, y_{N+1}) - (x_g, y_g) \Vert^2 \nonumber\\
+    &+ w_\phi\Vert\phi_{N+1}-\phi_g\Vert^2, \\
+    l(\mathbf{x}_q, \mathbf{u}_q) &= w_r((v_{q}^{\text{loc}})^2 + (u_q^{\Delta \phi})^2).
+\end{align}
+Additionally, the stability-aware command velocity imposes a constraint \eqref{eq:localcmd} to regulate command velocities within the stability limit. %\ye{[Given this is a MPC special issue, we might think of how to make this MPC section stronger, or even add one figure to illustrate the MPC result]} 
+
+
+%The local waypoint $(x_g, y_g)$ is extracted from the global path considering the robot capability to move using stability-aware command velocity based on:
+% \begin{align}
+%     2NT= \Vert (x_g, y_g) - (x_0, y_0) \Vert/v^* +(\theta_g-\theta_0)/w^*,
+% \end{align}
+% to balance the magnitude of the terminal cost and the running cost in the MPC problem.
+
+% \subsection{Robust multi-stage MPC Local Planner}
+% For the safe following of the global path plan given from RRT* planner, we formulate robust multi-stage MPC planner that follows the waypoint while taking the walking dynamics of Digit into account and robustly avoid obstacles at the worst lateral movement scenario. We first start with the Linear Inverted Pendulum (LIP) model \cite{23} with fixed step duration \( T^1 \) \cite{2, 24} to build discrete dynamics in local sagittal direction for (\(\Delta x_q^{\text{loc}}, v_q^{\text{loc}}\)) as a function of nominal footstep length $u_q^f$, where $\Delta x_q^{\text{loc}}$ is the CoM position change between the $q^{th}$ and ${q+1}^{th}$ walking steps, and $v_q^{\text{loc}}$ is the CoM velocity at the $q^{th}$ step \cite{shamsah}
+% \begin{align}
+% \Delta x_q^{\text{loc}}(u_q^f) = \left( v_q^{\text{loc}} \frac{\sinh(\omega T)}{\omega} + (1 - \cosh(\omega T)) u_q^f \right), \label{eq:LIP_xcom}\\
+% v_{q+1}^{\text{loc}}(u_q^f) = \cosh(\omega T) v_q^{\text{loc}} - \omega \sinh(\omega T) u_q^f \cos(\theta_q)
+% \label{eq:LIP_xdcom}
+% \end{align}
+% where \( \omega = \sqrt{g/H} \) and \( g \) is the gravitational constant and \( H \) is the CoM height. While lateral motion is often ignored in LIP model since it is oscilliatory \cite{}, we observed that the lateral motion has deviation $\Delta y^{loc}_q$ on rough terrain and is predicted from our network. This local dynamics can be further transformed to 2D world coordinate with considering robot heading angle $ \theta_q $ in the world: 
+% \begin{align}
+%     x_{q+1} &= x_q + \Delta x_q^{\text{loc}}(u_q^f) \cos(\theta_q) - \textcolor{blue}{ {\Delta y^{loc}}\sin(\theta_q) }, \label{eq:MPC_xw} \\
+%     y_{q+1} &= y_q + \Delta x_q^{\text{loc}}(u_q^f) \sin(\theta_q) + \textcolor{blue}{ {\Delta y^{loc}}\cos(\theta_q) }, \label{eq:MPC_yw} \\
+%     \theta_{q+1} &= \theta_q + u_q^{\Delta \theta}.  \label{eq:MPC_thetaw}
+% \end{align}
+% where $u_q^{\Delta \theta}$ is the heading angle change during the step. For the sake of readability, we will abbreviate the above dynamics as $ \mathbf{x}_{q+1} = \Phi_{\Delta y^{loc}}(\mathbf{x}_q, \mathbf{u}_q) $ with the state variable $\mathbf{x}_q = (x_q, y_q, \theta_q, v^{loc}_q)$ and the control variable $ \mathbf{u}_q = (u_q^f, u_q^{\Delta \theta})$. Note that we formulated our dynamics model $\Phi_{\Delta y^{loc}}$ for robust multi-stage scenario MPC configured by $\Delta y^{loc}$, where we assume $N_s$ different scenarios for each $N_s$ different value of $\Delta y^{loc}$ and the corresponding $\Phi_{\Delta y^{loc}}$. Here, we set $N_s = 3$ and consider three possible values of $\Delta y^{loc} \in (\Delta \tilde{y}^{loc} - std(\Delta \tilde{y}^{loc}), \Delta \tilde{y}^{loc}, \Delta \tilde{y}^{loc} + std(\Delta \tilde{y}^{loc}) )$ with the network prediction of lateral drift mean $\Delta \tilde{y}^{loc}$ and standard deviation $std(\Delta \tilde{y}^{loc})$. With this dynamics function, we formulate our robust multi-stage MPC that minimizes the sum of the costs of the all possible $N_s$ scenarios as follows:
+% \[
+% \min_{\mathbf{x}_k^j, \mathbf{u}_k^j } \sum_{j=1}^{N_s} \left(m(\mathbf{x}_{N+1}^{j}) + \sum_{k=0}^{N} l(\mathbf{x}_k^{j}, \mathbf{u}_k^j) \right)
+% \]
+% where
+% \begin{align}
+%     m(\mathbf{x}_{N+1}^j) &= w_g\Vert (x_{N+1}, y_{N+1}) - (x_g, y_g) \Vert^2 \\
+%     &+ w_\theta\Vert\theta_{N+1}-\theta_g\Vert^2 \\
+%     l(\mathbf{x}_k^{j}, \mathbf{u}_k^j) &= w_r((v_{k}^{\text{loc}})^2 + (u_k^{\Delta \theta})^2) \\
+%     & +K\operatorname{exp}(-\alpha \Vert (x_{k}, y_{k}) - (x_{obs}, y_{obs}) \Vert^2
+% \end{align}
+
+% subject to:
+% \[
+% \begin{aligned}
+%     \quad&x_0 = \hat{x}_0 \\
+%     \quad&x_{k+1}^j = \Phi_{\Delta y^{loc}_j}(x_k^{j}, u_k^j) \\
+%     \quad& v_{k}^{\text{loc, j}}/v_{NN} + u_k^{\Delta \theta, j} / w_{NN} \leq 1  \\
+%     % \quad&x_{\text{lb}} \leq x_k^j \leq x_{\text{ub}} \\
+%     % \quad &u_{\text{lb}} \leq u_k^j \leq u_{\text{ub}}\\
+%     \quad&u_k^i = u_k^j \text{ if } x_k^{i} = x_k^{j} \\
+% \end{aligned}
+% \]
+% where the cost function consists of the terminal cost $m(\mathbf{x}_{N+1}^j)$ for aligning and reaching the goal $(x_g, y_g),\theta_g$, and the running cost $ l(\mathbf{x}_k^{j} $ to penalize excessive velocities and to avoid obstacles $(x_{obs}, y_{obs})$. Additionally, the network prediction of traversability as safe maximum command velocity is playing a role as constraint to ensure safe execution of local motion plan. Finally, the auxiliary $ u_k^i = u_k^j \text{ if } x_k^{i} = x_k^{j} $ is given to correctly formulate multi-stage MPC.
+
