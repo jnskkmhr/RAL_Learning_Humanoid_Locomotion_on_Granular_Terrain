@@ -37,37 +37,24 @@
 \usepackage[textsize=tiny]{todonotes}
 \usepackage[font=footnotesize,skip=4pt]{caption}
 \usepackage{etoolbox}
+\usepackage{soul}
 \apptocmd{\thebibliography}{\scriptsize}{}{}
 
 \IEEEoverridecommandlockouts
 % \overrideIEEEmargins
 
-
-
 \setlength {\marginparwidth }{2cm} 
-\newcommand{\revision}[1]{\textcolor{blue}{#1}}
-                                                
-\newcommand*{\Revised}{\textcolor{black}}
-\usepackage{soul}
-\newcommand{\vg}[1]{\bm{#1}}
-\renewcommand{\v}[1]{\mathbf{#1}}
+
 \newtheorem{theorem}{Theorem}
 \newtheorem*{definition*}{Definition}
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
 \makeatletter
-\newenvironment{formulation}[1][htb]{%
-    \renewcommand{\ALG@name}{Formulation}% Update algorithm name
-   \begin{algorithm}[#1]%
-  }{\end{algorithm}}
+% \newenvironment{formulation}[1][htb]{%
+%     \renewcommand{\ALG@name}{Formulation}% Update algorithm name
+%    \begin{algorithm}[#1]%
+%   }{\end{algorithm}}
 \makeatother
-
-
-% For comments
-\newcommand{\yash}[1]{\textbf{\textcolor{WildStrawberry}{[Lu: #1]}}}
-\newcommand{\ye}[1]{\textbf{\textcolor{brickRed}{Ye: #1}}}
-\newcommand{\junnosuke}[1]{\textbf{\textcolor{blue}{#1}}}
-\newcommand{\insertfig}{\includegraphics[width=\linewidth, height=100pt]{example-image}}% define the image
 
 
 
@@ -130,7 +117,7 @@
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
+\input{shortcuts}
 
 \begin{abstract}
 Humanoid locomotion on deformable granular terrain such as sand and loose soil remains a significant challenge due to the complex multi-phase dynamics of the granular media. 

@@ -9,10 +9,10 @@ As for the first terrain, we analyze the policy's adaptive behaviors when steppi
 As for the second terrain, we evaluate the policy's generalizability to higher-fidelity granular terrain model that is not used during policy training.
 
 % As shown in the left side of Fig.~\ref{fig:terrain-setup}, we simualte 3D RFT soft terrain with variable terrain parameters by linearly decaying material parameters with respect to the robot's base position. 
-We simualte 3D RFT soft terrain with variable terrain parameters by linearly decaying material parameters with respect to the robot's base position. 
+We simulate 3D RFT soft terrain with variable terrain parameters by linearly decaying material parameters with respect to the robot's base position. 
 As robot traverses every $4$m, we decrease internal coefficient of friction, surface friction, and the material by $\tfrac{\text{param}_\text{ub} - \text{param}_\text{lb}}{\text{terrain level}}$ where we use $4$ terrain levels. 
 % The right side of Fig.~\ref{fig:terrain-setup} presents high-fidelity granular terrain simulated by MPM. 
-To simulate high-fidelity grain dynamics, we leverage implicit MPM solver and mujoco warp implemented in nividia newton~\cite{newton_physics}, the state-of-the-art multi-physics simulator. 
+To simulate high-fidelity grain dynamics, we leverage implicit MPM solver and mujoco warp implemented in NVIDIA Newton~\cite{newton_physics}, the state-of-the-art multi-physics simulator. 
 We implemented custom solver coupling mechanism as the current version of newton simulator does not consider the force interaction between mujoco warp and implicit MPM. 
 Solver coupling works by retrieving contact impulse calculated by MPM solver, converting contact impulse into contact wrench, and applying back transformed contact wrench to the intruder (in this case, robot's foot). 
 Furthermore, when stepping implicit MPM, we approximate foot collision geometry as cuboid and assume each foot of biped holds half of robot's total mass as using the feet mass did not yield large enough contact force to support robot's mass. 
