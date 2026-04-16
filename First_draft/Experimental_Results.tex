@@ -42,10 +42,12 @@ Hence, we conclude that domain randomization with rigid contact dynamics does no
     \begin{minipage}[t]{0.5\linewidth}
         \includegraphics[width=\linewidth]{Figures_draft/Results/mpm_tracking_result.pdf}
     \end{minipage}
-    \vspace{-3mm}
+    \vspace{-4mm}
     \caption{
-    Tracking performance of circular path tracking task on simulated poppy seed. 
-    The plot exhibits our policy's superior performance to other baselines. 
+    Tracking peformance benchmark on MPM simulation. 
+    The left figure shows error statistics of the forward velocity tracking error with different terrain properties (c.f. Fig10 of RSL)
+    The right figure presents the tracking performance of circular path tracking task on simulated poppy seed. 
+    Both plots exhibit our policy's superior performance to other baselines. 
     }
     \label{fig:mpm-tracking-results}
     \vspace{-3mm}
@@ -140,23 +142,36 @@ This clustering demonstrates our model’s ability to encode terrain information
 We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand as presented in Fig.~\ref{fig:hardware-results}.
 Similar with observations gained in simulation evaluation, our policy consistently performs better than the baseline policies in maintaining balance and tracking given commands.
 
-\begin{figure}
+\textbf{Policy robustness on real-world granular terrains: }
+We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand. 
+
+% show ours' success rate and tracking accuracy on diverse granular terrain
+
+\begin{figure}[t]
     \centering
     % \includegraphics[width=1.0\linewidth]{fig/Results/mpm_tile.pdf}
     \fbox{\rule{0pt}{4.5cm}\rule{\linewidth}{0pt}}
     \caption{
-    The figure illustrates tracking accuracy of baseline and our controller on soft beach sand. 
+    Qualitative comparison of our controller and baselines on gravel, basalt, and soft beach sand.
     }
-    \label{fig:hardware-results}
+    \label{fig:hardware-qualitative-comparison}
     \vspace{-5mm}
 \end{figure}
 
-\textbf{Policy robustness on real-world granular terrains: }
-We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand. 
-% show ours' success rate and tracking accuracy on diverse granular terrain
-
 \textbf{Ablation studies: }
-Compare success rate of our method and baselines on the most challenging soft beach sand. 
+Compare success rate and tracking error of our method and baselines on gravel, basalt, and soft beach sand.
+
+\begin{figure}[t]
+    \centering
+    % \includegraphics[width=1.0\linewidth]{fig/Results/mpm_tile.pdf}
+    \fbox{\rule{0pt}{4.5cm}\rule{\linewidth}{0pt}}
+    \caption{
+    The figure illustrates tracking error of our controller and baselines on gravel, basalt, and soft beach sand. 
+    Again, c.f. Fig10 of Identifying Terrain Physical Parameters From Vision. 
+    }
+    \label{fig:hardware-ablation}
+    \vspace{-5mm}
+\end{figure}
 
 % compare success rate of ours and baselines on soft beach sand (beach volleyball field?)
 
