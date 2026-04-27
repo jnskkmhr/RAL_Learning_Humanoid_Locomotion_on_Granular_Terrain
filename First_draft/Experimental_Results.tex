@@ -7,7 +7,7 @@
     % \junnosuke{background bit dark??}
     }
     \label{fig:mpm-terrain-vis}
-    \vspace{-3mm}
+    % \vspace{-3mm}
 \end{figure}
 
 \section{Results}
@@ -30,67 +30,41 @@ Across all terrain types, our policy yields $100$ \% success rate and accurate c
 Note that policy is not trained with MPM simulation, thus our policy learns robust locomotion capability generalizable to diverse terrain materials. 
 Hence, we conclude that domain randomization with rigid contact dynamics does not yield good performance, and training locomotion policy with soft terrain dynamics is critical for successful sim-to-real. 
 
-\begin{figure}[t]
-    \centering
-    % Remove inter-column space
-    \setlength{\tabcolsep}{0pt}%
-    \hspace{0pt}%
-    % First minipage (left figure)
-    \begin{minipage}[t]{0.5\linewidth}
-        \includegraphics[width=\linewidth]{Figures_draft/Results/mpm_tracking_result.pdf}
-    \end{minipage}%  <-- THIS % IS CRITICAL (removes whitespace between minipages)
-    \begin{minipage}[t]{0.5\linewidth}
-        \includegraphics[width=\linewidth]{Figures_draft/Results/mpm_tracking_result.pdf}
-    \end{minipage}
-    \vspace{-4mm}
-    \caption{
-    Tracking peformance benchmark on MPM simulation. 
-    The left figure shows error statistics of the forward velocity tracking error with different terrain properties (c.f. Fig10 of RSL)
-    The right figure presents the tracking performance of circular path tracking task on simulated poppy seed. 
-    Both plots exhibit our policy's superior performance to other baselines. 
-    }
-    \label{fig:mpm-tracking-results}
-    \vspace{-3mm}
-\end{figure}
-
-% presents maybe vanilla-rigid and ours
-% success rate and tracking accuracy on MPM basalt, beach sand, and poppy seed
-
-\textbf{Ablation studies: }
-To assess the contribution of the proposed soft contact model, we compare several policies: \textit{vanilla-rigid}, \textit{vanilla-soft}, \textit{PL-soft}, \textit{ours}. 
-\textit{vanilla-rigid} and \textit{vanilla-soft} are asymmetric actor critic policies~\cite{pinto2017asymmetric} trained with rigid contact model and proposed soft contact model. 
-\textit{PL-soft} is teacher-student distillation without terrain encoder trained with proposed soft contact model. 
-\textit{ours} is teacher-student RL policy with terrain encoder trained with proposed soft contact model. 
-We measure success rate and velocity/orientation tracking accuracy by running $100$ episodes on simulated poppy seed using MPM with forward velocity sampled from $1.0$ to $2.5$ m/s. 
-Results summarized in Tab.~\ref{tab:ablation} show that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy, confirming that explicit granular contact modeling during training is critical for robust locomotion on deformable terrain.
-
-% show success rate and tracking accuracy on 3D RFT
-% use all baselines 
 
 \begin{table}[t]
     \centering
     \scriptsize
     \caption{
-    Results of the ablation study on simulated poppy seed.
+    Comparison between our method and rigid baseline policy with MPM simulation.
     The highest success rate and lowest tracking errors are bolded.
     }
     \begin{minipage}{1.0\linewidth}
         \centering
         \scriptsize
-        \begin{tabular}{c@{\hspace{6pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c}
+        \begin{tabular}{c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
         \toprule
-        Name &  $\sr$ & $\ev$ & $\eyaw$ \\
+        Terrain & Name &  $\sr$ & $\ev$ & $\eyaw$ \\
         \midrule
-        ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
-        PL-soft & {} &  {} & {} \\
-        vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
-        vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+        \multirow{2}{*}{basalt} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
+        % vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+        \midrule
+        \multirow{2}{*}{sand} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
+        % vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+        \midrule
+        \multirow{2}{*}{poppy seed} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
+        % vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
         \bottomrule
         \end{tabular}
     \end{minipage}
     % \vspace{-3mm}
-    \label{tab:ablation}
+    \label{tab:mpm-evaluation}
 \end{table}
+
+% presents maybe vanilla-rigid and ours
+% success rate and tracking accuracy on MPM basalt, beach sand, and poppy seed
 
 \textbf{Terrain adaptation: }
 To evaluate policy's terrain-adaptive behavior, we test our policy on varying material parameters. 
@@ -120,23 +94,88 @@ This clustering demonstrates our model’s ability to encode terrain information
     \setlength{\tabcolsep}{0pt}%
     \hspace{0pt}%
     % First minipage (left figure)
-    \begin{minipage}[t]{0.5\linewidth}
-        \includegraphics[width=\linewidth]{Figures_draft/Results/state.png}
+    \begin{minipage}[t]{1.0\linewidth}
+        % \includegraphics[width=\linewidth]{Figures_draft/Results/state.png}
+        \includegraphics[width=\linewidth]{Figures_draft/Results/decoded_state.pdf}
     \end{minipage}%  <-- THIS % IS CRITICAL (removes whitespace between minipages)
-    \begin{minipage}[t]{0.5\linewidth}
-        \includegraphics[width=\linewidth]{Figures_draft/Results/tsne_scatter.png}
-    \end{minipage}
-    \vspace{-3mm}
+    % \begin{minipage}[t]{0.5\linewidth}
+    %     \includegraphics[width=\linewidth]{Figures_draft/Results/tsne_scatter.png}
+    % \end{minipage}
+    % \vspace{-3mm}
     \caption{
     t-SNE visualization of $10$ s of walking on terrain with varying material properties. 
     The left figure, replace it with Fig.6 in Identifying Terrain Physical Parameters From Vision.
     }
     \label{fig:adaptation}
-    \vspace{-5.5mm}
+    % \vspace{-5.5mm}
 \end{figure}
 
 % presents our-soft on RFT terrain with varying stiffness 
 % shows transition of TSNE of latent variable
+
+\textbf{Ablation studies: }
+To assess the contribution of the proposed soft contact model, we compare several policies: \textit{vanilla-rigid}, \textit{vanilla-soft}, \textit{PL-soft}, \textit{ours}. 
+\textit{vanilla-rigid} and \textit{vanilla-soft} are asymmetric actor critic policies~\cite{pinto2017asymmetric} trained with rigid contact model and proposed soft contact model. 
+\textit{PL-soft} is teacher-student distillation without terrain encoder trained with proposed soft contact model. 
+\textit{ours} is teacher-student RL policy with terrain encoder trained with proposed soft contact model. 
+We measure success rate and velocity/orientation tracking accuracy by running $100$ episodes on simulated poppy seed using MPM with forward velocity sampled from $1.0$ to $2.5$ m/s. 
+Results summarized in Tab.~\ref{tab:ablation} show that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy, confirming that explicit granular contact modeling during training is critical for robust locomotion on deformable terrain.
+
+% show success rate and tracking accuracy on 3D RFT
+% use all baselines 
+
+\begin{table}[t]
+    \centering
+    \scriptsize
+    \caption{
+    Results of the ablation study on simulated poppy seed.
+    The highest success rate and lowest tracking errors are bolded.
+    }
+    \begin{minipage}{1.0\linewidth}
+        \centering
+        \scriptsize
+        \begin{tabular}{c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+        \toprule
+        Task & Name &  $\sr$ & $\ev$ & $\eyaw$ \\
+        \midrule
+        \multirow{4}{*}{straight walk} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
+        {} & PL-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+        {} & vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+        \midrule
+        \multirow{3}{*}{circular walk} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
+        {} & PL-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+        {} & vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+        \bottomrule
+        \end{tabular}
+    \end{minipage}
+    % \vspace{-3mm}
+    \label{tab:ablation}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    % Remove inter-column space
+    \setlength{\tabcolsep}{0pt}%
+    \hspace{0pt}%
+    % First minipage (left figure)
+    \begin{minipage}[t]{0.5\linewidth}
+        \includegraphics[width=\linewidth]{Figures_draft/Results/mpm_tracking_result.pdf}
+    \end{minipage}%  <-- THIS % IS CRITICAL (removes whitespace between minipages)
+    \begin{minipage}[t]{0.5\linewidth}
+        \includegraphics[width=\linewidth]{Figures_draft/Results/mpm_tracking_result.pdf}
+    \end{minipage}
+    \vspace{-4mm}
+    \caption{
+    Tracking peformance benchmark on MPM simulation. 
+    The left figure shows error statistics of the forward velocity tracking error with different terrain properties (c.f. Fig10 of RSL)
+    The right figure presents the tracking performance of circular path tracking task on simulated poppy seed. 
+    Both plots exhibit our policy's superior performance to other baselines. 
+    }
+    \label{fig:mpm-tracking-results}
+    \vspace{-3mm}
+\end{figure}
 
 \subsection{Hardware experiments}
 We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand as presented in Fig.~\ref{fig:hardware-results}.
