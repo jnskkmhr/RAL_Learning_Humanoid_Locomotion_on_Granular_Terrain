@@ -4,16 +4,16 @@
 \newcommand{\revision}[1]{\textcolor{blue}{#1}}
 \newcommand*{\Revised}{\textcolor{black}}
 \newcommand{\junnosuke}[1]{\textbf{\textcolor{blue}{#1}}}
-\newcommand{\ye}[1]{\textbf{\textcolor{brickRed}{Ye: #1}}}
-\newcommand{\seth}[1]{\textbf{\textcolor{brickRed}{Seth: #1}}}
-\newcommand{\yash}[1]{\textbf{\textcolor{brickRed}{Yash: #1}}}
+\newcommand{\ye}[1]{\textbf{\textcolor{red}{Ye: #1}}}
+\newcommand{\seth}[1]{\textbf{\textcolor{green}{Seth: #1}}}
+\newcommand{\yash}[1]{\textbf{\textcolor{orange}{Yash: #1}}}
 
 % ============================================================
 % General math shorthands
 % ============================================================
-\newcommand{\vg}[1]{\bm{#1}}
-\renewcommand{\v}[1]{\mathbf{#1}}
-\newcommand{\insertfig}{\includegraphics[width=\linewidth, height=100pt]{example-image}}
+% \newcommand{\vg}[1]{\bm{#1}}
+% \renewcommand{\v}[1]{\mathbf{#1}}
+% \newcommand{\insertfig}{\includegraphics[width=\linewidth, height=100pt]{example-image}}
 
 % ============================================================
 % Soft contact model — Sec. III-A
@@ -31,6 +31,9 @@
 \newcommand{\surffric}{\mu_\text{surf}}
 \newcommand{\scalingmu}{f(\mu_\text{int})}
 \newcommand{\mediascaling}{\xi_n}
+\newcommand{\mediascalingmax}{\xi_\text{max}}
+\newcommand{\mediascalingnorm}{\tilde{\xi}_n}
+\newcommand{\mediascalingest}{\hat{\tilde{\xi}}_n}
 \newcommand{\nvecforce}{\boldsymbol{\alpha}^\text{gen}_n}
 \newcommand{\tvecforce}{\boldsymbol{\alpha}^\text{gen}_t}
 \newcommand{\rvector}{\hat{\boldsymbol{r}}}
@@ -40,53 +43,71 @@
 \newcommand{\rvecforce}{\boldsymbol{\alpha}^\text{gen}_r}
 \newcommand{\thetavecforce}{\boldsymbol{\alpha}^\text{gen}_{\theta}}
 \newcommand{\zvecforce}{\boldsymbol{\alpha}^\text{gen}_z}
-\newcommand{\jointpos}{\mathbf{q_j}}
-\newcommand{\jointposinit}{\mathbf{q_{0,j}}}
-\newcommand{\jointvel}{\mathbf{\dot{q_j}}}
-\newcommand{\jointaccel}{\mathbf{\ddot{q_j}}}
-\newcommand{\torque}{\mathrm{\boldsymbol{\tau}_j}}
-\newcommand{\massmat}{\mathbf{M(\jointpos)}}
-\newcommand{\nonlinear}{\mathbf{b(\jointpos, \jointvel)}}
-\newcommand{\contactjacobian}{\mathbf{J_c(\jointpos)}}
-\newcommand{\contactwrench}{\mathbf{W_c}}
-\newcommand{\contactforce}{\mathbf{F_c}}
-\newcommand{\contactmoment}{\mathbf{M_c}}
+\newcommand{\jointpos}{\mathbf{q}_j}
+\newcommand{\jointposinit}{\mathbf{q}_{0,j}}
+\newcommand{\jointvel}{\dot{\mathbf{q}}_j}
+\newcommand{\jointaccel}{\ddot{\mathbf{q}}_j}
+\newcommand{\torque}{\boldsymbol{\tau}_j}
+\newcommand{\massmat}{\mathbf{M}(\jointpos)}
+\newcommand{\nonlinear}{\mathbf{b}(\jointpos, \jointvel)}
+\newcommand{\contactjacobian}{\mathbf{J}_c(\jointpos)}
+\newcommand{\contactwrench}{\mathbf{W}_c}
+\newcommand{\contactforce}{\mathbf{F}_c}
+\newcommand{\contactmoment}{\mathbf{M}_c}
+\newcommand{\contactforcelement}{\mathbf{F}_{c,i}}
 \newcommand{\jointnum}{N_j}
-\newcommand{\anchorpoint}{\mathbf{p_b}}
-\newcommand{\contactpoint}{\mathbf{p_i}}
+\newcommand{\numcontact}{N_c}
+\newcommand{\anchorpoint}{\mathbf{p}_b}
+\newcommand{\contactpoint}{\mathbf{p}_i}
 
 % ============================================================
 % RL / control architecture — Sec. III-B
 % ============================================================
-\newcommand{\projgrav}{\mathbf{g}}
-\newcommand{\quatyaw}{\mathbf{q_z}}
-\newcommand{\quatyawdes}{\mathbf{q_z}^*}
-\newcommand{\linvel}{\mathbf{v_{xy}}}
-\newcommand{\linveldes}{\mathbf{v_{xy}^*}}
-\newcommand{\angvel}{\mathrm{\boldsymbol{\omega}_z}}
-\newcommand{\angveldes}{\mathrm{\boldsymbol{\omega}_z}^*}
+\newcommand{\projgrav}{\mathbf{g}_b}
+\newcommand{\quatyaw}{\mathbf{q}_z}
+\newcommand{\quatyawdes}{\mathbf{q}_z^*}
+\newcommand{\linvel}{\mathbf{v}_{xy}}
+\newcommand{\linveldes}{\mathbf{v}_{xy}^*}
+\newcommand{\angvel}{\boldsymbol{\omega}_z}
+\newcommand{\angveldes}{\boldsymbol{\omega}_z^*}
 \newcommand{\zdes}{\mathrm{z}^*}
 \newcommand{\vz}{\mathrm{v}_\mathrm{z}}
-\newcommand{\wxy}{\mathrm{\boldsymbol{\omega}_{xy}}}
-\newcommand{\action}{\mathbf{a_t}}
-\newcommand{\prevaction}{\mathbf{a_{t-1}}}
-\newcommand{\obs}{\mathbf{o_t}}
+\newcommand{\wxy}{\boldsymbol{\omega}_{xy}}
+\newcommand{\action}{\mathbf{a}_t}
+\newcommand{\prevaction}{\mathbf{a}_{t-1}}
+\newcommand{\obs}{\mathbf{o}_t}
+\newcommand{\obshist}{\mathbf{o}_{t:t+H}}
 \newcommand{\reward}{r_t}
-\newcommand{\privileged}{\mathbf{s_t}}
-\newcommand{\latent}{\mathbf{z_t}}
-\newcommand{\studentlatent}{\hat{\mathbf{z_t}}}
-\newcommand{\footpos}{\mathbf{p_f}}
-\newcommand{\footposleft}{\mathbf{p_{f,L}}}
-\newcommand{\footposright}{\mathbf{p_{f,R}}}
-\newcommand{\footvel}{\mathbf{v_f}}
-\newcommand{\footcontact}{\mathbf{c_f}}
-\newcommand{\footforce}{\mathbf{F_c}}
+\newcommand{\privileged}{\mathbf{s}_t}
+\newcommand{\latent}{\mathbf{z}_t}
+\newcommand{\studentlatent}{\hat{\mathbf{z}}_t}
+\newcommand{\footpos}{\mathbf{p}_f}
+\newcommand{\footposleft}{\mathbf{p}_{f,L}}
+\newcommand{\footposright}{\mathbf{p}_{f,R}}
+\newcommand{\footvel}{\mathbf{v}_f}
+\newcommand{\footcontact}{\mathbf{c}_f}
+\newcommand{\footforce}{\mathbf{F}_c}
 \newcommand{\tanfeetvel}{\|\dot{\mathbf{p}}_{\text{foot}, i}\|^2}
 \newcommand{\leftfootypos}{p_{\text{f},0,y}}
 \newcommand{\rightfootypos}{p_{\text{f},1,y}}
 \newcommand{\stepwidth}{d}
-\newcommand{\prior}{p(\mathbf{z_t})}
-\newcommand{\posterior}{p(\mathbf{z_t} | \mathbf{s_t})}
+
+% RL loss components
+\newcommand{\prior}{p(\mathbf{z}_t)}
+\newcommand{\posterior}{p(\mathbf{z}_t | \mathbf{s}_t)}
+\newcommand{\lossteacher}{L_\text{teacher}}
+\newcommand{\lossppo}{L_\text{PPO}}
+\newcommand{\lossvae}{L_\text{VAE}}
+\newcommand{\lossstudent}{L_\text{student}}
+\newcommand{\lossrepresentation}{L_\text{rep}}
+\newcommand{\lossdistillation}{L_\text{dist}}
+\newcommand{\piteacher}{\pi_\text{teacher}}
+\newcommand{\pistudent}{\pi_\text{student}}
+\newcommand{\phiteacher}{\phi_\text{teacher}}
+\newcommand{\phistudent}{\phi_\text{student}}
+\newcommand{\vaedecoder}{\psi}
+\newcommand{\weightppo}{w_\text{PPO}}
+\newcommand{\weightdist}{w_\text{dist}}
 
 % ============================================================
 % Evaluation metrics — Sec. IV / V

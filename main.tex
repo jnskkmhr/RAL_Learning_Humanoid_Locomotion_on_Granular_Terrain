@@ -19,12 +19,12 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{algorithm}
-\usepackage{verbatim} 
+% \usepackage{verbatim}
 \usepackage{mathrsfs}
 % \usepackage{subfigure}
 \usepackage[caption=false,font=footnotesize]{subfig}
 \usepackage{empheq}
-\usepackage{lipsum}
+% \usepackage{lipsum}
 \usepackage{comment}
 \usepackage{mathtools, cuted}
 \usepackage{bm}
@@ -34,7 +34,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
 \usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=black,bookmarks=false,hypertexnames=true]{hyperref} 
-\usepackage[textsize=tiny]{todonotes}
+% \usepackage[textsize=tiny]{todonotes}
 \usepackage[font=footnotesize,skip=4pt]{caption}
 \usepackage{etoolbox}
 \usepackage{soul}
@@ -105,18 +105,10 @@
 
 \IEEEaftertitletext{\vspace{-8\baselineskip}}
 \maketitle
-%% The following lines are needed for disabling headers
-% \thispagestyle{empty}
-% \pagestyle{empty}
 
 \begin{strip}
   \centering
   \IEEEaftertitletext{\vspace{-5.2\baselineskip}}
-% \includegraphics[width=0.96\textwidth]{Figures/Introduction/teaser-compressed.pdf}
-%   \captionof{figure}{Overall diagram of the proposed traversability estimation and the navigation framework. A transformer-based bipedal instability estimator, \textit{TravFormer}, is trained using body-to-stance-foot angle (BSFA) instability as a self-supervised signal to generate stability-aware command velocity map from the geometric representation of the environment. This map is further used by a hierarchically integrated TravRRT* global planner and MPC local planner for safe navigation.}
-%   % \ye{[can we add the keyword "risk sensitive" somewhere in the figure?]}
-%   \label{fig:overview}
-%   \vspace{-1\baselineskip}
 \end{strip}
 
 
@@ -124,19 +116,19 @@
 \input{shortcuts}
 
 \begin{abstract}
-Humanoid locomotion on deformable granular terrain such as sand and loose soil remains a significant challenge due to the complex multi-phase dynamics of the granular media. 
-Existing approaches either ignore granular dynamics or incorporate simplified one-dimensional force models that rely on heuristic tangential force models. 
-In this work, we present a reinforcement learning framework for humanoid locomotion on granular terrain that integrates a self-contained three-dimensional granular contact model based on resistive force theory (RFT) into the policy training pipeline. 
-Our solver produces the full three-dimensional contact wrench directly from 3D RFT, eliminating the need for separate tangential force heuristics. 
-We implement the contact model as a GPU-accelerated plugin to NVIDIA IsaacLab, enabling efficient large-scale parallel training. 
-Simulation experiments demonstrate that policies trained with our soft contact model achieve substantially higher success rates and tracking accuracy on granular terrain compared to baselines trained with rigid contact. 
-We further validate our approach through hardware experiments using the Unitree G1 humanoid robot across diverse real-world granular terrain including gravel, basalt, and soft beach sand. 
-To the best of our knowledge, this is the first demonstration of humanoid running on real-world granular terrain.
+Humanoid locomotion on granular terrain remains a significant challenge due to its complex multi-phase dynamics. 
+Existing approaches either ignore granular contact dynamics or incorporate simplified one-dimensional force models that rely on heuristic tangential force models.
+Furthermore, agile humanoid locomotion such as running and jumping on granular terrain remains largely unexplored.
+In this work, we present a physics-grounded granular contact model that provides three-dimensional contact forces to simulate spatially varying foot-terrain interactions.
+To better adapt the controller to varying terrain conditions, we train a terrain-aware locomotion controller via teacher-student reinforcement learning (RL), using a variational autoencoder (VAE) for terrain representation learning.
+Simulation studies demonstrate that our method generalizes to out-of-distribution granular terrains simulated by material point method (MPM), achieves $100\%$ success rates, and demonstrates online terrain identification and adaptation.
+We further validate our approach through extensive hardware experiments across diverse real-world granular terrain including basalt, dry sand, and beach sand.
+To the best of our knowledge, this is the first demonstration of agile humanoid locomotion including running and jumping on real-world granular terrain.
 \end{abstract}
 
 
 \begin{IEEEkeywords}
-Humanoids, legged robots, granular terrain.
+Humanoid robots, granular terrain, terrain estimation, reinforcement learning
 \end{IEEEkeywords}
 \vspace{-0.1in}
 

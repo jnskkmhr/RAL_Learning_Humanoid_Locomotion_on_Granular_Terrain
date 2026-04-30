@@ -43,22 +43,17 @@
 
 % % \textbf{Novelty: } (1) Integration of GPU-accelerated three-dimensional RFT contact model ready for RL training, (2) Hierarchical RL approach for terrain-adaptive locomotion. (3) Demonstration of mulitple types of gait on real-world granular terrain. 
 
-\IEEEPARstart{R}{obust} and versatile locomotion is essential for legged systems to operate reliably across diverse real-world environments.
-Among the most challenging settings for field deployment is deformable granular terrain, including surfaces such as sand, gravel, and loose soil that are pervasive in outdoor and unstructured environments.
-Granular terrain poses particular difficulty for legged locomotion due to the complex multi-phase nature of the substrate: granular media can behave as both a solid and a fluid depending on loading conditions, which significantly complicates the dynamics of foot-ground interaction and makes balance control substantially harder.
-As a robot steps onto such terrain, the foot penetrates beneath the nominal ground level, introducing large and uncertain perturbations that can cause the robot to trip or lose balance.
-Successful locomotion on granular terrain therefore demands robustness against these uncertain terrain-induced disturbances, requiring the robot to adapt its gait parameters, such as step length and swing foot clearance, according to the terrain conditions encountered underfoot.
+% \IEEEPARstart{R}{obust} and versatile locomotion is essential for legged systems to operate reliably across diverse real-world environments.
+% Among the most challenging settings for field deployment is deformable granular terrain, including surfaces such as sand, gravel, and loose soil that are pervasive in outdoor and unstructured environments.
+% Granular terrain poses particular difficulty for legged locomotion due to the complex multi-phase nature of the substrate: granular media can behave as both a solid and a fluid depending on loading conditions, which significantly complicates the dynamics of foot-ground interaction and makes balance control substantially harder.
+% As a robot steps onto such terrain, the foot penetrates beneath the nominal ground level, introducing large and uncertain perturbations that can cause the robot to trip or lose balance.
+% Successful locomotion on granular terrain therefore demands robustness against these uncertain terrain-induced disturbances, requiring the robot to adapt its gait parameters, such as step length and swing foot clearance, according to the terrain conditions encountered underfoot.
 
-% \begin{figure}[t]
-%     \centering
-%     \includegraphics[width=1.0\linewidth]{Figures_draft/Introduction/g1_sand.pdf}
-%     \caption{
-%     Humanoid running at $2.5$ m/s on the real-world granular terrain.
-%     \junnosuke{Replace with untethered version later.}
-%     }
-%     \label{fig:placeholder}
-%     \vspace{-5mm}
-% \end{figure}
+\IEEEPARstart{R}{obust} and versatile locomotion is essential for legged systems to operate reliably across diverse real-world environments.
+Among the most challenging settings for field deployment is deformable granular terrain, including sand, gravel, and loose soil that are common in outdoor, unstructured environments.
+Granular terrain poses particular difficulty for legged locomotion due to its complex multi-phase nature in which it behaves as both a solid and a fluid depending on loading conditions.
+Such behavior significantly complicates foot-ground interaction and makes balance control substantially harder.
+Therefore, incorporating granular terrain dynamics into the control framework is critical for robust humanoid locomotion.
 
 \begin{figure}[t]
     \centering
@@ -80,31 +75,29 @@ Successful locomotion on granular terrain therefore demands robustness against t
     \vspace{-3mm}
     \caption{
     The figure illustrates deployment of our policy on real-world granular terrains.
-    Terrain corresponds to basalt (left), soft sand (center), and beach sand (right).
+    Terrain corresponds to basalt (left), dry sand (center), and beach sand (right).
     }
     \label{fig:hardware-results}
     \vspace{-6mm}
 \end{figure}
 
-Classical control approaches address granular terrain locomotion by incorporating reduced-order terradynamics models into model-based controllers, either as gait constraints or as part of the robot dynamics used in trajectory optimization~\cite{xiong2017stability, gosyne2018bipedial, hubicki2016tractable, chang2020learning}. 
-While these methods have demonstrated promising results, they have primarily been validated on small-scale robots in simplified laboratory settings. 
-Their reliance on deterministic dynamics, predefined contact sequences, and limited modeling accuracy limits robustness against the large perturbations typical of granular terrain, such as unexpected sinkage and foot slip.
+Model-based approaches address granular terrain locomotion by incorporating terradynamics models either as gait constraints or as system dynamics in trajectory optimization~\cite{xiong2017stability, gosyne2018bipedial, hubicki2016tractable, chang2020learning}.
+While these methods have demonstrated promising results, they have primarily been validated on small-scale robots in simplified laboratory settings.
+Their reliance on deterministic dynamics, predefined contact sequences, and limited modeling fidelity reduces robustness against the large perturbations typical of granular terrain, such as unexpected sinkage and foot slip.
 Scaling explicit granular force models to full three-dimensional locomotion on natural terrain remains an open challenge.
 
 Learning-based approaches, particularly reinforcement learning (RL), have shown strong potential for robust locomotion. 
-A representative line of work achieves robust locomotion through domain randomization and privileged learning without explicitly modeling terrain dynamics, demonstrating impressive results for quadrupedal robots and humanoid robots on harsh natural terrain~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}. 
-However, extending these approaches to bipedal locomotion on loose granular substrates remains difficult: policies trained on rigid or mildly deformable surfaces tend to fail on soft sand~\cite{choi2023learning}. 
-To address this gap, recent work has begun integrating terrain dynamics directly into the RL training pipeline, incorporating granular contact models into the simulator's contact solver~\cite{choi2023learning, luo2025mild}.
-However, existing approaches model granular forces only in the normal direction and rely on separate heuristic models such as Coulomb friction and spring-dampers to calculate tangential forces.
-Moreover, humanoid locomotion on loose granular terrain, particularly dynamic behaviors such as running and jumping, remains largely unexplored.
+A representative line of work achieves robust locomotion through domain randomization and privileged learning without explicitly modeling terrain dynamics~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
+However, these randomization approaches fail to enable locomotion on loose granular terrains~\cite{choi2023learning}. 
+To address this problem, recent work has incorporated granular contact models directly into the RL training environment~\cite{choi2023learning, luo2025mild}.
+These approaches still rely on a one-dimensional granular force model for the normal direction and separate heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
+Beyond the modeling gap, agile humanoid behaviors such as running and jumping on granular terrain remain largely unexplored.
 
-In this paper, we present a reinforcement learning framework for humanoid locomotion on granular terrain. 
-Our approach integrates a full three-dimensional granular contact model based on 3D RFT into the policy training pipeline, eliminating the need for separate tangential force heuristics. 
-We adopt a terrain-adaptive control architecture with terrain representation learning, and demonstrate that the learned policy exhibits emergent gait adaptation, such as reactive foot clearance across diverse granular terrain conditions.
-To the best of our knowledge, we present the first demonstration of dynamic multi-gait humanoid locomotion, including running and jumping, on granular terrain.
-% Our key contributions are:
-% \begin{itemize}
-% \item Integration of a self-contained three-dimensional granular contact model into the humanoid RL training pipeline;
-% \item Terrain-adaptive locomotion that produces emergent gait and foot clearance adaptation on varying granular substrates;
-% \item Demonstration of dynamic multi-gait humanoid locomotion, including running and jumping, on granular terrain.
-% \end{itemize}
+In this paper, we present a terrain-adaptive RL framework for humanoid locomotion on granular terrain.
+To the best of our knowledge, this is the first demonstration of dynamic multi-gait humanoid locomotion, including running and jumping, on granular terrain.
+Our key contributions are:
+\begin{itemize}
+\item Integration of a three-dimensional granular contact model into the humanoid RL training pipeline
+\item A terrain-adaptive locomotion policy that produces adaptive swing foot clearance and gait frequency under changing terrain stiffness
+\item Demonstration of dynamic multi-gait humanoid locomotion, including circular walking, running, and jumping
+\end{itemize}
