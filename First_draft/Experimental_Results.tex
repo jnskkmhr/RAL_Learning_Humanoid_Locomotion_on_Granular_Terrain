@@ -2,33 +2,27 @@
     \centering
     \includegraphics[width=0.8\linewidth]{Figures_draft/Results/mpm_tile.pdf}
     \caption{
-    The figure illustrates our locomotion policy on diverse granular terrain simulated by MPM solver.
+    Our locomotion policy on diverse granular terrain simulated by MPM solver.
     Terrain corresponds to basalt (left), beach sand (center), and poppy seed (right).
-    % \junnosuke{background bit dark??}
     }
     \label{fig:mpm-terrain-vis}
+    % maybe we can replace this images with sort of system diagram that shows the coupling between MuJoCo warp and MPM solver, and how we apply contact impulse from MPM to MuJoCo warp.
     % \vspace{-3mm}
 \end{figure}
 
 \section{Results}
-% \newcommand{\sr}{\text{SR}\!\uparrow \mathrm{(\%)}}
-% \newcommand{\ev}{{e^v}\!\downarrow \mathrm{(m/s)}}
-% \newcommand{\eroll}{e^{\theta_x}\!\downarrow \mathrm{(deg)}}
-% \newcommand{\epitch}{e^{\theta_y}\!\downarrow \mathrm{(deg)}}
-% \newcommand{\eyaw}{e^{\theta_z}\!\downarrow \mathrm{(deg)}}
 
-In this section, we evaluate the performance of the proposed control system for robust walking/running on different type of granular terrain both in simulation and real-world experiments. 
-Furthermore, we analyze the policy's corrective behaviors such as swing foot reflex and varying step frequency to illustrate the terrain adaptive mechanism. 
+In this section, we evaluate the performance of the proposed control system for robust walking/running on different types of granular terrain in both simulation and real-world experiments.
+Furthermore, we analyze the policy's corrective behaviors such as swing foot reflex and varying step frequency to illustrate the terrain-adaptive mechanism.
 
-\subsection{Simulation evaluation}
-\textbf{Policy transfer to MPM simulation:}
-% We measure succers rate and tracking accuracy of our policy in MPM simulation. 
-% To evaluate the robustness of our policy to diverse terrain materials, we vary internal coefficient of friction and grain density to simulate basalt, beach sand, and poppy seed. 
-We evaluate performance across diverse simulated granular media, varying internal coefficient of friction and grain density using MPM solver. 
-Particularly, we simulate basalt, dry sand, and poppy seed illustrated in Fig.~\ref{fig:mpm-terrain-vis} as these are representative materials available for hardware experiment. 
-Across all terrain types, our policy yields $100$ \% success rate and accurate command tracking with average error of $0.1$ m/s for forward velocity and $1.0$ degrees for yaw tracking. 
-Note that policy is not trained with MPM simulation, thus our policy learns robust locomotion capability generalizable to diverse terrain materials. 
-Hence, we conclude that domain randomization with rigid contact dynamics does not yield good performance, and training locomotion policy with soft terrain dynamics is critical for successful sim-to-real. 
+\subsection{Simulation Evaluation}
+
+\textbf{Per-Terrain Evaluation:}
+We evaluate performance across diverse granular terrain simulated by MPM, varying the internal friction coefficient and grain density.
+Specifically, we simulate basalt, sand, and poppy seed illustrated in Fig.~\ref{fig:mpm-terrain-vis}, as these are representative materials available for hardware experiments.
+We compare two policies: \textit{ppo-rigid}, trained with the rigid contact model, and \textit{ppo-soft}, trained with our proposed soft contact model. We sample forward velocity commands from $1.0$ to $2.5$\,m/s.
+Results summarized in Table.~\ref{tab:mpm-evaluation} demonstrate that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy.
+As evaluation terrain becomes softer, the success rate of \textit{ppo-rigid} significantly decreases, confirming that explicit granular contact modeling during training is critical for robust locomotion.
 
 
 \begin{table}[t]
@@ -59,7 +53,7 @@ Hence, we conclude that domain randomization with rigid contact dynamics does no
         \bottomrule
         \end{tabular}
     \end{minipage}
-    % \vspace{-3mm}
+    \vspace{-3mm}
     \label{tab:mpm-evaluation}
 \end{table}
 
@@ -67,12 +61,12 @@ Hence, we conclude that domain randomization with rigid contact dynamics does no
 % success rate and tracking accuracy on MPM basalt, beach sand, and poppy seed
 
 \textbf{Terrain adaptation: }
-To evaluate policy's terrain-adaptive behavior, we test our policy on varying material parameters. 
-At the beginning when robot walks over stiff terrain, swing foot clearance is close to $10$ cm and swing duration is $0.35$s. 
-As robot moves toward softer terrain, foot clearance increases up to $16$ cm and swing duration close to $0.3$ s. 
-This adaptation is reasonable as higher swing foot clearance avoids dragging foot inside terrain, and shorter swing duration enables faster contact switch which facilitates more stable center of mass trajectory.
-To analyze the system’s terrain perception, we visualize the projected latent embedding of $\beta$-VAE encoder using t-SNE, as shown in Fig.~\ref{fig:adaptation}.
-The visualization reveals distinct clusters corresponding to the terrain’s stiffness-deformability spectrum, with cluster shifts to positive $x$ axis from stiff terrain to soft terrain. 
+To evaluate the policy’s terrain-adaptive behavior, we test our policy on varying material parameters.
+When the robot initially walks over stiff terrain, swing foot clearance is close to $10$\,cm and swing duration is $0.35$\,s.
+As the robot moves toward softer terrain, foot clearance increases up to $16$\,cm and swing duration decreases to approximately $0.3$\,s.
+This adaptation is reasonable as higher swing foot clearance avoids dragging the foot into the terrain, and shorter swing duration enables faster contact switching which facilitates a more stable center of mass trajectory.
+To analyze the system’s terrain perception, we visualize the projected latent embedding of the $\beta$-VAE encoder using t-SNE, as shown in Fig.~\ref{fig:adaptation}.
+The visualization reveals distinct clusters corresponding to the terrain’s stiffness-deformability spectrum, with clusters shifting along the positive $x$-axis from stiff terrain to soft terrain.
 This clustering demonstrates our model’s ability to encode terrain information that enables adaptive behavior generation across deformation levels.
 % Talk about robot's adaptive behavior change over different terrain material. 
 % This includes swing foot reflex by changing foot clearance and stepping frequency. 
@@ -90,24 +84,15 @@ This clustering demonstrates our model’s ability to encode terrain information
 
 \begin{figure}[t]
     \centering
-    % Remove inter-column space
-    \setlength{\tabcolsep}{0pt}%
-    \hspace{0pt}%
-    % First minipage (left figure)
-    \begin{minipage}[t]{1.0\linewidth}
-        % \includegraphics[width=\linewidth]{Figures_draft/Results/state.png}
-        \includegraphics[width=\linewidth]{Figures_draft/Results/decoded_state.pdf}
-    \end{minipage}%  <-- THIS % IS CRITICAL (removes whitespace between minipages)
-    % \begin{minipage}[t]{0.5\linewidth}
-    %     \includegraphics[width=\linewidth]{Figures_draft/Results/tsne_scatter.png}
-    % \end{minipage}
-    % \vspace{-3mm}
+    \includegraphics[width=0.95\linewidth]{Figures_draft/Results/simulation/tile_image.pdf}\\
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/decoded_state.pdf}\\[-2mm]
+    \includegraphics[width=1.08\linewidth]{Figures_draft/Results/simulation/tsne_plot.pdf}\\[-1mm]
     \caption{
-    t-SNE visualization of $10$ s of walking on terrain with varying material properties. 
-    The left figure, replace it with Fig.6 in Identifying Terrain Physical Parameters From Vision.
+        Visualization of online terrain estimation. 
+        The top figure shows the decoded terrain internal friction from student encoder, which closely tracks the ground truth terrain parameters.
+        The bottom figure shows the t-SNE visualization of the latent variable of student terrain encoder, which exhibits distinct clusters.
     }
     \label{fig:adaptation}
-    % \vspace{-5.5mm}
 \end{figure}
 
 % presents our-soft on RFT terrain with varying stiffness 
@@ -119,7 +104,7 @@ To assess the contribution of the proposed soft contact model, we compare severa
 \textit{PL-soft} is teacher-student distillation without terrain encoder trained with proposed soft contact model. 
 \textit{ours} is teacher-student RL policy with terrain encoder trained with proposed soft contact model. 
 We measure success rate and velocity/orientation tracking accuracy by running $100$ episodes on simulated poppy seed using MPM with forward velocity sampled from $1.0$ to $2.5$ m/s. 
-Results summarized in Tab.~\ref{tab:ablation} show that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy, confirming that explicit granular contact modeling during training is critical for robust locomotion on deformable terrain.
+Results summarized in Table.~\ref{tab:ablation} show that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy, confirming that explicit granular contact modeling during training is critical for robust locomotion on deformable terrain.
 
 % show success rate and tracking accuracy on 3D RFT
 % use all baselines 
@@ -150,34 +135,11 @@ Results summarized in Tab.~\ref{tab:ablation} show that the policy trained with 
         \bottomrule
         \end{tabular}
     \end{minipage}
-    % \vspace{-3mm}
+    \vspace{-3mm}
     \label{tab:ablation}
 \end{table}
 
-\begin{figure}[t]
-    \centering
-    % Remove inter-column space
-    \setlength{\tabcolsep}{0pt}%
-    \hspace{0pt}%
-    % First minipage (left figure)
-    \begin{minipage}[t]{0.5\linewidth}
-        \includegraphics[width=\linewidth]{Figures_draft/Results/mpm_tracking_result.pdf}
-    \end{minipage}%  <-- THIS % IS CRITICAL (removes whitespace between minipages)
-    \begin{minipage}[t]{0.5\linewidth}
-        \includegraphics[width=\linewidth]{Figures_draft/Results/mpm_tracking_result.pdf}
-    \end{minipage}
-    \vspace{-4mm}
-    \caption{
-    Tracking peformance benchmark on MPM simulation. 
-    The left figure shows error statistics of the forward velocity tracking error with different terrain properties (c.f. Fig10 of RSL)
-    The right figure presents the tracking performance of circular path tracking task on simulated poppy seed. 
-    Both plots exhibit our policy's superior performance to other baselines. 
-    }
-    \label{fig:mpm-tracking-results}
-    \vspace{-3mm}
-\end{figure}
-
-\subsection{Hardware experiments}
+\subsection{Hardware Experiments}
 We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand as presented in Fig.~\ref{fig:hardware-results}.
 Similar with observations gained in simulation evaluation, our policy consistently performs better than the baseline policies in maintaining balance and tracking given commands.
 
@@ -186,31 +148,31 @@ We measure success rate and tracking accuracy of our method over diverse granula
 
 % show ours' success rate and tracking accuracy on diverse granular terrain
 
-\begin{figure}[t]
-    \centering
-    % \includegraphics[width=1.0\linewidth]{fig/Results/mpm_tile.pdf}
-    \fbox{\rule{0pt}{4.5cm}\rule{\linewidth}{0pt}}
-    \caption{
-    Qualitative comparison of our controller and baselines on gravel, basalt, and soft beach sand.
-    }
-    \label{fig:hardware-qualitative-comparison}
-    \vspace{-5mm}
-\end{figure}
+% \begin{figure}[t]
+%     \centering
+%     % \includegraphics[width=1.0\linewidth]{fig/Results/mpm_tile.pdf}
+%     \fbox{\rule{0pt}{4.5cm}\rule{\linewidth}{0pt}}
+%     \caption{
+%     Qualitative comparison of our controller and baselines on gravel, basalt, and soft beach sand.
+%     }
+%     \label{fig:hardware-qualitative-comparison}
+%     \vspace{-5mm}
+% \end{figure}
 
 \textbf{Ablation studies: }
 Compare success rate and tracking error of our method and baselines on gravel, basalt, and soft beach sand.
 
-\begin{figure}[t]
-    \centering
-    % \includegraphics[width=1.0\linewidth]{fig/Results/mpm_tile.pdf}
-    \fbox{\rule{0pt}{4.5cm}\rule{\linewidth}{0pt}}
-    \caption{
-    The figure illustrates tracking error of our controller and baselines on gravel, basalt, and soft beach sand. 
-    Again, c.f. Fig10 of Identifying Terrain Physical Parameters From Vision. 
-    }
-    \label{fig:hardware-ablation}
-    \vspace{-5mm}
-\end{figure}
+% \begin{figure}[t]
+%     \centering
+%     % \includegraphics[width=1.0\linewidth]{fig/Results/mpm_tile.pdf}
+%     \fbox{\rule{0pt}{4.5cm}\rule{\linewidth}{0pt}}
+%     \caption{
+%     The figure illustrates tracking error of our controller and baselines on gravel, basalt, and soft beach sand. 
+%     Again, c.f. Fig10 of Identifying Terrain Physical Parameters From Vision. 
+%     }
+%     \label{fig:hardware-ablation}
+%     \vspace{-5mm}
+% \end{figure}
 
 % compare success rate of ours and baselines on soft beach sand (beach volleyball field?)
 
