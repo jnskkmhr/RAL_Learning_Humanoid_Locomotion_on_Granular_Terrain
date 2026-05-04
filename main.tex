@@ -117,11 +117,11 @@
 
 \begin{abstract}
 Humanoid locomotion on granular terrain remains a significant challenge due to its complex multi-phase dynamics. 
-Existing approaches either ignore granular contact dynamics or incorporate simplified one-dimensional force models that rely on heuristic tangential force models.
-Furthermore, agile humanoid locomotion such as running and jumping on granular terrain remains largely unexplored.
+Existing approaches either ignore granular contact dynamics or incorporate simplified one-dimensional tangential force models based on heuristics.
+Furthermore, agile humanoid locomotion on granular terrain such as running and jumping remains largely unexplored.
 In this work, we present a physics-grounded granular contact model that provides three-dimensional contact forces to simulate spatially varying foot-terrain interactions.
-To better adapt the controller to varying terrain conditions, we train a terrain-aware locomotion controller via teacher-student reinforcement learning (RL), using a variational autoencoder (VAE) for terrain representation learning.
-Simulation studies demonstrate that our method generalizes to out-of-distribution granular terrains simulated by material point method (MPM), achieves $100\%$ success rates, and demonstrates online terrain identification and adaptation.
+To adapt varying terrain conditions, we train a terrain-aware locomotion controller via teacher-student reinforcement learning (RL), with a variational autoencoder (VAE) encoding terrain representation thus capture key terrain information.
+Simulation studies by material point method (MPM) demonstrate that our method generalizes to out-of-distribution granular terrains, achieves $100\%$ success rates, and demonstrates zero-shot terrain identification and adaptation.
 We further validate our approach through extensive hardware experiments across diverse real-world granular terrain including basalt, dry sand, and beach sand.
 To the best of our knowledge, this is the first demonstration of agile humanoid locomotion including running and jumping on real-world granular terrain.
 \end{abstract}
