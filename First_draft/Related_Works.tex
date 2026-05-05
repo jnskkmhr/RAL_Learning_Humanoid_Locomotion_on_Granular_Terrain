@@ -1,32 +1,17 @@
 \section{Related Work}
-% \subsection{Soft Contact Modeling}
-% Largely different from the rigid contact model implemented in mainstream simulators~\cite{todorov2012mujoco, mittal2025isaac}, soft-contact model induces pentration and large slip, making it difficult to simulate granular media (GM). 
-% Particle-based simulation such as discrete element method (DEM)~\cite{zhang2024chrono} can model complicated grain interaction with explicit particle definition. 
-% Howerver, its high computational cost limits its usage in offline simulation for SysID, limiting its usage in control system.
-% Continum-based method such as material point method (MPM)~\cite{daviet2016semi} reduces computational cost comapred DEM, yet its reliance on spatial grid still inhibits its applicaiton in large terrain simulation. 
-
-% To reduce computational complexity of GM model, researchers have proposed simplified contact models such as spring damper compliant model~\cite{leesoft}, linear viscoelastic model~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}. 
-% Yet, these models oversimplifies hydrodynamics nature of GM mechanics, leading to significant deviation from real-world GM-foot interaction. 
-% To better capture mechanistic property of GM, the researchers have presented resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, agarwal2023mechanistic} which is an empirical force model that describes quasistatic reaction force, depending on intrusion angle, intruder's orientation, and penetration depth. 
-% Although originally proposed for two-dimensional locomotion~\cite{li2013terradynamics}, the theory maintains validity when extended to three-dimensional problem~\cite{treers2021granular, agarwal2023mechanistic}. 
-
-% In this work, we propose three-dimensional soft contact solver based on 3D RFT for learning humanoid locomotion over diverse GM. 
-% Different from previous works~\cite{choi2023learning, chen2024identifying, luo2025mild}, our contact solver is self-contained that it does not require additional tangential force model such as Coulomb friction and spring-damper model. 
-% We implement the contact model as plugin to IsaacLab's reinforcement learning training environment, thus it is easy for researchers to train locomotion with their own robots. 
-
 \subsection{Granular Contact Modeling}
 Accurately modeling foot-terrain interaction on granular media remains an open problem.
-Mainstream rigid-body simulators~\cite{todorov2012mujoco, mittal2025isaac} assume non-penetrating contact, which cannot capture the sinkage and large slip characteristic of granular substrates.
+Mainstream rigid-body simulators~\cite{todorov2012mujoco, mittal2025isaac} assume non-penetrating contact, which cannot capture the sinkage and large slip unique to granular terrain.
 % Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly resolve grain-grain interactions and can faithfully reproduce complex granular phenomena, but their computational cost restricts their use to offline simulation and system identification rather than online control. 
-Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly resolve grain-grain interactions and can faithfully reproduce complex granular phenomena, but their computational cost restricts their use to small-scale system identification rather than policy training or real-time control. 
+Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly models inter-grain interactions and can faithfully reproduce granular terrain dynamics, but their computational cost restricts their use to small-scale system identification. 
 Continuum-based methods such as the material point method (MPM)~\cite{daviet2016semi} offer improved efficiency over DEM by discretizing the material on a spatial grid, yet the grid resolution required for accurate contact modeling still makes large-terrain simulation impractical for use in a learning pipeline.
 To reduce computational cost, a variety of simplified contact models have been proposed, including spring-damper compliant models~\cite{leesoft}, linear viscoelastic models~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}.
-While these models enable tractable simulation, they oversimplify the hydrodynamic nature of granular mechanics and can deviate significantly from real foot-terrain interaction.
-Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, agarwal2023mechanistic} offers a physically grounded middle ground, providing an empirical force model that describes the quasistatic reaction force on an intruding body as a function of intrusion angle, intruder orientation, and penetration depth.
+While these models enable tractable simulation, they oversimplify the hydrodynamic nature of granular mechanics and deviate significantly from real foot-terrain interaction.
+Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, agarwal2023mechanistic} is a physically grounded middle ground and provides the quasistatic reaction force on an intruding body as a function of intruder's velocity angle, orientation, and penetration depth.
 Originally proposed for two-dimensional locomotion~\cite{li2013terradynamics}, RFT has been shown to maintain validity when extended to three-dimensional intrusion problems~\cite{treers2021granular, agarwal2023mechanistic}. 
-In this work, we develop a self-contained soft contact solver based on 3D RFT.
-Unlike prior approaches that combine a one-dimensional granular model with separate Coulomb friction and spring-damper models for tangential forces~\cite{choi2023learning, chen2024identifying, luo2025mild}, our solver produces the full three-dimensional contact force directly from RFT, requiring no such heuristics. 
-We implement the solver as an extension to IsaacLab's RL training environment to facilitate adoption by the research community.
+In this work, we develop a self-contained granular terrain contact model based on 3D RFT.
+Unlike prior approaches that combine a one-dimensional granular model with separate Coulomb friction and spring-damper models for tangential forces~\cite{choi2023learning, chen2024identifying, luo2025mild}, our approach computes the full three-dimensional contact force directly from RFT in a principled manner.
+We integrate the granular terrain contact model into IsaacLab~\cite{mittal2025isaac} to facilitate adoption by the research community.
 
 % key takeaway 
 % DEM is expensive, so no hope other than offline simulation 
