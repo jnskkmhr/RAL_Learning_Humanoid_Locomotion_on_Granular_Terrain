@@ -6,12 +6,11 @@ Mainstream rigid-body simulators~\cite{todorov2012mujoco, mittal2025isaac} assum
 Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly models inter-grain interactions and can faithfully reproduce granular terrain dynamics, but their computational cost restricts their use to small-scale system identification. 
 Continuum-based methods such as the material point method (MPM)~\cite{daviet2016semi} offer improved efficiency over DEM by discretizing the material on a spatial grid, yet the grid resolution required for accurate contact modeling still makes large-terrain simulation impractical for use in a learning pipeline.
 To reduce computational cost, a variety of simplified contact models have been proposed, including spring-damper compliant models~\cite{leesoft}, linear viscoelastic models~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}.
-While these models enable tractable simulation, they oversimplify the hydrodynamic nature of granular mechanics and deviate significantly from real foot-terrain interaction.
+However, they oversimplify the hydrodynamic nature of granular mechanics and poorly match real-world granular behavior.
 Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, agarwal2023mechanistic} is a physically grounded middle ground and provides the quasistatic reaction force on an intruding body as a function of intruder's velocity angle, orientation, and penetration depth.
 Originally proposed for two-dimensional locomotion~\cite{li2013terradynamics}, RFT has been shown to maintain validity when extended to three-dimensional intrusion problems~\cite{treers2021granular, agarwal2023mechanistic}. 
-In this work, we develop a self-contained granular terrain contact model based on 3D RFT.
-Unlike prior approaches that combine a one-dimensional granular model with separate Coulomb friction and spring-damper models for tangential forces~\cite{choi2023learning, chen2024identifying, luo2025mild}, our approach computes the full three-dimensional contact force directly from RFT in a principled manner.
-We integrate the granular terrain contact model into IsaacLab~\cite{mittal2025isaac} to facilitate adoption by the research community.
+In this work, we develop a self-contained granular terrain contact model derived entirely from 3D RFT, in contrast to prior approaches that combine a one-dimensional normal force model with separate heuristic components for tangential forces~\cite{choi2023learning, chen2024identifying, luo2025mild}.
+Furthermore, we integrate the granular terrain contact model into IsaacLab~\cite{mittal2025isaac} to facilitate adoption by the research community.
 
 % key takeaway 
 % DEM is expensive, so no hope other than offline simulation 
@@ -26,7 +25,7 @@ We integrate the granular terrain contact model into IsaacLab~\cite{mittal2025is
 % 1. Explicit terrain modelling is beneficial than naive terrain parameter randomizations of rigid contact model as we can model sinkage and tangential drag force. 
 % 2. It is typically difficult to integrate granular terrain model into model-based method as controller suffers model mismatch and nonlinearity. SOme work (mainly from drone/ground vehicle) learns smooth dynamics from actual data, but application to legged robots are not explored yet. RL overcome this issue by its inherent robustness against uncertainty\cite{a few?}, and ease (relatively) of integrating model into learning pipeline. 
  
-Both model-based and learning-based approaches have shown promising results in legged locomotion over granular media. 
+The community has pursued both model-based and learning-based approaches to legged locomotion on granular terrain.
 Model-based approaches use granular contact models either to synthesize stable gaits or as dynamics in trajectory optimization.
 For example, some work defines moment constraints by estimating the stability region of a linear inverted pendulum and imposing it in hybrid zero dynamics optimization~\cite{xiong2017stability}, while others synthesize stable gaits via zero moment point methods~\cite{gosyne2018bipedial}.
 % One line of work incorporates granular physics as constraints in the controller.
@@ -34,26 +33,28 @@ For example, some work defines moment constraints by estimating the stability re
 Other approaches embed terrain dynamics into trajectory optimization, such as incorporating a terrain model into hopper dynamics for impulsive jumping on granular media~\cite{hubicki2016tractable} or learning ground reaction forces online via Gaussian processes~\cite{chang2020learning}.
 Despite recent progress on quadrupedal walking in mud~\cite{godon2025mud} and bipedal walking on dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on small-scale robots in simplified one- or two-dimensional settings.
 
-Learning-based methods, particularly reinforcement learning (RL), offer a promising alternative thanks to their strong robustness and versatility. 
+Learning-based methods, particularly reinforcement learning (RL), offer a promising alternative.
 A representative approach relies on domain randomization and privileged learning without explicitly modeling intricate terrain dynamics~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}. 
-These methods have demonstrated robust quadrupedal locomotion across harsh natural terrain~\cite{miki2022learning, lee2020challenging}, but bipedal results remain limited to rigid or high-stiffness deformable surfaces~\cite{wu2025learn, radosavovic2024real}, and policies trained on rigid terrain tend to fail on loose granular substrates~\cite{choi2023learning, luo2025mild}. 
-To bridge this gap, recent work incorporates terrain dynamics directly into the simulator's contact solver during policy training. 
-One line of work integrates a dynamic resistive force theory (DRFT) into the RL pipeline for quadrupedal locomotion on granular terrain~\cite{choi2023learning}, and a similar approach applies to bipedal locomotion on compliant surfaces~\cite{luo2025mild}. 
-However, these terrain models capture dynamics only in the normal direction and rely on Coulomb friction and heuristic spring-damper models for tangential forces.
-Apart from the modeling limitation, agile humanoid behaviors such as running and jumping on granular terrain remain largely unexplored.
-Our method employs a self-contained three-dimensional granular contact model, eliminating such heuristics, and demonstrates agile multi-gait humanoid locomotion on granular terrain. 
+These methods have demonstrated robust locomotion across natural terrain~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
+Fundamentally, these approaches rely on heuristics and approximations of granular media in simulation rather than principled contact modeling, and their performance on loose granular terrain is sensitive to training terrain design~\cite{choi2023learning, luo2025mild}.
+\junnosuke{want to be bit more careful here about sensitivity.}
+To explicitly model granular contact dynamics, recent work incorporates terrain dynamics into the simulation pipeline during policy training.
+One line of work simulates granular terrain using dynamic resistive force theory (DRFT) for quadrupedal locomotion on beach sand~\cite{choi2023learning}, and a similar approach applies to bipedal locomotion on soft mattress~\cite{luo2025mild}.
+However, these methods rely on a one-dimensional normal force model and supplement it with heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
+Furthermore, these approaches target simplified locomotion problems and do not extend to agile behaviors such as running and jumping on granular terrain.
+In contrast, we simulate granular terrain using a full three-dimensional contact model applicable to diverse real-world granular materials and multi-gait locomotion.
 
 \subsection{Terrain-Adaptive Locomotion}
 % Lastly, we talk about how community introduces adaptive mechanism to locomotion controller. 
 % Methods are classified as (1) Terrain estimation network + policy learning where policy takes latent embedding from terrain encoder as input, so we hope policy reacts to this terrain embedding, (2) more model-based style where explicit gait parameters conditioned to RL policy are specified by another module (can be another RL planner or model-based planner), (3) Teacher-student policy distillation. 
 
 Adapting locomotion behavior to varying terrain conditions is critical for robust field deployment. 
-One class of methods trains a terrain estimation network alongside the locomotion policy~\cite{kumar2021rma, lee2020challenging, miki2022learning, choi2023learning, luo2025mild}.
+One line of work trains a terrain estimation network alongside the locomotion policy~\cite{kumar2021rma, lee2020challenging, miki2022learning, choi2023learning, luo2025mild}.
 The estimator encodes terrain information into a latent embedding from proprioceptive history or exteroceptive information.
-This latent variable is provided to the policy as additional input, enabling implicit adaptation based on inferred terrain properties.
-Prior works use the asymmetric actor-critic method or student-teacher policy distillation to leverage privileged information that aids the actor to learn adaptive behaviors.
+This latent variable is provided to the policy along with sensory data, enabling implicit adaptation based on inferred terrain properties.
+Prior works use the asymmetric actor-critic method or student-teacher policy distillation to leverage privileged information that aids the actor to learn adaptive behaviors~\cite{miki2022learning, luo2025mild}.
 Another approach leverages a high-level planner that specifies low-level controller's gait parameters such as step frequency, step height, or contact timing~\cite{gangapurwala2022rloc, yu2024learning, kamohara2025rl}.
 The planner provides high-level gait commands to adapt the low-level controller's behavior on different terrains.
-In this work, we adopt the terrain encoder approach, training a teacher policy along with a terrain encoder that receives proprioception and privileged information.
+In this work, we adopt a terrain estimation approach where we train a teacher policy along with a terrain encoder that receives proprioception and privileged information.
 Then, we distill the teacher policy into a student network that only takes history of proprioception.
-We show that this architecture, combined with our three-dimensional granular contact model, enables emergent terrain-adaptive behaviors including gait frequency and swing foot clearance modulation across diverse granular surfaces.
+We show that this architecture enables emergent terrain-adaptive behaviors including gait frequency and swing foot clearance modulation across diverse granular surfaces.
