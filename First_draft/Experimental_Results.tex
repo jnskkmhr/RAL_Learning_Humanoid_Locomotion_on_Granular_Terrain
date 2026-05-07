@@ -61,7 +61,7 @@ As evaluation terrain becomes softer, the success rate of \textit{ppo-rigid} sig
 % presents maybe vanilla-rigid and ours
 % success rate and tracking accuracy on MPM basalt, beach sand, and poppy seed
 
-\textbf{Terrain adaptation: }
+\textbf{Terrain Transition: }
 To evaluate the policy’s terrain-adaptive behavior, we test our policy on varying material parameters.
 When the robot initially walks over stiff terrain, swing foot clearance is close to $10$\,cm and swing duration is $0.35$\,s.
 As the robot moves toward softer terrain, foot clearance increases up to $16$\,cm and swing duration decreases to approximately $0.3$\,s.
@@ -99,7 +99,7 @@ This clustering demonstrates our model’s ability to encode terrain information
 % presents our-soft on RFT terrain with varying stiffness 
 % shows transition of TSNE of latent variable
 
-\textbf{Ablation studies: }
+\textbf{Ablation Studies: }
 To assess the contribution of the proposed soft contact model, we compare several policies: \textit{vanilla-rigid}, \textit{vanilla-soft}, \textit{PL-soft}, \textit{ours}. 
 \textit{vanilla-rigid} and \textit{vanilla-soft} are asymmetric actor critic policies~\cite{pinto2017asymmetric} trained with rigid contact model and proposed soft contact model. 
 \textit{PL-soft} is teacher-student distillation without terrain encoder trained with proposed soft contact model. 
@@ -144,7 +144,7 @@ Results summarized in Table.~\ref{tab:ablation} show that the policy trained wit
 We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand as presented in Fig.~\ref{fig:hardware-results}.
 Similar with observations gained in simulation evaluation, our policy consistently performs better than the baseline policies in maintaining balance and tracking given commands.
 
-\textbf{Policy robustness on real-world granular terrains: }
+\textbf{Per-Terrain Evaluation:}
 We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand. 
 
 % show ours' success rate and tracking accuracy on diverse granular terrain
@@ -160,7 +160,7 @@ We measure success rate and tracking accuracy of our method over diverse granula
 %     \vspace{-5mm}
 % \end{figure}
 
-\textbf{Ablation studies: }
+\textbf{Energy Efficiency: }
 Compare success rate and tracking error of our method and baselines on gravel, basalt, and soft beach sand.
 
 % \begin{figure}[t]
@@ -177,7 +177,7 @@ Compare success rate and tracking error of our method and baselines on gravel, b
 
 % compare success rate of ours and baselines on soft beach sand (beach volleyball field?)
 
-\textbf{Online terrain adaptation: }
+\textbf{Locomotion under Terrain Transition: }
 The system demonstrates emergent terrain adaptation when the robot transitions between terrains with varying stiffness without prior terrain knowledge. 
 We show TSNE visualization along with key robot's state such as swing foot clearance. 
 
