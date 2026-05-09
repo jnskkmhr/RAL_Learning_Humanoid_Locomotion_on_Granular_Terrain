@@ -27,7 +27,7 @@ To evaluate terrain estimation and adaptation, we additionally simulate three co
 % Furthermore, when stepping implicit MPM, we approximate foot collision geometry as cuboid and assume each foot of biped holds half of robot's total mass as using the feet mass did not yield large enough contact force to support robot's mass. 
 
 \subsection{Evaluation Metrics}
-\junnosuke{We might remove evaluation metric and talk only about termination condition.}
+% \junnosuke{We might remove evaluation metric and talk only about termination condition.}
 We use success rate (SR), velocity/orientation tracking accuracy $\velerror, \yawerror$, as metrics.
 The success rate is measured by running $100$ episodes and counting the number of episodes that succeed in reaching the end of a terrain.
 An episode is considered a failure if the robot violates height constraints ($p_z < 0.2\,\text{m}$), orientation constraints ($\theta_x,\theta_y \notin (-\tfrac{\pi}{4}, \tfrac{\pi}{4})\,\text{rad}$), or fails to reach the end of the terrain within $5$\,s.

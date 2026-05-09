@@ -1,3 +1,5 @@
+\section{Method}
+
 \begin{figure*}[t]
     \noindent\begin{minipage}{\linewidth}
         \centering
@@ -12,8 +14,6 @@
     \label{fig:rft-overview}
     \vspace{-5mm}
 \end{figure*}
-
-\section{Method}
 
 This work introduces a three-dimensional granular contact model integrated into reinforcement learning (RL) for humanoid locomotion.
 Sec.~\ref{sec:contact} illustrates the soft contact solver derivation, Sec.~\ref{sec:rl} details the terrain-adaptive RL, and Sec.~\ref{sec:environment} describes the environment design including observation and action spaces, reward functions and training details. 
@@ -70,11 +70,12 @@ While previous work~\cite{luo2025mild} treats all finite element points as conta
 For each contact body $c$, we predefine a collider as a set of $N$ grid points $\{\contactpoint \mid i = 0, \ldots, N\}$ on the body surface $\mathcal{S}_c$.
 A grid point is treated as an active contact point when its $z$ position is below the surface level ($z=0$).
 Using the resistive force $\resforce$ derivation from the previous section, the contact force on the finite element at active contact point $\contactpoint$ is determined as $\contactforcelement = \mediascaling \resforce |z_i|dS_i$, where $z_i$ is the $z$ position of the contact point and $dS_i$ is the surface area of the finite element.
-\junnosuke{do I need using ... previous section}
-Finally, as presented in Fig.~\ref{fig:rft-overview}, the total contact force $\contactforce = \sum_i \contactforcelement$ and moment $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ are accumulated over all active contact points, where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
-\junnosuke{Accumurate is not correct as Fc and Mc are already accumuted verion.}
+% \junnosuke{do I need using ... previous section}
+Finally, we accumulate the contact forces and moments over all active contact points as follows: $\contactforce = \sum_i \contactforcelement$, $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
+% Finally, as presented in Fig.~\ref{fig:rft-overview}, the total contact force $\contactforce = \sum_i \contactforcelement$ and moment $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ are accumulated over all active contact points, where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
+% \junnosuke{Accumurate is not correct as Fc and Mc are already accumuted verion.}
 % In practice, for the humanoid dynamic simulation, we first solve the contact wrench on two feet and apply the resulting wrench to WBD in Eq.~\eqref{eq:wbd} to integrate dynamics and update the system state.
-In practice, for the humanoid dynamic simulation, we first solve the contact wrench on two feet and apply the resulting wrench to WBD.
+% In practice, for the humanoid dynamic simulation, we first solve the contact wrench on two feet and apply the resulting wrench to WBD.
 
 
 
@@ -102,18 +103,19 @@ Fig.~\ref{fig:system-overview} illustrates the overall architecture.
 \end{figure*}
 
 \textbf{Teacher-Student RL:}
-We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy with an asymmetric actor-critic method~\cite{pinto2017asymmetric}.
+We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy with an asymmetric actor-critic method~\cite{pinto2017asymmetric} along with the terrain encoder-decoder.
 The teacher policy has access to privileged information that is not accessible on hardware, including ground truth robot states and terrain material properties.
-We train a teacher policy to reason about the underlying terrain by conditioning it on a latent representation provided by a separate terrain encoder, which will be detailed in the next subsection.
+% We train a teacher policy to reason about the underlying terrain by conditioning it on a latent representation provided by a separate terrain encoder, which will be detailed in the next subsection.
 We then distill the teacher policy and terrain encoder into a deployable student policy and encoder via behavior cloning of policy actions and latent embeddings.
 
 \textbf{Terrain Representation:}
-Previous method demonstrated the benefit of using latent variables for reasoning about the terrain and training terrain-adaptive locomotion~\cite{lee2020challenging, miki2022learning}. 
-To this end, we train proprioceptive encoder as the terrain adaptive module and feedback its latent output to the policy network. 
-During the teacher policy training, teacher terrain encoder $\phiteacher(\privileged)$ receives privileged observation $\privileged$ as input and outputs a latent variable $\latent$ encoding robot-terrain information.
+% Previous method demonstrated the benefit of using latent variables for reasoning about the terrain and training terrain-adaptive locomotion~\cite{lee2020challenging, miki2022learning}. 
+To explicitly learn terrain representation, we concurrently train proprioceptive encoder with policy and condition the policy on its latent variables. 
+The teacher encoder is trained via a variational autoencoder (VAE) framework~\cite{higgins2017beta} while the student encoder is trained by imitating the teacher encoder output.
+During the teacher policy training, teacher terrain encoder $\phiteacher(\privileged)$ receives privileged observation $\privileged$ as input and outputs a latent variable $\latent$ encoding terrain information.
 The resulting latent variable is concatenated with the current observation $\obs$ and processed by actor network.
 During the student policy training, student terrain encoder $\phistudent(\obshist)$ receives a history of proprioceptive information $\obshist$ and outputs a latent variable $\studentlatent$.
-Unlike previous methods~\cite{lee2020challenging, kumar2021rma} that train the terrain encoder only via actor-critic loss, we explicitly enforce disentanglement in latent representation by leveraging beta variational auto encoder ($\beta$-VAE)~\cite{higgins2017beta}. 
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma} that train the terrain encoder only via policy gradient loss, we enforce disentanglement in latent representation by leveraging beta variational auto encoder ($\beta$-VAE)~\cite{higgins2017beta}. 
 By leveraging VAE, we have explicit objective functions to shape latent representation which enables training more interpretable latent encoder. 
 Rather than reconstructing the full privileged observation $\privileged$, the VAE decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, f(\mu_\text{int,max})$ is the maximum scaling coefficient across all terrain materials.
 This focuses the latent representation on the information most relevant to terrain estimation.
@@ -130,7 +132,7 @@ We train the student network with a combined loss consisting of a PPO term $\los
     \lossrepresentation &= \text{\textbf{MSE}}(\latent, \hat{\latent}) + \text{\textbf{MSE}}(\vaedecoder(\latent), \vaedecoder(\hat{\latent}))
 \end{align}
 where $\action \sim \piteacher$ and $\latent \sim \phiteacher$ are action and latent embedding from the teacher network, $\hat{\action} \sim \pistudent$ and $\hat{\latent} \sim \phistudent$ are action and latent embedding from the student network, and $\vaedecoder$ is the VAE decoder fixed from teacher training.
-The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history alone.
+The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history.
 The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previous work~\cite{radosavovic2024real}.
 % The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by~\cite{radosavovic2024real}: training begins with pure distillation ($\weightppo = 0$, $\weightdist = 1$) and gradually increases $\weightppo$ while decreasing $\weightdist$, allowing the student to first anchor its behavior to the teacher before exploring with its own policy gradient.
 
