@@ -12,7 +12,7 @@
     The terrain model predicts contact force $\contactforce$ and moment $\contactmoment$ based on the intruder's penetration depth, velocity angle, and orientation.
         }
     \label{fig:rft-overview}
-    \vspace{-5mm}
+    % \vspace{-5mm}
 \end{figure*}
 
 This work introduces a three-dimensional granular contact model integrated into reinforcement learning (RL) for humanoid locomotion.
@@ -90,18 +90,6 @@ The goal of the agent is to maximize the discounted sum of rewards $\mathbb{E}_\
 Our control architecture leverages a terrain encoder as an adaptation module, trained via teacher-student RL.
 Fig.~\ref{fig:system-overview} illustrates the overall architecture. 
 
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Method/overview.pdf}
-    \caption{
-    System diagram of our proposed terrain-adaptive humanoid locomotion.
-    It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
-    Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
-    }
-    \label{fig:system-overview}
-    % \vspace{-5mm}
-\end{figure*}
-
 \textbf{Teacher-Student RL:}
 We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy with an asymmetric actor-critic method~\cite{pinto2017asymmetric} along with the terrain encoder-decoder.
 The teacher policy has access to privileged information that is not accessible on hardware, including ground truth robot states and terrain material properties.
@@ -135,6 +123,19 @@ where $\action \sim \piteacher$ and $\latent \sim \phiteacher$ are action and la
 The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history.
 The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previous work~\cite{radosavovic2024real}.
 % The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by~\cite{radosavovic2024real}: training begins with pure distillation ($\weightppo = 0$, $\weightdist = 1$) and gradually increases $\weightppo$ while decreasing $\weightdist$, allowing the student to first anchor its behavior to the teacher before exploring with its own policy gradient.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Method/overview.pdf}
+    \caption{
+    System diagram of our proposed terrain-adaptive humanoid locomotion.
+    It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
+    Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
+    }
+    \label{fig:system-overview}
+    % \vspace{-5mm}
+\end{figure*}
+
 
 \subsection{Environment Design}
 \label{sec:environment}

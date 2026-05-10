@@ -20,7 +20,7 @@ Furthermore, we analyze the policy's corrective behaviors such as swing foot ref
 
 \textbf{Per-Terrain Evaluation:}
 We evaluate performance across diverse granular terrain simulated by MPM, varying the internal friction coefficient and grain density.
-Specifically, we simulate basalt, sand, and poppy seed \revision{illustrated in Fig.~\ref{fig:mpm-terrain-vis}}, as these are representative materials available for hardware experiments.
+Specifically, we simulate basalt, sand, and poppy seed, as these are representative materials available for hardware experiments.
 We compare two policies: \textit{ppo-rigid}, trained with the rigid contact model, and \textit{ppo-soft}, trained with our proposed soft contact model. We sample forward velocity commands from $1.0$ to $2.5$\,m/s.
 Results summarized in Table.~\ref{tab:mpm-evaluation} demonstrate that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy.
 As evaluation terrain becomes softer, the success rate of \textit{ppo-rigid} significantly decreases, confirming that explicit granular contact modeling during training is critical for robust locomotion.
@@ -175,39 +175,61 @@ We measure success rate and tracking accuracy of our method over diverse granula
 Similar with observations gained in simulation evaluation, our policy consistently performs better than the baseline policies in maintaining balance and tracking given commands.
 
 \textbf{Per-Terrain Evaluation:}
-We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand. 
+% We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand. 
+We investigate the performance of proposed controller on basalt, dry sand, and dry beach sand as shown in Fig.~\ref{fig:hardware-results} to analysize the controller's robustness across different materials. 
+Specifically, we evaluate \textit{vanilla-rigid}, \textit{vanilla-GM}, \textit{ours} with command velocity sampled from $0.5, 1.0, 1.5, 2.0, 2.5$ m/s.
+On these terrains, all controllers show comparable velocity tracking at up to $1.0$ m/s.
+At low speed, the foot experiences small granular resistive forces, thus \textit{vanilla-rigid} which is trained with rigid contact simulation, can still maintain balance and achieve accurate velocity tracking. 
+However, at higher speeds ($\geq 1.5$ m/s), \textit{vanilla-rigid} experiences substantial degradation in performance due to increased perturbations to foot and fail to walk at command velocity more than $2.0$ m/s. 
+Furthermore, while \textit{vanilla-GM} and \textit{ours} successfully achieve locomotion at the highest command velocity, our policy achieves the best velocity tracking. 
+This demonstrates the superiority of our approach in handling the challenges posed by varying terrain conditions.
 
-% show ours' success rate and tracking accuracy on diverse granular terrain
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/vel_tracking.pdf}
+    \caption{
+    The figure illustrates command velocity tracking performance of our controller and baselines on dry sand.
+    The gray dotted line represent velocity under perfect tracking.
+    }
+    \label{fig:hardware-velocity-tracking}
+    \vspace{-5mm}
+\end{figure}
 
-% \begin{figure}[t]
-%     \centering
-%     % \includegraphics[width=1.0\linewidth]{fig/Results/mpm_tile.pdf}
-%     \fbox{\rule{0pt}{4.5cm}\rule{\linewidth}{0pt}}
-%     \caption{
-%     Qualitative comparison of our controller and baselines on gravel, basalt, and soft beach sand.
-%     }
-%     \label{fig:hardware-qualitative-comparison}
-%     \vspace{-5mm}
-% \end{figure}
 
 \textbf{Energy Efficiency: }
-Compare success rate and tracking error of our method and baselines on gravel, basalt, and soft beach sand.
+Next, we compare measured motor torque of controllers on dry sand. 
+Fig.~\ref{fig:hardware-torque-comsumption} demonstrates measured torque of left hip pitch, knee, and ankle pitch joint during forward walking (v=$1.5$ m/s). 
+Our controller shows the smallest ankle pitch joint torque, indicating that the policy learned the locomotion strategy which disturbs terrain less.
+\junnosuke{Do we have good explanation in terms of granular terrain physics? (check Dan's opinion about this??) I think it was called buldozing effect or something??}
+Furthermore, we analyze the cost of transport (CoT) to measure locomotion efficiency across different commanded velocity. 
+Fig.~\ref{fig:hardware-cot} demonstrates that our controller achieves consistently much lower CoT compared to the baseline policies, indicating superior energy efficiency.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/left_torque.pdf}
     \caption{
-    The figure illustrates tracking error of our controller and baselines on gravel, basalt, and soft beach sand. 
-    Again, c.f. Fig10 of Identifying Terrain Physical Parameters From Vision. 
+    The figure illustrates energy consumption of our controller and baselines on dry sand.
     }
     \label{fig:hardware-torque-comsumption}
-    % \vspace{-5mm}
+    \vspace{-5mm}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/cot.pdf}
+    \caption{
+    The figure illustrates cost of transport (CoT) of our controller and baselines on dry sand.
+    }
+    \label{fig:hardware-cot}
+    \vspace{-5mm}
 \end{figure}
 
 % compare success rate of ours and baselines on soft beach sand (beach volleyball field?)
 
 \textbf{Locomotion under Terrain Transition: }
-The system demonstrates emergent terrain adaptation when the robot transitions between terrains with varying stiffness without prior terrain knowledge. 
-We show TSNE visualization along with key robot's state such as swing foot clearance. 
-
-% show our policy's TSNE trajectory on varying stiffness (hard ground -> hard sand -> beach sand transition)
+Lastly, we analyze the policy's adaptive behavior on terrain with different stiffness.
+For this purpose, we build the pile of sand to simulate loosely packed sand layer. 
+Fig.~\ref{fig:adaptation} illustrates the predicted terrain stiffness (normalized media-dependent scaling coefficient) drops dramatically when robot steps onto this loosely packed sand layer.
+Accordingly, foot clearance increases from nominal value of $10$ cm to approximately $20$ cm to clear foot from the ground. 
+This foot clearance modulation associated with changing terrain stiffness prediction demonstrates the policy's ability to adapt its locomotion strategy in response to varying ground conditions.
+\junnosuke{Need to see if this adaptation does not happen on vanilla-GM policy??}
