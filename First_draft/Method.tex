@@ -26,6 +26,7 @@ Sec.~\ref{sec:contact} illustrates the soft contact solver derivation, Sec.~\ref
 % Leveraging the three-dimensional granular model, we implement a self-contained contact solver that requires no separate tangential force model, unlike prior research~\cite{choi2023learning, luo2025mild}.
 We utilize 3D RFT~\cite{agarwal2023mechanistic} to model the contact forces between foot and the granular terrain.
 RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\textbf{F} = \int_S \resforce |z| dS$ where $|z|$ is the penetration depth and $S$ is the surface area.
+\feiyang{If $|z|$ is the depth, then what is $z$? The fig also shows $z_i$, which does not make sense. Also use \\mathrm for d, i.e. $\int_S \mathbf{\alpha} |z| \mathrm d S$. Also, S here becomes both the space and the integrant.}
 % Hence, we compute contact forces on each finite element and derive the total contact force and moment acting on the intruding body.
 Thus, we first derive the contact force and moment acting on each finite element.
 Force per area $\resforce$ (or resistive force) on a finite element is computed as follows:
@@ -33,8 +34,14 @@ Force per area $\resforce$ (or resistive force) on a finite element is computed 
     \resforce = \density g \scalingmu \vecforce
     \label{eq:1}
 \end{equation}
+\feiyang{use different notation between $\alpha$ and $\alpha^{\text{gen}}$}
 where $\nvector$ is surface normal vector, $\vvector$ is local velocity direction vector, $\gvector$ is gravity vector, $\density$ is effective material density, $\intfric$ is internal coefficient of friction, and $\surffric$ is coefficient of surface friction. 
-$\density g \scalingmu$ represents media-dependent scaling coefficient $\mediascaling$ reflecting the intrusive strength of media, $\scalingmu$ is scaling coefficient depending on internal coefficient of friction, and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = f_1 \nvector + f_2 \vvector + f_3 \gvector$. 
+$\density g \scalingmu$ represents media-dependent scaling coefficient $\mediascaling$ reflecting the intrusive strength of media, 
+\feiyang{there's no such thing in the eq.} 
+$\scalingmu$ is scaling coefficient depending on internal coefficient of friction $\mu_{\text{int}}$, 
+\feiyang{Can we use a more concise notation for mu int? Like $\bar{\mu}$? Or $\mu^\circ$? Same question for $\alpha^{\text{gen}}$ below.}
+and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = f_1 \nvector + f_2 \vvector + f_3 \gvector$. 
+\feiyang{Avoid abusing notation. Use more conventional coefficient notaitons. E.g. $c_1, c_2, c_3$.}
 We use $\scalingmu = 894\intfric^3 - 386\intfric^2+89\intfric$ from the literature~\cite{agarwal2023mechanistic}. 
 Eq.~\ref{eq:1} is further modified to incorporate friction cone as follows: 
 \begin{equation}
@@ -63,7 +70,8 @@ The humanoid robot is a floating-base system that is described by whole-body dyn
     \massmat \jointaccel + \nonlinear = \torque + \sum_{c}^{\numcontact}\contactjacobian^\top \contactwrench
     \label{eq:wbd}
 \end{equation}
-where $\massmat \in \mathbb{R}^{\jointnum\times(\jointnum + 6)}$ is the mass matrix, $\nonlinear \in \mathbb{R}^{\jointnum}$ is the nonlinear term associated with Coriolis and gravity, $\torque \in \mathbb{R}^{\jointnum}$ is the generalized force, $\jointpos, \jointvel, \jointaccel \in \mathbb{R}^{\jointnum + 6}$ are the generalized coordinate, velocity, and acceleration, $\numcontact$ is the number of contact bodies, $\contactjacobian \in \mathbb{R}^{6\times\jointnum}$ is the contact Jacobian of contact body $c$, and $\contactwrench \in \mathbb{R}^6$ is the contact wrench. 
+where $\massmat \in \mathbb{R}^{\jointnum\times(\jointnum + 6)}$ is the mass matrix, $\nonlinear \in \mathbb{R}^{\jointnum}$ is the nonlinear term associated with Coriolis and gravity, $\torque \in \mathbb{R}^{\jointnum}$ is the generalized force, $\jointpos, \jointvel, \jointaccel \in \mathbb{R}^{\jointnum + 6}$ are the generalized coordinate, velocity, and acceleration, $\numcontact$ is the number of contact bodies, $\contactjacobian \in \mathbb{R}^{6\times\jointnum}$ is the contact Jacobian of contact body $c$,
+\feiyang{I don't like this notation. Makes Jacobian look like an operator (it is not acting on $q_j$ here)} and $\contactwrench \in \mathbb{R}^6$ is the contact wrench. 
 % We first derive the contact wrench $\contactwrench$ acting on the intruding body and then apply this to the WBD as an external wrench.
 While previous work~\cite{luo2025mild} treats all finite element points as contact points in WBD, which requires a contact Jacobian per point, we instead sum forces on each feet and apply only the net wrench to WBD to reduce simulation cost. 
 
@@ -72,6 +80,7 @@ A grid point is treated as an active contact point when its $z$ position is belo
 Using the resistive force $\resforce$ derivation from the previous section, the contact force on the finite element at active contact point $\contactpoint$ is determined as $\contactforcelement = \mediascaling \resforce |z_i|dS_i$, where $z_i$ is the $z$ position of the contact point and $dS_i$ is the surface area of the finite element.
 % \junnosuke{do I need using ... previous section}
 Finally, we accumulate the contact forces and moments over all active contact points as follows: $\contactforce = \sum_i \contactforcelement$, $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
+\feiyang{Derivation of Eq.3 is beyond my understanding. Is this standard on dynamics and geometry? I do not follow of the construction of the orthongonal basis. Correct if I am wrong, $F_{c,i}$ is what we want to compute, then we need to estimate $\alpha$? To do this we use Eq.3, in which $f_1, f_2, f_3$ are pre-determined experimentally and the equation is derived analytically (I don't know how and that needs to be explained or cited). So I guess the remaining piece is the corrdinate system construction. From the figure I guess is that $e_r$, $e_\theta$ and $e_z$ are the conventional coordinate system and the ones with the hat is something measured during simulation for the finite element $p_i$? If so please write it more explicitly.}
 % Finally, as presented in Fig.~\ref{fig:rft-overview}, the total contact force $\contactforce = \sum_i \contactforcelement$ and moment $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ are accumulated over all active contact points, where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
 % \junnosuke{Accumurate is not correct as Fc and Mc are already accumuted verion.}
 % In practice, for the humanoid dynamic simulation, we first solve the contact wrench on two feet and apply the resulting wrench to WBD in Eq.~\eqref{eq:wbd} to integrate dynamics and update the system state.
