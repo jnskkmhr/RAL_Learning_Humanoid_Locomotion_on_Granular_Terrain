@@ -4,7 +4,7 @@
 \newcommand{\revision}[1]{\textcolor{teal}{\%#1}}
 \newcommand*{\Revised}{\textcolor{black}}
 \newcommand{\junnosuke}[1]{\textbf{\textcolor{blue}{#1}}}
-\newcommand{\junnosukereply}[1]{\textbf{\textcolor{blue}{[Jn: #1]}}}
+\newcommand{\junnosukereply}[1]{\textbf{\textcolor{blue}{Jn: #1}}}
 \newcommand{\feiyang}[1]{\textbf{\textcolor{purple}{Fy: #1}}}
 \newcommand{\feiyangreply}[1]{\textbf{\textcolor{purple}{[Fy: #1]}}}
 
@@ -23,30 +23,53 @@
 % Soft contact model — Sec. III-A
 % ============================================================
 \newcommand{\resforce}{\boldsymbol{\alpha}}
-\newcommand{\nvector}{\hat{\boldsymbol{n}}}
-\newcommand{\vvector}{\hat{\boldsymbol{v}}}
-\newcommand{\gvector}{\hat{\boldsymbol{g}}}
-\newcommand{\vecforcesimple}{\boldsymbol{\alpha}^\text{gen}}
-\newcommand{\vecforce}{\boldsymbol{\alpha}^\text{gen}(\nvector, \vvector, \gvector)}
+% \newcommand{\nvector}{\hat{\boldsymbol{n}}}
+% \newcommand{\vvector}{\hat{\boldsymbol{v}}}
+% \newcommand{\gvector}{\hat{\boldsymbol{g}}}
+% \newcommand{\vecforcesimple}{\boldsymbol{\alpha}^\text{gen}}
+% \newcommand{\vecforce}{\boldsymbol{\alpha}^\text{gen}(\nvector, \vvector, \gvector)}
+\newcommand{\nvector}{\mathbf{e_n}}
+\newcommand{\vvector}{\mathbf{e_v}}
+\newcommand{\gvector}{\mathbf{e_g}}
+\newcommand{\vecforcesimple}{\mathbf{G}}
+\newcommand{\vecforce}{\mathbf{G}(\nvector, \vvector, \gvector)}
+\newcommand{\nvecforce}{\mathbf{G}_n}
+\newcommand{\tvecforce}{\mathbf{G}_t}
 \newcommand{\gravity}{g}
 \newcommand{\materialset}{\phi}
 \newcommand{\density}{\rho_c}
-\newcommand{\intfric}{\mu_\text{int}}
-\newcommand{\surffric}{\mu_\text{surf}}
-\newcommand{\scalingmu}{f(\mu_\text{int})}
-\newcommand{\mediascaling}{\xi_n}
+
+% \newcommand{\intfric}{\mu_\text{int}}
+% \newcommand{\surffric}{\mu_\text{surf}}
+% \newcommand{\scalingmu}{f(\mu_\text{int})}
+\newcommand{\intfric}{\tilde{\mu}}
+\newcommand{\surffric}{\mu}
+\newcommand{\scalingmu}{f(\intfric)}
+
+\newcommand{\mediascaling}{\xi}
 \newcommand{\mediascalingmax}{\xi_\text{max}}
-\newcommand{\mediascalingnorm}{\tilde{\xi}_n}
-\newcommand{\mediascalingest}{\hat{\tilde{\xi}}_n}
-\newcommand{\nvecforce}{\boldsymbol{\alpha}^\text{gen}_n}
-\newcommand{\tvecforce}{\boldsymbol{\alpha}^\text{gen}_t}
-\newcommand{\rvector}{\hat{\boldsymbol{r}}}
-\newcommand{\thetavector}{\hat{\boldsymbol{\theta}}}
-\newcommand{\zvector}{\hat{\boldsymbol{z}}}
-\newcommand{\normalprojection}{\boldsymbol{\hat{n}_{r\theta}}}
-\newcommand{\rvecforce}{\boldsymbol{\alpha}^\text{gen}_r}
-\newcommand{\thetavecforce}{\boldsymbol{\alpha}^\text{gen}_{\theta}}
-\newcommand{\zvecforce}{\boldsymbol{\alpha}^\text{gen}_z}
+\newcommand{\mediascalingnorm}{\eta}
+\newcommand{\mediascalingest}{\hat{\eta}}
+
+% \newcommand{\rvector}{\hat{\boldsymbol{r}}}
+% \newcommand{\thetavector}{\hat{\boldsymbol{\theta}}}
+% \newcommand{\zvector}{\hat{\boldsymbol{z}}}
+% \newcommand{\normalprojection}{\boldsymbol{\hat{n}_{r\theta}}}
+\newcommand{\rvector}{\mathbf{e}_r}
+\newcommand{\thetavector}{\mathbf{e}_\theta}
+\newcommand{\zvector}{\mathbf{e}_z}
+\newcommand{\normalprojection}{\mathbf{e}_{r\theta}}
+
+% \newcommand{\rvecforce}{\boldsymbol{\alpha}^\text{gen}_r}
+% \newcommand{\thetavecforce}{\boldsymbol{\alpha}^\text{gen}_{\theta}}
+% \newcommand{\zvecforce}{\boldsymbol{\alpha}^\text{gen}_z}
+\newcommand{\rvecforce}{\mathbf{G}_r}
+\newcommand{\thetavecforce}{\mathbf{G}_\theta}
+\newcommand{\zvecforce}{\mathbf{G}_z}
+
+
+%% WBD
+\newcommand{\selectionmat}{\mathbf{B}}
 \newcommand{\jointpos}{\mathbf{q}_j}
 \newcommand{\jointposinit}{\mathbf{q}_{0,j}}
 \newcommand{\jointvel}{\dot{\mathbf{q}}_j}
@@ -55,6 +78,7 @@
 \newcommand{\massmat}{\mathbf{M}(\jointpos)}
 \newcommand{\nonlinear}{\mathbf{b}(\jointpos, \jointvel)}
 \newcommand{\contactjacobian}{\mathbf{J}_c(\jointpos)}
+% \newcommand{\contactjacobian}{\mathbf{J}_c}
 \newcommand{\contactwrench}{\mathbf{W}_c}
 \newcommand{\contactforce}{\mathbf{F}_c}
 \newcommand{\contactmoment}{\mathbf{M}_c}

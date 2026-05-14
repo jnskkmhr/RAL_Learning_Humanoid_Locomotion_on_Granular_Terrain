@@ -1,208 +1,194 @@
 \section{Related Work}
-\feiyang{I prefer broader background first. Loco on def surface might be a better opening for related work. Then }
-\junnosukereply{Locomotion section kinda talks about RFT already, so defining soft contact models at first makes more sense to me.}
-\feiyangreply{ok. that makes sense too.}
-\subsection{Granular Contact Modeling}
-Accurately modeling foot-terrain interaction on granular media remains an open problem.
-Mainstream rigid-body simulators~\cite{todorov2012mujoco, mittal2025isaac} assume non-penetrating contact, which fails to capture the severe sinkage and slippage caused by granular terrain.
-% Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly resolve grain-grain interactions and can faithfully reproduce complex granular phenomena, but their computational cost restricts their use to offline simulation and system identification rather than online control. 
-\revision{Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly models inter-grain interactions and can faithfully reproduce granular terrain dynamics, but the computational cost restricts their use to small-scale system identification. }
-\feiyang{weird sentence. I guess you are trying to say it is hard to do system id with DEM? Why comp cost will cause this and why do we care?}
-\junnosukereply{Not quite... Modified the original sentence to be more clear?? Small-scale offline analysis means examples like wheel design optimization using Chrono DEM from NASA VIPER.}
-\junnosuke{
-    Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly model inter-grain interactions and offer high simulation fidelity.
-    However, their computational cost prohibits use in online control or policy training, confining them to small-scale offline analysis.
-}
-\feiyangreply{sounds better but honestly i forgot what was weird before. looks okay to me now.}
-Continuum-based methods such as the material point method (MPM)~\cite{daviet2016semi} offer improved efficiency by discretizing the material on a spatial grid. Nevertheless, precise contact modeling, which is crucial for large-terrain simulation, necessitates fine-grained resolution, rendering MPM impractical for integration into a learning pipeline.
-To reduce computational cost, a variety of simplified contact models have been proposed, including spring-damper compliant models~\cite{leesoft}, linear viscoelastic models~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}.
-However, they oversimplify the hydrodynamic nature of granular mechanics and poorly align \junnosuke{with} real-world granular behavior.
-\feiyang{odd transition. could emphasize more. E.g. "In this paper, we propose to incorporate Resistive force theory..."}
-\junnosuke{In this work, we propose to incorporate Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, treers2021granular, agarwal2023mechanistic} into the granular media contact model.} 
-\feiyangreply{LOTM (looks okay to me)}
-\revision{Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, agarwal2023mechanistic} is a physically grounded middle ground and provides the quasistatic reaction force on an intruding body as a function of intruder's velocity angle, orientation, and penetration depth.}
-\feiyang{the previous sentence is too long and sounds weird. Break apart, and introduce more carefully. There should be a succinct summary (in more plain language) on what is RFT and why it is a middle ground between partial based models, and simplified contact models. Then we can expand a little bit more on the nature of this approach, i.e., your original description of "provides the quasistatic reaction force on an intruding body..."}
-\junnosuke{
-    RFT is a force model for arbitrarily-shaped bodies that captures the resistive forces between an intruding body and granular media.
-    Since RFT retains an analytical structure with parameters fit from intrusion experiments, it is a middle ground between simplified contact models and high-fidelity particle-based models.
-    It computes the quasistatic reaction force on an intruding body as a function of the intruder's velocity angle, orientation, and penetration depth.
-}
-\junnosuke{
-    Recent works on legged locomotion have demonstrated the use of RFT in policy learning as a promising approach~\cite{choi2023learning,chen2024identifying,luo2025mild}.
-    Yet, prior works primarily rely on a simplified version of RFT with heuristics.
-    }
-
-\feiyangreply{LOTM}
-
-\revision{
-Originally proposed for two-dimensional locomotion~\cite{li2013terradynamics}, 
-\feiyang{confusing expression. We are also moving in 2d plan, no? I suppose you meant 2d as in fig2's left fig and does not consider lateral axis? Maybe such detail can be left out altogether and cite all of them.}
-RFT has been shown to maintain validity when extended to three-dimensional intrusion problems~\cite{treers2021granular, agarwal2023mechanistic}. 
-In this work, we develop a granular terrain contact model derived entirely from 3D RFT, \feiyang{weird transition. can say the same thing in a difference way. also prior work's limitation should be moved where you introduce the RFT model, and say like, prior work has used a simplified version but with heuristic added}
-in contrast to prior approaches that combine a one-dimensional normal force model with separate heuristic components for tangential forces~\cite{choi2023learning, chen2024identifying, luo2025mild}.
-\feiyang{weird transition, should be bundled with prev sentence}
-Furthermore, we integrate the granular terrain contact model into IsaacLab~\cite{mittal2025isaac} to facilitate adoption by the research community.
-}
-\junnosuke{
-    In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, and integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator.
-}
-\feiyangreply{LOTM}
-
-% key takeaway 
-% DEM is expensive, so no hope other than offline simulation 
-% MPM has some hope due to rapid development in nvidia newton, yet integration to learning pipeline is still difficult because MPM is still quite expensive even with single robots as material points and grids are necesasry to be defined, thus we cannot do large terrain simulation. Also, active contact grids are needed to be stored per robots, which consumes so much memory. There is level of detail adjustment technique, but simulation pipeline becomes complicated. 
-% RFT/FEM is good candidate as contact force calculation is in local frame, meaning entire terrain information does not need to be stored, contact force only depends on foot state and penetration depth, so it is cheap to run. 
-% Spring damper is unstable and drifts a lot, and does not approximate terrain very well. 
-
-\subsection{Legged Locomotion on Deformable Surface}
-% This subseciton introduces legged (quadrupedal and bipedal) locomotion research on deformable terrain. 
-% We can discuss controller architectures (both model-based and RL-based), how terrain model is used in controller (FEM, RFT, spring-damper based compliant model), and the insight from these methods. 
-% key takeaway
-% 1. Explicit terrain modelling is beneficial than naive terrain parameter randomizations of rigid contact model as we can model sinkage and tangential drag force. 
-% 2. It is typically difficult to integrate granular terrain model into model-based method as controller suffers model mismatch and nonlinearity. SOme work (mainly from drone/ground vehicle) learns smooth dynamics from actual data, but application to legged robots are not explored yet. RL overcome this issue by its inherent robustness against uncertainty\cite{a few?}, and ease (relatively) of integrating model into learning pipeline. 
- 
-The community has pursued both model-based and learning-based approaches to legged locomotion on granular terrain.
-\revision{Model-based approaches use granular contact models either to synthesize stable gaits or as dynamics \feiyang{weird phrasing} in trajectory optimization.}
-\junnosuke{Model-based approaches incorporate granular contact models either as gait and contact force constraints or as system dynamics in trajectory optimization~\cite{xiong2017stability,gosyne2018bipedial,hubicki2016tractable,chang2020learning}.}
-\feiyangreply{LOTM}
-For example, some works define moment constraints by estimating the stability region of a linear inverted pendulum and imposing it in hybrid zero dynamics optimization~\cite{xiong2017stability}, while others synthesize stable gaits via zero moment point methods~\cite{gosyne2018bipedial}.
-% One line of work incorporates granular physics as constraints in the controller.
-% For example, RFT-derived stability regions have been imposed as constraints in hybrid zero dynamics optimization for flat-footed bipedal walking~\cite{xiong2017stability}, and zero moment point methods have been applied to bipedal locomotion on sandy slopes~\cite{gosyne2018bipedial}.
-Other approaches embed terrain dynamics into trajectory optimization, such as incorporating a terrain model into hopper dynamics for impulsive jumping on granular media~\cite{hubicki2016tractable} or learning ground reaction forces online via Gaussian processes~\cite{chang2020learning}.
-\revision{Despite recent progress on quadrupedal walking in mud~\cite{godon2025mud} and bipedal walking on dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on small-scale robots in simplified one- or two-dimensional settings.}
-\feiyang{again, saying one or two dimensional is confusing to me}
-\junnosuke{Despite recent progress on locomotion over mud~\cite{godon2025mud} and dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on small-scale robots in simplified laboratory settings}.
-\feiyangreply{LOTM}
-
-Learning-based methods, particularly reinforcement learning (RL), offer a promising alternative.
-A representative approach relies on domain randomization and privileged learning without explicitly modeling intricate terrain dynamics~\cite{miki2022learning, lee2020challenging, radosavovic2024real, wu2025learn}. 
-These methods have demonstrated robust locomotion across natural terrain~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
-\revision{Fundamentally, these approaches rely on heuristics and approximations of granular media in simulation rather than principled contact modeling, and their performance on loose granular terrain is sensitive to training terrain design~\cite{choi2023learning, luo2025mild}.}
-\feiyang{I don't even know what does this mean? Aren't all of these methods trained on a diverse set of terrain in simulation? Then how can you claim they are sensitive to training terrain design?}
-\junnosukereply{Right..., removing sensitivity claims.}
-\junnosuke{Fundamentally, these approaches rely on heuristics and approximations of granular media in simulation rather than principled contact modeling.}
-\feiyangreply{LOTM}
-To explicitly model granular contact dynamics, recent work incorporates terrain dynamics into the simulation pipeline during policy training.
-One line of work simulates granular terrain using dynamic resistive force theory (DRFT) for quadrupedal locomotion on beach sand~\cite{choi2023learning}, and a similar approach applies to bipedal locomotion on a soft mattress~\cite{luo2025mild}.
-However, these methods rely on a one-dimensional normal force model and supplement it with heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
-\revision{Furthermore, these approaches target simplified locomotion problems and do not extend to agile behaviors such as running and jumping on granular terrain.}
-\feiyang{should be more careful here. they didn't do it does not mean they couldn't. they are two different things. Let's stick to the facts.}
-\junnosuke{Furthermore, since these approaches target simplified locomotion problems, agile behaviors such as running and jumping on granular terrain remain unexplored.}
-\feiyangreply{LOTM}
-In contrast, we simulate granular terrain using a full three-dimensional contact model applicable to diverse real-world granular materials and multi-gait locomotion.
-\feiyang{Feel like we can sell the story a bit more. Do the prior works also do it in Isaac? If not we can emphasize we do efficient computational model as well. We can say this is the first time these physical model has been well incorporated into modern robot training pipelines, etc}
-\junnosukereply{Prior works use IsaacGym and Raisim. Probaly, we cannot sell this story. End of subsection A already kinda tell this story a bit.}
-\feiyangreply{Okay. Sad face.}
-\subsection{Terrain-Adaptive Locomotion}
-% Lastly, we talk about how community introduces adaptive mechanism to locomotion controller. 
-% Methods are classified as (1) Terrain estimation network + policy learning where policy takes latent embedding from terrain encoder as input, so we hope policy reacts to this terrain embedding, (2) more model-based style where explicit gait parameters conditioned to RL policy are specified by another module (can be another RL planner or model-based planner), (3) Teacher-student policy distillation. 
-
-% \revision{Adapting locomotion behavior to varying terrain conditions is critical for robust field deployment.}
-% \feiyang{too generic. can be more specific. e.g., field deployment often requires the robot adjust foot clearance and gait cycles, etc.}
-% \junnosuke{Field deployment often requires the robot to adjust foot clearance, gait cycle to be robust against varying terrain conditions~\cite{kumar2021rma,miki2022learning,choi2023learning}.}
-% One line of work trains a terrain estimation network alongside the locomotion policy~\cite{kumar2021rma, lee2020challenging, miki2022learning, choi2023learning, luo2025mild}.
-% The estimator encodes terrain information into a latent embedding from proprioceptive history or exteroceptive information.
-% This latent is provided to the policy along with sensory data, enabling implicit adaptation based on inferred terrain properties.
-% \feiyang{not true. we are are not using inferred terrain properties. be more careful here. }
-% \junnosukereply{Who is "we" here?}
-% \junnosuke{Representative works in terrain-adaptive locomotion are methods using privileged learning and hierarchical control architectures.}
-% \revision{Prior works use the asymmetric actor-critic method or student-teacher policy distillation to leverage privileged information that aids the actor to learn adaptive behaviors~\cite{miki2022learning, luo2025mild}.}
-% \feiyang{weird transition. how does this fit here? could be omitted. also expand what does privileged information mean here. Some III.B should be the following subsection.}
-% \junnosuke{Privileged learning use the asymmetric actor-critic method or student-teacher policy distillation to leverage privileged information that aids the actor to learn adaptive behaviors~\cite{miki2022learning, luo2025mild}.}
-% Another approach leverages a high-level planner that specifies low-level controller's gait parameters such as step frequency, step height, or contact timing~\cite{gangapurwala2022rloc, yu2024learning, kamohara2025rl}.
-% The planner provides high-level gait commands to adapt the low-level controller's behavior on different terrains.
-% In this work, we adopt a terrain estimation approach where we train a teacher policy along with a terrain encoder that receives proprioception and privileged information.
-% \feiyang{missing a few lit on recovering privileged state. especially those working on rough terrain locomotion}
-% Then, we distill the teacher policy into a student network that only takes history of proprioception.
-% We show that this architecture enables emergent \feiyang{is this emergent behavior? I thought this is within distribution}
-% terrain-adaptive behaviors including gait frequency and swing foot clearance modulation across diverse granular surfaces.
-
-\junnosukereply{I kinda re-structured this section, so starting from scratch..}
-Field deployment of humanoid robots often requires the robots to adjust the foot clearance and the gait cycle to remain robust under varying terrain conditions~\cite{kumar2021rma,miki2022learning,choi2023learning}.
-Model-based approaches employ adaptive control~\cite{pandala2022robust}, which augments the nominal system dynamics with online estimates of uncertain parameters to produce terrain-adaptive behaviors.
-\feiyang{'uncertain parameters' sounds weird. is it a common used phrase in those lit?}
-Other works employ model predictive control (MPC)~\cite{gibson2022terrain, khazoom2024tailoring}, which re-plans foot placement and whole-body joint trajectories online to recover from terrain perturbations. 
-\feiyang{MPC is model based so why say "other works..."?}
-% and terrain-aware model predictive control (MPC)~\cite{gibson2022terrain} to adjust to varying terrain online.
-More recent works have shown the benefits of latent variable representations for reasoning about terrain~\cite{kumar2021rma, miki2022learning, lee2020challenging, luo2025mild}, online estimation of robot state~\cite{ji2022concurrent, choi2023learning, luo2025mild}, and estimation on terrain property~\cite{miki2022learning} to improve locomotion robustness.
-\feiyang{I wouldn't call it reasoning, because there is none.}
-\feiyang{General writing advice: use verbs and write succinctly.}
-To estimate robot states, prior work concurrently trains a control policy and a state estimator.
-By estimating quantities such as foot clearance, contact probability, and base height, these methods indirectly reason about the rough terrain profile. 
-\feiyang{Reasoning gives a sense of planning (e.g. foot placement). But here adaptation seems to be the main goal.}
-Another line of research reconstructs terrain height and the friction coefficient as an auxiliary task to train terrain-aware policies~\cite{miki2022learning}.
-It \feiyang{Specifically the one from Miki, right? Then say that and give a reference as well. Consider re-phrase and restructure from the previous statement.} employs a recurrent encoder that integrates proprioceptive and exteroceptive inputs, with the encoder's representation simultaneously shaped to recover privileged terrain information.
-The training pipeline follows a teacher-student RL framework which leverages an expert teacher to guide a student with a restricted observation space~\cite{chen2020learning,lee2020challenging,miki2022learning}.
-In this work, we adopt a terrain estimation approach with teacher-student RL where we train a teacher policy and terrain encoder with proprioception and privileged information including ground truth robot states and terrain material properties.
-Then, we distill a teacher network into a student network that takes only proprioceptive history.
-We demonstrate that this architecture enables terrain-adaptive behaviors including \revision{gait frequency and} swing foot clearance modulation on soft granular surfaces.
-\feiyang{A bit weak statement at the end. Focus on our improvement, which can be specific in our context, e.g. recover stiffness parameter from preprio, which is implicit and have not been done before. }
-
-% One line of work trains a terrain estimation network alongside the locomotion policy~\cite{kumar2021rma, lee2020challenging, miki2022learning, choi2023learning, luo2025mild}.
-% The estimator encodes terrain information into a latent embedding from proprioceptive history or exteroceptive information.
-% This latent is provided to the policy along with sensory data, enabling implicit adaptation based on inferred terrain properties.
-% \feiyang{not true. we are are not using inferred terrain properties. be more careful here. }
-% \junnosukereply{Who is "we" here?}
-% \junnosuke{Representative works in terrain-adaptive locomotion are methods using privileged learning and hierarchical control architectures.}
-% \revision{Prior works use the asymmetric actor-critic method or student-teacher policy distillation to leverage privileged information that aids the actor to learn adaptive behaviors~\cite{miki2022learning, luo2025mild}.}
-% \feiyang{weird transition. how does this fit here? could be omitted. also expand what does privileged information mean here. Some III.B should be the following subsection.}
-% \junnosuke{Privileged learning use the asymmetric actor-critic method or student-teacher policy distillation to leverage privileged information that aids the actor to learn adaptive behaviors~\cite{miki2022learning, luo2025mild}.}
-% Another approach leverages a high-level planner that specifies low-level controller's gait parameters such as step frequency, step height, or contact timing~\cite{gangapurwala2022rloc, yu2024learning, kamohara2025rl}.
-% The planner provides high-level gait commands to adapt the low-level controller's behavior on different terrains.
-% In this work, we adopt a terrain estimation approach where we train a teacher policy along with a terrain encoder that receives proprioception and privileged information.
-% \feiyang{missing a few lit on recovering privileged state. especially those working on rough terrain locomotion}
-% Then, we distill the teacher policy into a student network that only takes history of proprioception.
-% We show that this architecture enables emergent \feiyang{is this emergent behavior? I thought this is within distribution}
-% terrain-adaptive behaviors including gait frequency and swing foot clearance modulation across diverse granular surfaces.
-
-
-
-
-% %% no comment version to see spacing
+% \feiyang{I prefer broader background first. Loco on def surface might be a better opening for related work. Then }
+% \junnosukereply{Locomotion section kinda talks about RFT already, so defining soft contact models at first makes more sense to me.}
+% \feiyangreply{ok. that makes sense too.}
 
 % \subsection{Granular Contact Modeling}
 % Accurately modeling foot-terrain interaction on granular media remains an open problem.
 % Mainstream rigid-body simulators~\cite{todorov2012mujoco, mittal2025isaac} assume non-penetrating contact, which fails to capture the severe sinkage and slippage caused by granular terrain.
-% Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly model inter-grain interactions and offer high simulation fidelity.
-% However, their computational cost prohibits use in online control or policy training, confining them to small-scale offline analysis.
+% % Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly resolve grain-grain interactions and can faithfully reproduce complex granular phenomena, but their computational cost restricts their use to offline simulation and system identification rather than online control. 
+% \revision{Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly models inter-grain interactions and can faithfully reproduce granular terrain dynamics, but the computational cost restricts their use to small-scale system identification. }
+% \feiyang{weird sentence. I guess you are trying to say it is hard to do system id with DEM? Why comp cost will cause this and why do we care?}
+% \junnosukereply{Not quite... Modified the original sentence to be more clear?? Small-scale offline analysis means examples like wheel design optimization using Chrono DEM from NASA VIPER.}
+% \junnosuke{
+%     Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly model inter-grain interactions and offer high simulation fidelity.
+%     However, their computational cost prohibits use in online control or policy training, confining them to small-scale offline analysis.
+% }
+% \feiyangreply{sounds better but honestly i forgot what was weird before. looks okay to me now.}
 % Continuum-based methods such as the material point method (MPM)~\cite{daviet2016semi} offer improved efficiency by discretizing the material on a spatial grid. Nevertheless, precise contact modeling, which is crucial for large-terrain simulation, necessitates fine-grained resolution, rendering MPM impractical for integration into a learning pipeline.
 % To reduce computational cost, a variety of simplified contact models have been proposed, including spring-damper compliant models~\cite{leesoft}, linear viscoelastic models~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}.
-% However, they oversimplify the hydrodynamic nature of granular mechanics and poorly align with real-world granular behavior.
-% In this work, we propose to incorporate Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, treers2021granular, agarwal2023mechanistic} into the granular media contact model.
-% RFT is a force model for arbitrarily-shaped bodies that captures the resistive forces between an intruding body and granular media.
-% Since RFT retains an analytical structure with parameters fit from intrusion experiments, it is a middle ground between simplified contact models and high-fidelity particle-based models.
-% It computes the quasistatic reaction force on an intruding body as a function of the intruder's velocity angle, orientation, and penetration depth.
-% Recent works on legged locomotion have demonstrated the use of RFT in policy learning as a promising approach~\cite{choi2023learning,chen2024identifying,luo2025mild}.
-% Yet, prior works primarily rely on a simplified version of RFT with heuristics.
-% In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, and integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator.
+% However, they oversimplify the hydrodynamic nature of granular mechanics and poorly align \junnosuke{with} real-world granular behavior.
+% \feiyang{odd transition. could emphasize more. E.g. "In this paper, we propose to incorporate Resistive force theory..."}
+% \junnosuke{In this work, we propose to incorporate Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, treers2021granular, agarwal2023mechanistic} into the granular media contact model.} 
+% \feiyangreply{LOTM (looks okay to me)}
+% \revision{Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, agarwal2023mechanistic} is a physically grounded middle ground and provides the quasistatic reaction force on an intruding body as a function of intruder's velocity angle, orientation, and penetration depth.}
+% \feiyang{the previous sentence is too long and sounds weird. Break apart, and introduce more carefully. There should be a succinct summary (in more plain language) on what is RFT and why it is a middle ground between partial based models, and simplified contact models. Then we can expand a little bit more on the nature of this approach, i.e., your original description of "provides the quasistatic reaction force on an intruding body..."}
+% \junnosuke{
+%     RFT is a force model for arbitrarily-shaped bodies that captures the resistive forces between an intruding body and granular media.
+%     Since RFT retains an analytical structure with parameters fit from intrusion experiments, it is a middle ground between simplified contact models and high-fidelity particle-based models.
+%     It computes the quasistatic reaction force on an intruding body as a function of the intruder's velocity angle, orientation, and penetration depth.
+% }
+% \junnosuke{
+%     Recent works on legged locomotion have demonstrated the use of RFT in policy learning as a promising approach~\cite{choi2023learning,chen2024identifying,luo2025mild}.
+%     Yet, prior works primarily rely on a simplified version of RFT with heuristics.
+%     }
+
+% \feiyangreply{LOTM}
+
+% \revision{
+% Originally proposed for two-dimensional locomotion~\cite{li2013terradynamics}, 
+% \feiyang{confusing expression. We are also moving in 2d plan, no? I suppose you meant 2d as in fig2's left fig and does not consider lateral axis? Maybe such detail can be left out altogether and cite all of them.}
+% RFT has been shown to maintain validity when extended to three-dimensional intrusion problems~\cite{treers2021granular, agarwal2023mechanistic}. 
+% In this work, we develop a granular terrain contact model derived entirely from 3D RFT, \feiyang{weird transition. can say the same thing in a difference way. also prior work's limitation should be moved where you introduce the RFT model, and say like, prior work has used a simplified version but with heuristic added}
+% in contrast to prior approaches that combine a one-dimensional normal force model with separate heuristic components for tangential forces~\cite{choi2023learning, chen2024identifying, luo2025mild}.
+% \feiyang{weird transition, should be bundled with prev sentence}
+% Furthermore, we integrate the granular terrain contact model into IsaacLab~\cite{mittal2025isaac} to facilitate adoption by the research community.
+% }
+% \junnosuke{
+%     In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, and integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator.
+% }
+% \feiyangreply{LOTM}
+
+% % key takeaway 
+% % DEM is expensive, so no hope other than offline simulation 
+% % MPM has some hope due to rapid development in nvidia newton, yet integration to learning pipeline is still difficult because MPM is still quite expensive even with single robots as material points and grids are necesasry to be defined, thus we cannot do large terrain simulation. Also, active contact grids are needed to be stored per robots, which consumes so much memory. There is level of detail adjustment technique, but simulation pipeline becomes complicated. 
+% % RFT/FEM is good candidate as contact force calculation is in local frame, meaning entire terrain information does not need to be stored, contact force only depends on foot state and penetration depth, so it is cheap to run. 
+% % Spring damper is unstable and drifts a lot, and does not approximate terrain very well. 
+
+\subsection{Granular Contact Modeling}
+Accurately modeling foot-terrain interaction on granular media remains an open problem.
+Mainstream rigid-body simulators~\cite{todorov2012mujoco, mittal2025isaac} assume non-penetrating contact, which fails to capture the severe sinkage and slippage caused by granular terrain.
+Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly model inter-grain interactions and offer high simulation fidelity.
+However, their computational cost prohibits use in online control or policy training, confining them to small-scale offline analysis.
+Continuum-based methods such as the material point method (MPM)~\cite{daviet2016semi} offer improved efficiency by discretizing the material on a spatial grid. Nevertheless, precise contact modeling, which is crucial for large-terrain simulation, necessitates fine-grained resolution, rendering MPM impractical for integration into a learning pipeline.
+To reduce computational cost, a variety of simplified contact models have been proposed, including spring-damper compliant models~\cite{leesoft}, linear viscoelastic models~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}.
+However, they oversimplify the hydrodynamic nature of granular mechanics and poorly align with real-world granular behavior.
+In this work, we propose to incorporate Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, treers2021granular, agarwal2023mechanistic} into the granular media contact model.
+RFT is a force model for arbitrarily-shaped bodies that captures the resistive forces between an intruding body and granular media.
+Since RFT retains an analytical structure with parameters fit from intrusion experiments, it is a middle ground between simplified contact models and high-fidelity particle-based models.
+It computes the quasistatic reaction force on an intruding body as a function of the intruder's velocity angle, orientation, and penetration depth.
+Recent works on legged locomotion have demonstrated the use of RFT in policy learning as a promising approach~\cite{choi2023learning,chen2024identifying,luo2025mild}.
+Yet, prior works primarily rely on a simplified version of RFT with heuristics.
+In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, and integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator.
+
 
 % \subsection{Legged Locomotion on Deformable Surface}
+% % This subseciton introduces legged (quadrupedal and bipedal) locomotion research on deformable terrain. 
+% % We can discuss controller architectures (both model-based and RL-based), how terrain model is used in controller (FEM, RFT, spring-damper based compliant model), and the insight from these methods. 
+% % key takeaway
+% % 1. Explicit terrain modelling is beneficial than naive terrain parameter randomizations of rigid contact model as we can model sinkage and tangential drag force. 
+% % 2. It is typically difficult to integrate granular terrain model into model-based method as controller suffers model mismatch and nonlinearity. SOme work (mainly from drone/ground vehicle) learns smooth dynamics from actual data, but application to legged robots are not explored yet. RL overcome this issue by its inherent robustness against uncertainty\cite{a few?}, and ease (relatively) of integrating model into learning pipeline. 
+ 
 % The community has pursued both model-based and learning-based approaches to legged locomotion on granular terrain.
-% Model-based approaches incorporate granular contact models either as gait and contact force constraints or as system dynamics in trajectory optimization~\cite{xiong2017stability,gosyne2018bipedial,hubicki2016tractable,chang2020learning}.
+% \revision{Model-based approaches use granular contact models either to synthesize stable gaits or as dynamics \feiyang{weird phrasing} in trajectory optimization.}
+% \junnosuke{Model-based approaches incorporate granular contact models either as gait and contact force constraints or as system dynamics in trajectory optimization~\cite{xiong2017stability,gosyne2018bipedial,hubicki2016tractable,chang2020learning}.}
+% \feiyangreply{LOTM}
 % For example, some works define moment constraints by estimating the stability region of a linear inverted pendulum and imposing it in hybrid zero dynamics optimization~\cite{xiong2017stability}, while others synthesize stable gaits via zero moment point methods~\cite{gosyne2018bipedial}.
+% % One line of work incorporates granular physics as constraints in the controller.
+% % For example, RFT-derived stability regions have been imposed as constraints in hybrid zero dynamics optimization for flat-footed bipedal walking~\cite{xiong2017stability}, and zero moment point methods have been applied to bipedal locomotion on sandy slopes~\cite{gosyne2018bipedial}.
 % Other approaches embed terrain dynamics into trajectory optimization, such as incorporating a terrain model into hopper dynamics for impulsive jumping on granular media~\cite{hubicki2016tractable} or learning ground reaction forces online via Gaussian processes~\cite{chang2020learning}.
-% Despite recent progress on locomotion over mud~\cite{godon2025mud} and dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on small-scale robots in simplified laboratory settings.
+% \revision{Despite recent progress on quadrupedal walking in mud~\cite{godon2025mud} and bipedal walking on dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on small-scale robots in simplified one- or two-dimensional settings.}
+% \feiyang{again, saying one or two dimensional is confusing to me}
+% \junnosuke{Despite recent progress on locomotion over mud~\cite{godon2025mud} and dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on small-scale robots in simplified laboratory settings}.
+% \feiyangreply{LOTM}
 
 % Learning-based methods, particularly reinforcement learning (RL), offer a promising alternative.
 % A representative approach relies on domain randomization and privileged learning without explicitly modeling intricate terrain dynamics~\cite{miki2022learning, lee2020challenging, radosavovic2024real, wu2025learn}. 
 % These methods have demonstrated robust locomotion across natural terrain~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
-% Fundamentally, these approaches rely on heuristics and approximations of granular media in simulation rather than principled contact modeling.
+% \revision{Fundamentally, these approaches rely on heuristics and approximations of granular media in simulation rather than principled contact modeling, and their performance on loose granular terrain is sensitive to training terrain design~\cite{choi2023learning, luo2025mild}.}
+% \feiyang{I don't even know what does this mean? Aren't all of these methods trained on a diverse set of terrain in simulation? Then how can you claim they are sensitive to training terrain design?}
+% \junnosukereply{Right..., removing sensitivity claims.}
+% \junnosuke{Fundamentally, these approaches rely on heuristics and approximations of granular media in simulation rather than principled contact modeling.}
+% \feiyangreply{LOTM}
 % To explicitly model granular contact dynamics, recent work incorporates terrain dynamics into the simulation pipeline during policy training.
 % One line of work simulates granular terrain using dynamic resistive force theory (DRFT) for quadrupedal locomotion on beach sand~\cite{choi2023learning}, and a similar approach applies to bipedal locomotion on a soft mattress~\cite{luo2025mild}.
 % However, these methods rely on a one-dimensional normal force model and supplement it with heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
-% Furthermore, since these approaches target simplified locomotion problems, agile behaviors such as running and jumping on granular terrain remain unexplored.
+% \revision{Furthermore, these approaches target simplified locomotion problems and do not extend to agile behaviors such as running and jumping on granular terrain.}
+% \feiyang{should be more careful here. they didn't do it does not mean they couldn't. they are two different things. Let's stick to the facts.}
+% \junnosuke{Furthermore, since these approaches target simplified locomotion problems, agile behaviors such as running and jumping on granular terrain remain unexplored.}
+% \feiyangreply{LOTM}
 % In contrast, we simulate granular terrain using a full three-dimensional contact model applicable to diverse real-world granular materials and multi-gait locomotion.
+% \feiyang{Feel like we can sell the story a bit more. Do the prior works also do it in Isaac? If not we can emphasize we do efficient computational model as well. We can say this is the first time these physical model has been well incorporated into modern robot training pipelines, etc}
+% \junnosukereply{Prior works use IsaacGym and Raisim. Probaly, we cannot sell this story. End of subsection A already kinda tell this story a bit.}
+% \feiyangreply{Okay. Sad face.}
 
-% \subsection{Terrain-Adaptive Locomotion}
-% Field deployment often requires the robot to adjust foot clearance and gait cycle to remain robust under varying terrain conditions~\cite{kumar2021rma,miki2022learning,choi2023learning}.
-% Model-based approaches employ adaptive control~\cite{pandala2022robust}, which augments the nominal system dynamics with online estimates of uncertain parameters to produce terrain-adaptive behaviors.
-% Other works employ model predictive control (MPC)~\cite{gibson2022terrain, khazoom2024tailoring}, which replans foot placement and whole-body joint trajectories online to recover from terrain perturbations.
-% More recent work has shown the benefits of latent variable representations for reasoning about terrain~\cite{kumar2021rma, miki2022learning, lee2020challenging, luo2025mild}, online estimation of robot state~\cite{ji2022concurrent, choi2023learning, luo2025mild}, and terrain property estimation~\cite{miki2022learning} for improving locomotion robustness.
-% For robot state estimation, prior work concurrently trains a control policy and a state estimator.
-% By estimating quantities such as foot clearance, contact probability, and base height, these methods indirectly reason about the rough terrain profile.
-% Another line of work reconstructs terrain height and the friction coefficient as an auxiliary task to train terrain-aware policies~\cite{miki2022learning}.
-% It employs a recurrent encoder that integrates proprioceptive and exteroceptive inputs, with the encoder's representation simultaneously shaped to recover privileged terrain information.
-% The training pipeline follows a teacher-student RL framework which leverages an expert teacher to guide a student with a restricted observation space~\cite{chen2020learning,lee2020challenging,miki2022learning}.
-% In this work, we adopt a terrain estimation approach with teacher-student RL where we train a teacher policy and terrain encoder with proprioception and privileged information including ground truth robot states and terrain material properties.
-% Then, we distill a teacher network into a student network that takes only proprioceptive history.
+\subsection{Legged Locomotion on Deformable Surface}
+The community has pursued both model-based and learning-based approaches to legged locomotion on granular terrain.
+Model-based approaches incorporate granular contact models either as gait and contact force constraints or as system dynamics in trajectory optimization~\cite{xiong2017stability,gosyne2018bipedial,hubicki2016tractable,chang2020learning}.
+For example, some works define moment constraints by estimating the stability region of a linear inverted pendulum and imposing it in hybrid zero dynamics optimization~\cite{xiong2017stability}, while others synthesize stable gaits via zero moment point methods~\cite{gosyne2018bipedial}.
+Other approaches embed terrain dynamics into trajectory optimization, such as incorporating a terrain model into hopper dynamics for impulsive jumping on granular media~\cite{hubicki2016tractable} or learning ground reaction forces online via Gaussian processes~\cite{chang2020learning}.
+Despite recent progress on locomotion over mud~\cite{godon2025mud} and dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on small-scale robots in simplified laboratory settings.
+
+Learning-based methods, particularly reinforcement learning (RL), offer a promising alternative.
+A representative approach relies on domain randomization and privileged learning without explicitly modeling intricate terrain dynamics~\cite{miki2022learning, lee2020challenging, radosavovic2024real, wu2025learn}. 
+These methods have demonstrated robust locomotion across natural terrain~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
+Fundamentally, these approaches rely on heuristics and approximations of granular media in simulation rather than principled contact modeling.
+To explicitly model granular contact dynamics, recent work incorporates terrain dynamics into the simulation pipeline during policy training.
+One line of work simulates granular terrain using dynamic resistive force theory (DRFT) for quadrupedal locomotion on beach sand~\cite{choi2023learning}, and a similar approach applies to bipedal locomotion on a soft mattress~\cite{luo2025mild}.
+However, these methods rely on a one-dimensional normal force model and supplement it with heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
+Furthermore, since these approaches target simplified locomotion problems, agile behaviors such as running and jumping on granular terrain remain unexplored.
+In contrast, we simulate granular terrain using a full three-dimensional contact model applicable to diverse real-world granular materials and multi-gait locomotion.
+
+
+\subsection{Terrain-Adaptive Locomotion}
+
+% version with comments (preserved for reference)
+\junnosukereply{I kinda re-structured this section, so starting from scratch..}
+Field deployment of humanoid robots often requires the robot to adjust foot clearance and gait cycle to remain robust under varying terrain conditions~\cite{kumar2021rma,miki2022learning,choi2023learning}.
+Model-based approaches employ adaptive control~\cite{pandala2022robust} and model predictive control (MPC)~\cite{gibson2022terrain, khazoom2024tailoring} to produce terrain-adaptive behaviors.
+\revision{Model-based approaches employ adaptive control~\cite{pandala2022robust}, which augments the nominal system dynamics with online estimates of uncertain parameters to facilitate terrain-adaptive behaviors.}
+\feiyang{'uncertain parameters' sounds weird. is it a common used phrase in those lit?}
+\junnosuke{Adaptive control augments a nominal dynamics model with online parameter estimates to compensate for terrain-induced uncertainty.}
+\revision{Other works employ model predictive control (MPC)~\cite{gibson2022terrain, khazoom2024tailoring}, which re-plans foot placement and whole-body joint trajectories online to recover from terrain perturbations.}
+\feiyang{MPC is model based so why say "other works..."?}
+\junnosuke{
+    For MPC-based methods, one approach incorporates terrain geometry constraints into foot placement planning to synthesize terrain-adaptive locomotion~\cite{gibson2022terrain}.
+    Another approach formulates whole-body MPC with self-collision avoidance constraints to remain robust under terrain disturbances~\cite{khazoom2024tailoring}.
+}
+% and terrain-aware model predictive control (MPC)~\cite{gibson2022terrain} to adjust to varying terrain online.
+\revision{More recent works have shown the effectiveness of latent variable representations for reasoning about terrain~\cite{kumar2021rma, lee2020challenging, luo2025mild}, online estimation of robot state~\cite{ji2022concurrent, choi2023learning, luo2025mild}, and estimation on terrain property~\cite{miki2022learning} to improve locomotion robustness.}
+\feiyang{I wouldn't call it reasoning, because there is none.}
+\feiyang{General writing advice: use verbs and write succinctly.}
+% \junnosukereply{Directly say terrain-adaptive locomotion.}
+\junnosuke{
+    For learning-based methods, more recent works have shown the effectiveness of latent variable representations for terrain-adaptive locomotion~\cite{kumar2021rma, lee2020challenging, luo2025mild}.
+    Other works estimate robot states~\cite{ji2022concurrent, choi2023learning, luo2025mild} and terrain properties~\cite{miki2022learning} as auxiliary tasks to improve locomotion robustness.
+}
+To estimate robot states, prior work concurrently trains a control policy and a state estimator.
+By estimating quantities such as foot clearance, contact probability, and base height, these methods \revision{indirectly reason about the rough terrain profile} \junnosuke{adapt the policy to rough terrain}.
+\feiyang{Reasoning gives a sense of planning (e.g. foot placement). But here adaptation seems to be the main goal.}
+\revision{Another line of research reconstructs terrain height and the friction coefficient as an auxiliary task to train terrain-aware policies~\cite{miki2022learning}.}
+\revision{It \feiyang{Specifically the one from Miki, right? Then say that and give a reference as well. Consider re-phrase and restructure from the previous statement.} employs a recurrent encoder that integrates proprioceptive and exteroceptive inputs, with the encoder's representation simultaneously shaped to recover privileged terrain information.}
+\junnosuke{
+    Miki \textit{et al.} reconstruct terrain height and the friction coefficient as auxiliary tasks to enable terrain-adaptive policies~\cite{miki2022learning}.
+    Their method employs a recurrent encoder that integrates proprioceptive and exteroceptive inputs and shapes the encoder's representation to recover privileged terrain information, which is then provided to the policy to enable terrain-adaptive behaviors.
+}
+The training pipeline follows a teacher-student RL framework that leverages an expert teacher to guide a student with a restricted observation space~\cite{chen2020learning,lee2020challenging,miki2022learning,wu2025learn}.
+In this work, we adopt a terrain parameter estimation approach with teacher-student RL.
+We train a teacher policy and a terrain encoder with proprioception and privileged information including ground truth robot states and terrain material properties.
+Then, we distill the teacher policy into a student network that takes only proprioceptive history.
+\revision{We demonstrate that this architecture enables terrain-adaptive behaviors including \revision{gait frequency and} swing foot clearance modulation on soft granular surfaces.}
+\feiyang{A bit weak statement at the end. Focus on our improvement, which can be specific in our context, e.g. recover stiffness parameter from preprio, which is implicit and have not been done before. }
+\junnosuke{
+    Unlike prior works, our approach recovers terrain stiffness from proprioception.
+    We demonstrate that this architecture enables terrain-adaptive behaviors including swing foot clearance modulation on soft granular surfaces.
+}
+
+% % clean version
+% Field deployment of humanoid robots often requires the robot to adjust foot clearance and gait cycle to remain robust under varying terrain conditions~\cite{kumar2021rma,miki2022learning,choi2023learning}.
+% Model-based approaches employ adaptive control~\cite{pandala2022robust} and model predictive control (MPC)~\cite{gibson2022terrain, khazoom2024tailoring} to produce terrain-adaptive behaviors.
+% Adaptive control augments a nominal dynamics model with online parameter estimates to compensate for terrain-induced uncertainty.
+% For MPC-based methods, one approach incorporates terrain geometry constraints into foot placement planning to synthesize terrain-adaptive locomotion~\cite{gibson2022terrain}.
+% Another approach formulates whole-body MPC with self-collision avoidance constraints to remain robust under terrain disturbances~\cite{khazoom2024tailoring}.
+% For learning-based methods, more recent works have shown the effectiveness of latent variable representations for terrain-adaptive locomotion~\cite{kumar2021rma, lee2020challenging, luo2025mild}.
+% Other works estimate robot states~\cite{ji2022concurrent, choi2023learning, luo2025mild} and terrain properties~\cite{miki2022learning} as auxiliary tasks to improve locomotion robustness.
+% To estimate robot states, prior work concurrently trains a control policy and a state estimator.
+% By estimating quantities such as foot clearance, contact probability, and base height, these methods adapt the policy to rough terrain.
+% Miki \textit{et al.} reconstruct terrain height and the friction coefficient as auxiliary tasks to enable terrain-adaptive policies~\cite{miki2022learning}.
+% Their method employs a recurrent encoder that integrates proprioceptive and exteroceptive inputs and shapes the encoder's representation to recover privileged terrain information, which is then provided to the policy to enable terrain-adaptive behaviors.
+% The training pipeline follows a teacher-student RL framework that leverages an expert teacher to guide a student with a restricted observation space~\cite{chen2020learning,lee2020challenging,miki2022learning,wu2025learn}.
+% In this work, we adopt a terrain parameter estimation approach with teacher-student RL.
+% We train a teacher policy and a terrain encoder with proprioception and privileged information including ground truth robot states and terrain material properties.
+% Then, we distill the teacher policy into a student network that takes only proprioceptive history.
+% Unlike prior works, our approach recovers terrain stiffness from proprioception.
 % We demonstrate that this architecture enables terrain-adaptive behaviors including swing foot clearance modulation on soft granular surfaces.

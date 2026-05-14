@@ -10,6 +10,7 @@
     \caption{
     Granular terrain contact model definition. 
     The terrain model predicts contact force $\contactforce$ and moment $\contactmoment$ based on the intruder's penetration depth, velocity angle, and orientation.
+    \junnosuke{Should I use $z_i$ or just $z$?? I meant penetration depth of point i. But needs to be $|z|$}
         }
     \label{fig:rft-overview}
     % \vspace{-5mm}
@@ -21,114 +22,149 @@ Sec.~\ref{sec:contact} illustrates the soft contact solver derivation, Sec.~\ref
 \subsection{Soft Contact Modeling via 3D Resistive Force Theory}
 \label{sec:contact}
 
-% Accurately capturing intrusion in soft media is critical for unstable systems such as humanoid robots.
-% To this end, we rely on three-dimensional resistive force theory (3D RFT) to develop a soft contact solver tailored for humanoid locomotion on soft terrain.
-% Leveraging the three-dimensional granular model, we implement a self-contained contact solver that requires no separate tangential force model, unlike prior research~\cite{choi2023learning, luo2025mild}.
-We utilize 3D RFT~\cite{agarwal2023mechanistic} to model the contact forces between foot and the granular terrain.
-RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\textbf{F} = \int_S \resforce |z| dS$ where $|z|$ is the penetration depth and $S$ is the surface area.
+\junnosukereply{
+    Math notation changes:
+    $\mu_\text{surf} \rightarrow \mu$, 
+    $\mu_\text{int} \rightarrow \mu^\circ$, 
+    $\boldsymbol{\alpha}^\text{gen} \rightarrow \mathbf{G}$, 
+    $f_i \rightarrow c_i$, 
+    $\boldsymbol{\hat{n}} \rightarrow \mathbf{e_n}$, 
+    $\boldsymbol{\hat{v}} \rightarrow \mathbf{e_v}$, 
+    $\boldsymbol{\hat{g}} \rightarrow \mathbf{e_g}$, 
+    $\boldsymbol{\hat{r}} \rightarrow \mathbf{e_r}$, 
+    $\boldsymbol{\hat{\theta}} \rightarrow \mathbf{e_\theta}$, 
+    $\mathbf{\mathbf{J}_c(\jointpos)} \rightarrow \mathbf{J}_c$,
+    % \begin{itemize}
+    %     \item $\mu_\text{int} \rightarrow \mu$
+    %     \item $\boldsymbol{\alpha}^\text{gen} \rightarrow \mathbf{G}$
+    %     \item $f_i \rightarrow c_i$
+    %     \item $\mathbf{\hat{n}} \rightarrow \mathbf{e_n}$
+    %     \item $\mathbf{\hat{v}} \rightarrow \mathbf{e_v}$
+    %     \item $\mathbf{\hat{g}} \rightarrow \mathbf{e_g}$
+    %     \item $\mathbf{\hat{r}} \rightarrow \mathbf{e_r}$
+    %     \item $\mathbf{\hat{\theta}} \rightarrow \mathbf{e_\theta}$
+    % \end{itemize}
+    % \begin{itemize}
+    %     % \item $\boldsymbol{\alpha}^\text{gen} \rightarrow \boldsymbol{\beta}$
+    %     \item $\mu_\text{int}$ \rightarrow$ \mu$
+    % \end{itemize}
+}
+
+We utilize 3D RFT~\cite{agarwal2023mechanistic} to model the contact forces between the foot and the granular terrain.
+\revision{RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\textbf{F} = \int_S \resforce |z| dS$ where $|z|$ is the penetration depth and $S$ is the surface area.}
 \feiyang{If $|z|$ is the depth, then what is $z$? The fig also shows $z_i$, which does not make sense. Also use \\mathrm for d, i.e. $\int_S \mathbf{\alpha} |z| \mathrm d S$. Also, S here becomes both the space and the integrant.}
+\junnosuke{RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\mathbf{F} = \int_S \resforce |z| \mathds{1}_{z<0} \mathrm{d} S$ where $z$ is the foot height relative to the terrain surface (negative when penetrating) and $S$ is the surface area.}
 % Hence, we compute contact forces on each finite element and derive the total contact force and moment acting on the intruding body.
 Thus, we first derive the contact force and moment acting on each finite element.
-Force per area $\resforce$ (or resistive force) on a finite element is computed as follows:
+Force per area per depth $\resforce$ (or resistive force) on a finite element is computed as follows:
 \begin{equation}
     \resforce = \density g \scalingmu \vecforce
     \label{eq:1}
 \end{equation}
 \feiyang{use different notation between $\alpha$ and $\alpha^{\text{gen}}$}
-where $\nvector$ is surface normal vector, $\vvector$ is local velocity direction vector, $\gvector$ is gravity vector, $\density$ is effective material density, $\intfric$ is internal coefficient of friction, and $\surffric$ is coefficient of surface friction. 
-$\density g \scalingmu$ represents media-dependent scaling coefficient $\mediascaling$ reflecting the intrusive strength of media, 
-\feiyang{there's no such thing in the eq.} 
-$\scalingmu$ is scaling coefficient depending on internal coefficient of friction $\mu_{\text{int}}$, 
-\feiyang{Can we use a more concise notation for mu int? Like $\bar{\mu}$? Or $\mu^\circ$? Same question for $\alpha^{\text{gen}}$ below.}
-and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = f_1 \nvector + f_2 \vvector + f_3 \gvector$. 
-\feiyang{Avoid abusing notation. Use more conventional coefficient notaitons. E.g. $c_1, c_2, c_3$.}
-We use $\scalingmu = 894\intfric^3 - 386\intfric^2+89\intfric$ from the literature~\cite{agarwal2023mechanistic}. 
-Eq.~\ref{eq:1} is further modified to incorporate friction cone as follows: 
+\junnosukereply{done}
+where $\density$ is the effective material density, $\gravity$ is the gravitational constant, $\intfric$ is the internal coefficient of friction, $\surffric$ is the coefficient of surface friction, $\nvector$ is the surface normal vector, $\vvector$ is the local velocity direction vector, and $\gvector$ is the gravity vector.
+\revision{
+    $\density g \scalingmu$ represents media-dependent scaling coefficient $\mediascaling$ reflecting the intrusive strength of media, 
+    \feiyang{there's no such thing in the eq.} 
+    $\scalingmu$ is scaling coefficient depending on internal coefficient of friction $\intfric$, 
+    \feiyang{Can we use a more concise notation for mu int? Like $\bar{\mu}$? Or $\mu^\circ$? Same question for $\alpha^{\text{gen}}$ below.}
+    and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$. 
+    \feiyang{Avoid abusing notation. Use more conventional coefficient notaitons. E.g. $c_1, c_2, c_3$.}
+}
+\junnosuke{
+    $\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium,
+    $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$,
+    and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
+}
+We use $\scalingmu = 894\intfric^3 - 386\intfric^2 + 89\intfric$ from the literature~\cite{agarwal2023mechanistic}.
+Eq.~\ref{eq:1} is further modified to incorporate the friction cone as follows:
 \begin{equation}
-    \resforce = \density g \scalingmu \left[\nvecforce+\min\left(1, \frac{\surffric \left| \nvecforce\right|}{\tvecforce}\right)\tvecforce\right]
+    \resforce = \density g \scalingmu \left[\nvecforce+\min\left(1, \frac{\surffric \| \nvecforce \|_2}{\| \tvecforce\|_2}\right)\tvecforce\right]
     % \label{eq:2}
 \end{equation}
-where $\nvecforce, \tvecforce$ are normal and tangential components of generic RFT function $\vecforcesimple$. 
-Therefore, the resistive force per area $\resforce$ on each infinitesimal surface element is fully determined by $\vecforcesimple$. 
-% It is convenient to re-express $\vecforcesimple$ in terms of an orthogonal basis and angles measured from these directions rather than the set $( \nvector, \vvector, \gvector)$.
-% This is motivated by the fact that the well-known 2D RFT~\cite{li2013terradynamics} uses an orthogonal basis and angles.
-% \junnosuke{simply say we do base change}
-We now re-express $\vecforcesimple$ in terms of an orthogonal basis and angles measured from these directions to align formulation with the well-known 2D RFT~\cite{li2013terradynamics}.
-To this end, we introduce an orthogonal basis $( \rvector, \thetavector, \zvector )$ and corresponding rotation angle $( \beta, \gamma, \psi )$ where $\beta$ is the polar angle between $r$ axis and $r\theta$ plane, $\gamma$ is the angle between the velocity direction and $r$-axis, and $\psi$ is the surface twist angle between $r$-axis and projection of surface normal onto $r\theta$ plane denoted as $\normalprojection$. 
-After transforming the coordinate system, the generic RFT function is expressed as follows:
+where $\nvecforce$ and $\tvecforce$ are the normal and tangential components of the generic RFT function $\vecforcesimple$.
+Therefore, the resistive force per area per depth $\resforce$ on each infinitesimal surface element is fully determined by $\vecforcesimple$.
+
+We now re-express $\vecforcesimple$ in terms of an orthogonal basis and angles measured from these directions to align our formulation with the well-known 2D RFT~\cite{li2013terradynamics}.
+To this end, we introduce an orthogonal basis $( \rvector, \thetavector, \zvector )$ and corresponding rotation angles $( \beta, \gamma, \psi )$ where $\beta$ is the polar angle between the surface normal $\nvector$ and the $z$-axis, $\gamma$ is the angle between the velocity direction and the $r$-axis, and $\psi$ is the surface twist angle between the $r$-axis and the projection of the surface normal onto the $r\theta$-plane denoted as $\normalprojection$.
+\junnosuke{
+By geometric decomposition, the unit vectors $(\nvector, \vvector, \gvector)$ are expressed in the orthogonal basis $( \rvector, \thetavector, \zvector )$ as follows:
+\begin{align}
+    \nvector &= \sin\beta\cos\psi \rvector + \sin\beta\sin\psi \thetavector - \cos\beta \zvector \nonumber \\
+    \vvector &= \cos\gamma \rvector - \sin\gamma \zvector \nonumber \\
+    \gvector &= -\zvector
+\end{align}
+}
+\revision{After transforming the coordinate system, the generic RFT function is expressed as follows:}
+\junnosuke{By taking the dot product of $\vecforcesimple$ and each basis vector, we can express the generic RFT function in the orthogonal basis as follows:}
 \begin{align}
     \vecforcesimple &= \rvecforce \rvector + \thetavecforce \thetavector + \zvecforce \zvector \nonumber \\
-    \rvecforce(\beta, \gamma, \psi) &= f_1 \sin\beta\cos\psi + f_2\cos\gamma \nonumber \\
-    \thetavecforce(\beta, \gamma, \psi) &= f_1\sin\beta\sin\gamma \nonumber \\
-    \zvecforce(\beta, \gamma, \psi) &= -f_1\cos\beta - f_2\sin\gamma - f_3 
+    \rvecforce(\beta, \gamma, \psi) &= c_1 \sin\beta\cos\psi + c_2\cos\gamma \nonumber \\
+    \thetavecforce(\beta, \gamma, \psi) &= c_1\sin\beta\sin\psi \nonumber \\
+    \zvecforce(\beta, \gamma, \psi) &= -c_1\cos\beta - c_2\sin\gamma - c_3 
 \end{align}
-where the characteristic angles $( \beta, \gamma, \psi )$ are computed from the orientation and velocity direction of the finite element, and the scalar functions $( f_1, f_2, f_3 )$ that depend on the characteristic angles are obtained by a $4$th-order polynomial function fitted to granular intrusion experiment data.
+where the characteristic angles $( \beta, \gamma, \psi )$ are computed from the orientation and velocity direction of the finite element, and the scalar functions $( c_1, c_2, c_3 )$ that depend on the characteristic angles are obtained by a $4$th-order polynomial function fitted to data from granular intrusion experiments.
 
-We now derive the total contact force and moment applied to a humanoid robot's foot and integrate this into the robot's whole-body dynamics.
+We now derive the total contact force and moment applied to a humanoid robot's foot and integrate them into the robot's whole-body dynamics.
 The humanoid robot is a floating-base system that is described by whole-body dynamics (WBD): 
 \begin{equation}
-    \massmat \jointaccel + \nonlinear = \torque + \sum_{c}^{\numcontact}\contactjacobian^\top \contactwrench
+    \massmat \jointaccel + \nonlinear = \selectionmat \torque + \sum_{c}^{\numcontact}\contactjacobian^\top \contactwrench
     \label{eq:wbd}
 \end{equation}
-where $\massmat \in \mathbb{R}^{\jointnum\times(\jointnum + 6)}$ is the mass matrix, $\nonlinear \in \mathbb{R}^{\jointnum}$ is the nonlinear term associated with Coriolis and gravity, $\torque \in \mathbb{R}^{\jointnum}$ is the generalized force, $\jointpos, \jointvel, \jointaccel \in \mathbb{R}^{\jointnum + 6}$ are the generalized coordinate, velocity, and acceleration, $\numcontact$ is the number of contact bodies, $\contactjacobian \in \mathbb{R}^{6\times\jointnum}$ is the contact Jacobian of contact body $c$,
-\feiyang{I don't like this notation. Makes Jacobian look like an operator (it is not acting on $q_j$ here)} and $\contactwrench \in \mathbb{R}^6$ is the contact wrench. 
+where $\massmat \in \mathbb{R}^{(\jointnum + 6) \times (\jointnum + 6)}$ is the mass matrix, $\nonlinear \in \mathbb{R}^{\jointnum + 6}$ is the nonlinear term associated with Coriolis and gravity, $\selectionmat \in \mathbb{R}^{(\jointnum + 6) \times \jointnum}$ is the selection matrix that maps actuated joint torques to generalized coordinates, $\torque \in \mathbb{R}^{\jointnum}$ is the applied joint torque, $\jointpos, \jointvel, \jointaccel \in \mathbb{R}^{\jointnum + 6}$ are the generalized coordinate, velocity, and acceleration, $\numcontact$ is the number of contact bodies, $\contactjacobian \in \mathbb{R}^{6 \times (\jointnum + 6)}$ is the contact Jacobian of contact body $c$,
+\feiyang{I don't like this notation. Makes Jacobian look like an operator (it is not acting on $q_j$ here)} \junnosukereply{btw, then we need to remove q, qdot from mass matrix and corriolis to keep consistency. But, I don't think it is right...} and $\contactwrench \in \mathbb{R}^6$ is the contact wrench. 
 % We first derive the contact wrench $\contactwrench$ acting on the intruding body and then apply this to the WBD as an external wrench.
-While previous work~\cite{luo2025mild} treats all finite element points as contact points in WBD, which requires a contact Jacobian per point, we instead sum forces on each feet and apply only the net wrench to WBD to reduce simulation cost. 
+While previous work~\cite{luo2025mild} treats all finite element points as contact points in WBD, which requires a contact Jacobian per point, we instead sum forces on each foot and apply only the net wrench to WBD to reduce simulation cost.
 
-For each contact body $c$, we predefine a collider as a set of $N$ grid points $\{\contactpoint \mid i = 0, \ldots, N\}$ on the body surface $\mathcal{S}_c$.
+For each contact body $c$, we predefine a collider as a set of $N$ grid points $\{\contactpoint \mid i = 1, \ldots, N\}$ on the body surface $\mathcal{S}_c$.
 A grid point is treated as an active contact point when its $z$ position is below the surface level ($z=0$).
-Using the resistive force $\resforce$ derivation from the previous section, the contact force on the finite element at active contact point $\contactpoint$ is determined as $\contactforcelement = \mediascaling \resforce |z_i|dS_i$, where $z_i$ is the $z$ position of the contact point and $dS_i$ is the surface area of the finite element.
+Using the resistive force $\resforce$ derived above, the contact force on the finite element at active contact point $\contactpoint$ is determined as $\contactforcelement = \resforce_i |z_i| \mathds{1}_{z_i < 0} \mathrm{d}S_i$, where $\resforce_i$ is the resistive force at contact point $i$, $z_i$ is the $z$ position of the contact point, and $\mathrm{d}S_i$ is the surface area of the finite element.
 % \junnosuke{do I need using ... previous section}
 Finally, we accumulate the contact forces and moments over all active contact points as follows: $\contactforce = \sum_i \contactforcelement$, $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
-\feiyang{Derivation of Eq.3 is beyond my understanding. Is this standard on dynamics and geometry? I do not follow of the construction of the orthongonal basis. Correct if I am wrong, $F_{c,i}$ is what we want to compute, then we need to estimate $\alpha$? To do this we use Eq.3, in which $f_1, f_2, f_3$ are pre-determined experimentally and the equation is derived analytically (I don't know how and that needs to be explained or cited). So I guess the remaining piece is the corrdinate system construction. From the figure I guess is that $e_r$, $e_\theta$ and $e_z$ are the conventional coordinate system and the ones with the hat is something measured during simulation for the finite element $p_i$? If so please write it more explicitly.}
-% Finally, as presented in Fig.~\ref{fig:rft-overview}, the total contact force $\contactforce = \sum_i \contactforcelement$ and moment $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ are accumulated over all active contact points, where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
-% \junnosuke{Accumurate is not correct as Fc and Mc are already accumuted verion.}
-% In practice, for the humanoid dynamic simulation, we first solve the contact wrench on two feet and apply the resulting wrench to WBD in Eq.~\eqref{eq:wbd} to integrate dynamics and update the system state.
-% In practice, for the humanoid dynamic simulation, we first solve the contact wrench on two feet and apply the resulting wrench to WBD.
-
-
+\feiyang{Derivation of Eq.3 is beyond my understanding. Is this standard on dynamics and geometry? I do not follow of the construction of the orthongonal basis. Correct if I am wrong, $F_{c,i}$ is what we want to compute, then we need to estimate $\alpha$? To do this we use Eq.3, in which $c_1, c_2, c_3$ are pre-determined experimentally and the equation is derived analytically (I don't know how and that needs to be explained or cited). So I guess the remaining piece is the corrdinate system construction. From the figure I guess is that $e_r$, $e_\theta$ and $e_z$ are the conventional coordinate system and the ones with the hat is something measured during simulation for the finite element $p_i$? If so please write it more explicitly.}
+\junnosukereply{Added bit more detailed explanation. Hat expression was misleading and aligned expression to $\mathbf{e}_{...}$ form. Your understanding is correct. Eq.1-4 are all about solving $\contactforcelement$. Then contact wrench $\contactwrench$ is just computed from force summension and moment balancing.}
 
 \subsection{Terrain-Adaptive Reinforcement Learning}
 \label{sec:rl}
 
 % The object of the RL policy is to find whole-body joint command to track given command velocity. 
 % This problem can be formulated as a Markov Decision Process (MDP).
-We formulate velocity-tracking task for humanoid locomotion as a Markov Decision Process (MDP).
+We formulate the velocity-tracking task for humanoid locomotion as a Markov Decision Process (MDP).
 At each timestep $t$, the agent receives the observation $\mathbf{o}_t$, performs an action $\mathbf{a}_t$ according to its current policy $\pi(\cdot|\mathbf{o}_t)$, and obtains a scalar reward $R_t$. 
 The goal of the agent is to maximize the discounted sum of rewards $\mathbb{E}_\pi [\sum_{t=0}^\infty \gamma^t R_t]$, where $\gamma\in [0,1)$ is the discount factor. 
 Our control architecture leverages a terrain encoder as an adaptation module, trained via teacher-student RL.
 Fig.~\ref{fig:system-overview} illustrates the overall architecture. 
 
 \textbf{Teacher-Student RL:}
-We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy with an asymmetric actor-critic method~\cite{pinto2017asymmetric} along with the terrain encoder-decoder.
-The teacher policy has access to privileged information that is not accessible on hardware, including ground truth robot states and terrain material properties.
-% We train a teacher policy to reason about the underlying terrain by conditioning it on a latent representation provided by a separate terrain encoder, which will be detailed in the next subsection.
-We then distill the teacher policy and terrain encoder into a deployable student policy and encoder via behavior cloning of policy actions and latent embeddings.
+We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy $\piteacher(\action | \obs, \latent)$ with an asymmetric actor-critic method~\cite{pinto2017asymmetric} along with the terrain encoder.
+In the asymmetric actor-critic setup, the teacher encoder and critic have access to privileged information that is not accessible on hardware, including ground truth robot states and terrain material properties. The teacher policy itself receives only the proprioceptive observation $\obs$ and the latent $\latent$.
+The latent variable $\latent$ is produced by a learned terrain encoder from the privileged observation and proprioceptive history, encoding terrain information as detailed in the next paragraph.
+We then distill the teacher policy and terrain encoder into a deployable student policy $\pistudent(\hat{\action} | \obs, \studentlatent)$ and student encoder via behavior cloning of policy actions and latent embeddings.
 
 \textbf{Terrain Representation:}
-% Previous method demonstrated the benefit of using latent variables for reasoning about the terrain and training terrain-adaptive locomotion~\cite{lee2020challenging, miki2022learning}. 
-To explicitly learn terrain representation, we concurrently train proprioceptive encoder with policy and condition the policy on its latent variables. 
-The teacher encoder is trained via a variational autoencoder (VAE) framework~\cite{higgins2017beta} while the student encoder is trained by imitating the teacher encoder output.
-During the teacher policy training, teacher terrain encoder $\phiteacher(\privileged)$ receives privileged observation $\privileged$ as input and outputs a latent variable $\latent$ encoding terrain information.
-The resulting latent variable is concatenated with the current observation $\obs$ and processed by actor network.
-During the student policy training, student terrain encoder $\phistudent(\obshist)$ receives a history of proprioceptive information $\obshist$ and outputs a latent variable $\studentlatent$.
-Unlike previous methods~\cite{lee2020challenging, kumar2021rma} that train the terrain encoder only via policy gradient loss, we enforce disentanglement in latent representation by leveraging beta variational auto encoder ($\beta$-VAE)~\cite{higgins2017beta}. 
-By leveraging VAE, we have explicit objective functions to shape latent representation which enables training more interpretable latent encoder. 
-Rather than reconstructing the full privileged observation $\privileged$, the VAE decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, f(\mu_\text{int,max})$ is the maximum scaling coefficient across all terrain materials.
+We concurrently train a terrain encoder alongside the policy and condition the policy on its latent variable to capture terrain information.
+The teacher encoder is trained via a variational autoencoder (VAE) framework~\cite{higgins2017beta} while the student encoder is trained by imitating the teacher encoder's output.
+During teacher policy training, the teacher terrain encoder $\phiteacher(\latent | \privileged, \obshist)$ receives the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input, and outputs the latent variable $\latent$ encoding terrain information.
+The resulting latent variable is concatenated with the current observation $\obs$ and processed by the actor network.
+During student policy training, the student terrain encoder $\phistudent(\obshist)$ receives the proprioceptive history $\obshist$ and outputs the latent variable $\studentlatent$.
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma} that train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging beta variational autoencoder ($\beta$-VAE)~\cite{higgins2017beta}.
+By leveraging the VAE, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder.
+Rather than reconstructing the full privileged observation $\privileged$, the VAE decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
 This focuses the latent representation on the information most relevant to terrain estimation.
-The teacher network is jointly optimized by VAE loss and Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
+The teacher network is jointly optimized by the VAE loss and the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
 \begin{align}
     \lossteacher &= \lossppo + \lossvae \nonumber \\
-    \lossvae &= \text{\textbf{MSE}}(\mediascalingnorm, \mediascalingest) + \beta D_\text{KL}(\posterior \| \prior)
+    \lossvae &= \text{MSE}(\mediascalingnorm, \mediascalingest) + \beta D_\text{KL}(\posterior \| \prior)
 \end{align}
-where $\mediascalingest = \vaedecoder(\latent)$ is the decoded estimate of $\mediascalingnorm$, $\posterior$ is the posterior distribution of $\latent$ given privileged observation $\privileged$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(0, \mathbf{1})$.
+where $\mediascalingest = \vaedecoder(\latent)$ is the decoded estimate of $\mediascalingnorm$, $\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
 We train the student network with a combined loss consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation$, and a representation matching term $\lossrepresentation$:
 \begin{align}
     \lossstudent &= \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation \nonumber \\
-    \lossdistillation &= \text{\textbf{MSE}}(\action, \hat{\action}) \nonumber \\
-    \lossrepresentation &= \text{\textbf{MSE}}(\latent, \hat{\latent}) + \text{\textbf{MSE}}(\vaedecoder(\latent), \vaedecoder(\hat{\latent}))
+    \lossdistillation &= \text{MSE}(\action, \hat{\action}) \nonumber \\
+    \lossrepresentation &= \text{MSE}(\latent, \hat{\latent}) + \text{MSE}(\vaedecoder(\latent), \vaedecoder(\hat{\latent}))
 \end{align}
-where $\action \sim \piteacher$ and $\latent \sim \phiteacher$ are action and latent embedding from the teacher network, $\hat{\action} \sim \pistudent$ and $\hat{\latent} \sim \phistudent$ are action and latent embedding from the student network, and $\vaedecoder$ is the VAE decoder fixed from teacher training.
+where $\action \sim \piteacher(\cdot | \obs, \latent)$ and $\latent \sim \phiteacher(\cdot | \privileged, \obshist)$ are the action and latent embedding from the teacher network, $\hat{\action} \sim \pistudent(\cdot | \obs, \hat{\latent})$ and $\hat{\latent} = \phistudent(\obshist)$ are the action and latent embedding from the student network, and $\vaedecoder(\latent)$ is the VAE decoder, fixed from teacher training.
 The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history.
 The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previous work~\cite{radosavovic2024real}.
 % The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by~\cite{radosavovic2024real}: training begins with pure distillation ($\weightppo = 0$, $\weightdist = 1$) and gradually increases $\weightppo$ while decreasing $\weightdist$, allowing the student to first anchor its behavior to the teacher before exploring with its own policy gradient.
@@ -230,7 +266,7 @@ Reward functions specific to our problem include penalties on the foot orientati
     \end{minipage}
     \vspace{-3mm}
     \label{tab:reward}
-\end{table}
+\end{table}ß
 
 \textbf{Implementation Detail:}
 We employ PPO~\cite{schulman2017proximal}, an on-policy model-free RL algorithm, to train the teacher policy.
@@ -245,6 +281,7 @@ At each physics step, we compute the contact force by calling our custom Warp ke
 We also build a contact sensor following the rigid contact sensor interface in IsaacLab~\cite{mittal2025isaac} to retrieve contact-related information such as contact state, contact and swing duration, and contact wrench used when computing the privileged state and reward functions.
 
 \textbf{Training:}
+\junnosuke{WIP}
 We train the RL policy with $4096$ agents in parallel for $30,000$ iterations on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX $4090$ GPU.
 For teacher training we use PPO with $\beta$-VAE, and for student training we use DAgger with PPO, both extending implementations in \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
 The hyperparameters used during training are provided in the open-source code.
