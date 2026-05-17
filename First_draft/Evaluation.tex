@@ -1,42 +1,18 @@
 \section{Evaluation}
-This section discusses terrain setups during training and evaluation, and evaluation metrics. 
+% This section discusses terrain setups during training and evaluation, and evaluation metrics. 
+% \subsection{Terrain Setups}
+% During policy training, we use both rigid terrain simulated by IsaacLab's default physics engine and soft terrain simulated by our soft contact model.
+% We employ extensive terrain parameter randomization and curriculum to train a robust policy.
+For simulation evaluation, we test on high-fidelity granular terrain simulated with the implicit material point method (MPM) solver from NVIDIA Newton physics~\cite{newton_physics}.
+The evaluation uses two coupled solvers: MuJoCo Warp handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on the deformable sand.
+Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
+Furthermore, we approximate foot collision geometry as a cuboid and assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight.
 
-\subsection{Terrain Setups}
-During policy training, we use both rigid terrain simulated by IsaacLab's default physics engine and soft terrain simulated by our soft contact model.
-We employ extensive terrain parameter randomization and curriculum to train a robust policy.
-For out-of-distribution evaluation, we test on high-fidelity granular terrain simulated with the implicit material point method (MPM) solver from NVIDIA Newton physics~\cite{newton_physics}.
-The evaluation uses two coupled solvers: MuJoCo Warp handles the robot's whole-body dynamics and rigid contact dynamics, while the MPM solver computes contact forces on the deformable sand.
-Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet within the MuJoCo Warp solver.
-Furthermore, we approximate foot collision geometry as a cuboid and assume each foot of the bipedal robot carries half of the robot's total mass, as using the feet's original mass does not yield sufficient contact force to support the robot's weight.
-To evaluate terrain estimation and adaptation, we additionally simulate three consecutive sand layers (basalt, dry sand, and poppy seed) using MPM with their designated material density and internal coefficient of friction, and verify that the terrain encoder correctly identifies each material as the robot traverses them.
+For hardware evaluation, we deploy our policy in various outdoor environments, as illustrated in Fig.~\ref{fig:hardware-results} and the supplementary video.
+These experiments were conducted around a university campus, including a basalt field, beach volleyball courts, and a beach.
 
-
-% During policy training, we mix rigid contact model simulated by IsaacLab's default physics engine and our soft contact model so that the policy experience both rigid and soft terrain. 
-% We employ extensive terrain parameter randomization and terrain curriculum to train a robust policy. 
-% During policy evaluation, we leverage two types of terrains: (i) soft terrain simulated by 3D RFT with multiple terrain stiffness and (ii) soft terrain simulated by material point method (MPM). 
-% As for the first terrain, we analyze the policy's adaptive behaviors when stepping onto terrain with variable terrain parameters. 
-% As for the second terrain, we evaluate the policy's generalizability to higher-fidelity granular terrain model that is not used during policy training.
-
-% % As shown in the left side of Fig.~\ref{fig:terrain-setup}, we simualte 3D RFT soft terrain with variable terrain parameters by linearly decaying material parameters with respect to the robot's base position. 
-% We simulate 3D RFT soft terrain with variable terrain parameters by linearly decaying material parameters with respect to the robot's base position. 
-% As robot traverses every $4$m, we decrease internal coefficient of friction, surface friction, and the material density by $\tfrac{\text{param}_\text{ub} - \text{param}_\text{lb}}{\text{terrain level}}$ where we use $4$ terrain levels. 
-% % The right side of Fig.~\ref{fig:terrain-setup} presents high-fidelity granular terrain simulated by MPM. 
-% To simulate high-fidelity grain dynamics, we leverage implicit MPM solver and mujoco warp implemented in NVIDIA Newton~\cite{newton_physics}, the state-of-the-art multi-physics simulator. 
-% We implemented custom solver coupling mechanism as the current version of newton simulator does not consider the force interaction between mujoco warp and implicit MPM. 
-% Solver coupling works by retrieving contact impulse calculated by MPM solver, converting contact impulse into contact wrench, and applying back transformed contact wrench to the intruder (in this case, robot's foot). 
-% Furthermore, when stepping implicit MPM, we approximate foot collision geometry as cuboid and assume each foot of biped holds half of robot's total mass as using the feet mass did not yield large enough contact force to support robot's mass. 
-
-\subsection{Evaluation Metrics}
-% \junnosuke{We might remove evaluation metric and talk only about termination condition.}
-We use success rate (SR), velocity/orientation tracking accuracy $\velerror, \yawerror$, as metrics.
-The success rate is measured by running $100$ episodes and counting the number of episodes that succeed in reaching the end of a terrain.
-An episode is considered a failure if the robot violates height constraints ($p_z < 0.2\,\text{m}$), orientation constraints ($\theta_x,\theta_y \notin (-\tfrac{\pi}{4}, \tfrac{\pi}{4})\,\text{rad}$), or fails to reach the end of the terrain within $5$\,s.
-Tracking accuracy is measured as the mean absolute error of the base velocity over episodes of $5$\,s.
-
-% Talks about evaluation procedure.
-% \begin{itemize}
-%     \item Evaluation metrics: tracking accuracy, cost of transport
-%     \item Evaluation task: straight walking, circular path tracking, running, jumping
-%     \item Terrain in sim2sim task: basalt, beach, poppy seed in MPM 
-%     \item Terrain in hardware experiment: basalt, beach, poppy seed. 
-% \end{itemize}
+We use success rate (SR), velocity tracking error $\velerror$, and yaw tracking error $\yawerror$ as metrics.
+In the simulation study, the success rate is measured by running $100$ episodes and computing the proportion of episodes that succeed in reaching the end of the terrain.
+An episode is considered a failure if the robot violates the base height constraint ($p_z < 0.2\,\text{m}$), the orientation constraint ($|\theta_x| > \tfrac{\pi}{4}$ or $|\theta_y| > \tfrac{\pi}{4}$\,rad), or fails to reach the end of the terrain within $6$\,s.
+Tracking error is measured as the mean absolute error between the commanded and measured base velocity, computed over $6$\,s episodes.
+In hardware experiments, we consider an episode a failure if the robot fails to maintain upright posture and requires human intervention.

@@ -14,43 +14,49 @@
 \section{Results}
 
 In this section, we evaluate the performance of the proposed control system for robust walking/running on different types of granular terrain in both simulation and real-world experiments.
-Furthermore, we analyze the policy's corrective behaviors such as swing foot reflex and varying step frequency to illustrate the terrain-adaptive mechanism.
+% Furthermore, we analyze the policy's corrective behaviors such as swing foot reflex and varying step frequency to illustrate the terrain-adaptive mechanism.
 
 \subsection{Simulation Evaluation}
 
 \textbf{Per-Terrain Evaluation:}
 We evaluate performance across diverse granular terrain simulated by MPM, varying the internal friction coefficient and grain density.
 Specifically, we simulate basalt, sand, and poppy seed, as these are representative materials available for hardware experiments.
-We compare two policies: \textit{ppo-rigid}, trained with the rigid contact model, and \textit{ppo-soft}, trained with our proposed soft contact model. We sample forward velocity commands from $1.0$ to $2.5$\,m/s.
+We compare three policies: \baselineRigid, trained with the rigid contact model, \baselineGM, trained with our proposed soft contact model, and \ours, a proposed approach trained with our soft contact model. 
+We sample forward velocity commands from $1.0$ to $2.5$\,m/s.
 Results summarized in Table.~\ref{tab:mpm-evaluation} demonstrate that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy.
-As evaluation terrain becomes softer, the success rate of \textit{ppo-rigid} significantly decreases, confirming that explicit granular contact modeling during training is critical for robust locomotion.
-
+As evaluation terrain becomes softer, the success rate of \baselineRigid significantly decreases, confirming that explicit granular contact modeling during training is critical for robust locomotion.
+\junnosuke{
+    Key takeaway: GM dynamics is helpful to achieve transfer to MPM sand. 
+    Also, policy with terrain estimator achieves better tracking, which tells terrain adaptation is also critical.
+}
 
 \begin{table}[t]
     \centering
     \scriptsize
     \caption{
-    Comparison between our method and rigid baseline policy with MPM simulation.
-    The highest success rate and lowest tracking errors are bolded.
+    Results of per-terrain evaluation with MPM simulation.
+    The highest success rate and lowest tracking errors are highlighted in bold.
+    N/A indicates that the policy fails to achieve any successful episode, thus tracking errors are not applicable.
+    \junnosuke{Fill results with \ours.}
     }
     \begin{minipage}{1.0\linewidth}
         \centering
         \scriptsize
-        \begin{tabular}{c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+        \begin{tabular}{c@{\hspace{10pt}}c@{\hspace{10pt}}c@{\hspace{10pt}}c@{\hspace{10pt}}c@{\hspace{10pt}}c}
         \toprule
         Terrain & Name &  $\sr$ & $\ev$ & $\eyaw$ \\
         \midrule
-        \multirow{2}{*}{basalt} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
-        % vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
-        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+        \multirow{3}{*}{basalt} & \ours & {} & {}  & {} \\
+        {} & \baselineGM & $\boldsymbol{99.0 \pm 9.9}$ & $\boldsymbol{0.3 \pm 0.38}$  & $2.89 \pm 1.71$ \\
+        {} & \baselineRigid & $63.0 \pm 48.3$ & $0.56 \pm 0.43$ & $\boldsymbol{1.93 \pm 1.54}$ \\
         \midrule
-        \multirow{2}{*}{sand} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
-        % vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
-        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+        \multirow{3}{*}{sand} & \ours & {}  & {}  & {} \\
+        {} & \baselineGM & $\boldsymbol{100 \pm 0}$  & $\boldsymbol{0.3 \pm 0.38}$  & $\boldsymbol{2.18 \pm 1.45}$ \\
+        {} & \baselineRigid & $0$ & N/A & N/A \\
         \midrule
-        \multirow{2}{*}{poppy seed} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
-        % vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
-        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+        \multirow{3}{*}{poppy seed} & \ours & {} &  {} & {} \\
+        {} & \baselineGM & $\boldsymbol{100 \pm 0}$ &  $\boldsymbol{0.31 \pm 0.4}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
+        {} & \baselineRigid & $0$ & N/A & N/A \\
         \bottomrule
         \end{tabular}
     \end{minipage}
@@ -62,76 +68,23 @@ As evaluation terrain becomes softer, the success rate of \textit{ppo-rigid} sig
 % success rate and tracking accuracy on MPM basalt, beach sand, and poppy seed
 
 \textbf{Terrain Transition: }
-To evaluate the policy’s terrain-adaptive behavior, we test our policy on varying material parameters.
+To evaluate terrain estimation and adaptation, we simulate three consecutive sand layers (basalt, dry sand, and poppy seed) using MPM with their designated material density and internal coefficient of friction.
 When the robot initially walks over stiff terrain, swing foot clearance is close to $10$\,cm and swing duration is $0.35$\,s.
 As the robot moves toward softer terrain, foot clearance increases up to $16$\,cm and swing duration decreases to approximately $0.3$\,s.
 This adaptation is reasonable as higher swing foot clearance avoids dragging the foot into the terrain, and shorter swing duration enables faster contact switching which facilitates a more stable center of mass trajectory.
 To analyze the system’s terrain perception, we visualize the projected latent embedding of the $\beta$-VAE encoder using t-SNE, as shown in Fig.~\ref{fig:adaptation}.
 The visualization reveals distinct clusters corresponding to the terrain’s stiffness-deformability spectrum, with clusters shifting along the positive $x$-axis from stiff terrain to soft terrain.
 This clustering demonstrates our model’s ability to encode terrain information that enables adaptive behavior generation across deformation levels.
-% Talk about robot's adaptive behavior change over different terrain material. 
-% This includes swing foot reflex by changing foot clearance and stepping frequency. 
-% We also leverage dimensional reduction approach to portrait how latent variable captures the terrain properties. 
-
-% \begin{figure}[t]
-%     \centering
-%     \includegraphics[width=0.8\linewidth]{Figures_draft/Results/tsne_scatter.png}
-%     \caption{
-%     t-SNE visualization of $10$ s of walking on terrain with varying material properties.
-%     }
-%     \label{fig:tsne-vis}
-%     \vspace{-3mm}
-% \end{figure}
-
-% \begin{figure}[t]
-%     \centering
-%     \includegraphics[width=0.95\linewidth]{Figures_draft/Results/simulation/tile_image.pdf}\\
-%     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/decoded_stiffness.pdf}\\[-2mm]
-%     \includegraphics[width=1.08\linewidth]{Figures_draft/Results/simulation/tsne.pdf}\\[-1mm]
-%     \caption{
-%         Visualization of online terrain estimation. 
-%         The top figure shows the decoded terrain internal friction from student encoder, which closely tracks the ground truth terrain parameters.
-%         The bottom figure shows the t-SNE visualization of the latent variable of student terrain encoder, which exhibits distinct clusters.
-%         \junnosuke{Use fig* to include both sim and hardware results}
-%     }
-%     \label{fig:adaptation}
-% \end{figure}
-
-% \begin{figure*}[t]
-%     \centering                                                                                                                                                                                                                                                                                                           
-%     \begin{minipage}[t]{0.49\linewidth}                                                                                                                                                                                                                                                                                  
-%         \centering                                                                                                                                                                                                                                                                                                       
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/tile_image.pdf}\\                                                                                                                                                                                                                        
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/decoded_stiffness.pdf}\\[-2mm]                                                                                                                                                                                                                
-%         % \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/tsne.pdf}\\[-1mm]      
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/foot_clearance.pdf}\\[-1mm]                                                                                                                                                                                                      
-%         % \subcaption{Simulation}                                                                                                                                                                                                                                                                                          
-%         % \label{fig:adaptation-sim}                                                                                                                                                                                                                                                                                       
-%     \end{minipage}\hfill                                                                                                                                                                                                                                                                                                 
-%     \begin{minipage}[t]{0.49\linewidth}                                                                                                                                                                                                                                                                                  
-%         \centering                                                                                                                                                                                                                                                                                                       
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/tile_image.pdf}\\
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/decoded_stiffness.pdf}\\[-2mm]                                                                                                                                                                                                                  
-%         % \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/tsne.pdf}\\[-1mm]      
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/foot_clearance.pdf}\\[-1mm]                                                                                                                                                                                                      
-%         % \subcaption{Hardware}                                                                                                                                                                                                                                                                                            
-%         % \label{fig:adaptation-hw}                                                                                                                                                                                                                                                                                        
-%     \end{minipage}                                                                                                                                                                                                                                                                                                       
-%     \caption{                                                                                                                                                                                                                                                                                                            
-%         Online terrain estimation in simulation (left) and hardware (right).
-%         Top row: decoded terrain internal friction from the student encoder, which closely tracks the ground truth.                                                                                                                                                                                                      
-%         Bottom row: t-SNE visualization of the student encoder's latent variable, showing distinct clusters.                                                                                                                                                                                                             
-%     }                                                                                                                                                                                                                                                                                                                    
-%     \label{fig:adaptation}                                                                                                                                                                                                                                                                                               
-% \end{figure*}
+\junnosuke{
+    Key takeaway: Terrain estimator network can capture varying terrain stiffness and the policy adapts foot clearance accordingly.
+}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/adaptation.pdf}
     \caption{                                                                                                                                                                                                                                                                                                            
-        Online terrain estimation in simulation (left) and hardware (right).
-        Top row: decoded terrain internal friction from the student encoder, which closely tracks the ground truth.                                                                                                                                                                                                      
-        Bottom row: t-SNE visualization of the student encoder's latent variable, showing distinct clusters.                                                                                                                                                                                                             
+        Online terrain estimation and adaptation in simulation (left) and hardware (right).
+        For both simulation and hardware, when robot steps onto soft sand layer, the predicted terrain stiffness drops dramatically, and foot clearance increases to clear foot from the ground.                                                                                                                                                                                                            
     }   
     \label{fig:adaptation}
 \end{figure*}
@@ -140,55 +93,64 @@ This clustering demonstrates our model’s ability to encode terrain information
 % shows transition of TSNE of latent variable
 
 \textbf{Ablation Studies: }
-\junnosuke{We may have contact model ablation and policy ablation.}
-To assess the contribution of the proposed soft contact model, we compare several policies: \textit{vanilla-rigid}, \textit{vanilla-soft}, \textit{PL-soft}, \textit{ours}. 
-\textit{vanilla-rigid} and \textit{vanilla-soft} are asymmetric actor critic policies~\cite{pinto2017asymmetric} trained with rigid contact model and proposed soft contact model. 
-\textit{PL-soft} is teacher-student distillation without terrain encoder trained with proposed soft contact model. 
-\textit{ours} is teacher-student RL policy with terrain encoder trained with proposed soft contact model. 
-We measure success rate and velocity/orientation tracking accuracy by running $100$ episodes on simulated poppy seed using MPM with forward velocity sampled from $1.0$ to $2.5$ m/s. 
-Results summarized in Table.~\ref{tab:ablation} show that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy, confirming that explicit granular contact modeling during training is critical for robust locomotion on deformable terrain.
+% \junnosuke{We may have contact model ablation and policy ablation.}
+% To assess the contribution of the proposed soft contact model, we compare several policies: \textit{vanilla-rigid}, \textit{vanilla-soft}, \textit{PL-soft}, \textit{ours}. 
+% \textit{vanilla-rigid} and \textit{vanilla-soft} are asymmetric actor critic policies~\cite{pinto2017asymmetric} trained with rigid contact model and proposed soft contact model. 
+% \textit{PL-soft} is teacher-student distillation without terrain encoder trained with proposed soft contact model. 
+% \textit{ours} is teacher-student RL policy with terrain encoder trained with proposed soft contact model. 
+% We measure success rate and velocity/orientation tracking accuracy by running $100$ episodes on simulated poppy seed using MPM with forward velocity sampled from $1.0$ to $2.5$ m/s. 
+% Results summarized in Table.~\ref{tab:ablation} show that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy, confirming that explicit granular contact modeling during training is critical for robust locomotion on deformable terrain.
+\junnosuke{
+    Here, we analyze the contribution of proposed granular contact model.
+    For contact model ablation, we employ IsaacLab's default rigid contact model, two-dimensional RFT with Coulomb friction model, and proposed three-dimensional soft contact model.
+    We first analyze the diversity of contact scenarios under randomized terrain parameters. 
+    Specifically, we project the box with initial velocity and evaluate resulting penetration depth and horizontal drift.
+    (Look at S12 of KAIST SR paper.)
+    Furthermore, to evaluate the contribution of each contact model to the final policy performance, we train vanilla asymmetric actor critic policies with the three contact models. 
+    Each policy is denoted as \baselineRigid, \baselineGMheuristic, and \baselineGM respectively.
+    For this ablation, we measure success rate and velocity/orientation tracking accuracy by running $100$ episodes on simulated poppy seed using MPM with forward velocity sampled from $1.0$ to $2.5$ m/s.
+}
 
-% show success rate and tracking accuracy on 3D RFT
-% use all baselines 
-
-\begin{table}[t]
-    \centering
-    \scriptsize
-    \caption{
-    Results of the ablation study on simulated poppy seed.
-    The highest success rate and lowest tracking errors are bolded.
-    }
-    \begin{minipage}{1.0\linewidth}
-        \centering
-        \scriptsize
-        \begin{tabular}{c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
-        \toprule
-        Task & Name &  $\sr$ & $\ev$ & $\eyaw$ \\
-        \midrule
-        \multirow{4}{*}{straight walk} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
-        {} & PL-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
-        {} & vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
-        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
-        \midrule
-        \multirow{3}{*}{circular walk} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
-        {} & PL-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
-        {} & vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
-        {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
-        \bottomrule
-        \end{tabular}
-    \end{minipage}
-    \vspace{-3mm}
-    \label{tab:ablation}
-\end{table}
+% \begin{table}[t]
+%     \centering
+%     \scriptsize
+%     \caption{
+%     Results of the ablation study on simulated poppy seed.
+%     The highest success rate and lowest tracking errors are bolded.
+%     }
+%     \begin{minipage}{1.0\linewidth}
+%         \centering
+%         \scriptsize
+%         \begin{tabular}{c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+%         \toprule
+%         Task & Name &  $\sr$ & $\ev$ & $\eyaw$ \\
+%         \midrule
+%         \multirow{4}{*}{straight walk} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
+%         {} & PL-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+%         {} & vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+%         {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+%         \midrule
+%         \multirow{3}{*}{circular walk} & ours & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.08 \pm 0.13}$ & $\boldsymbol{2.22 \pm 1.28}$ \\
+%         {} & PL-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+%         {} & vanilla-soft & $\boldsymbol{100 \pm 0}$ &  $0.31 \pm 0.4$ & $2.22 \pm 1.28$ \\
+%         {} & vanilla-rigid & $0$ & $0.57 \pm 0.58$ & $4.38 \pm 3.59$ \\
+%         \bottomrule
+%         \end{tabular}
+%     \end{minipage}
+%     \vspace{-3mm}
+%     \label{tab:ablation}
+% \end{table}
 
 \subsection{Hardware Experiments}
+\junnosuke{Thought: we do not have terrain estimation policy results on beach/basalt. Shall we just include beach/basalt as kind-of terrain case study??}
 We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand as presented in Fig.~\ref{fig:hardware-results}.
 Similar with observations gained in simulation evaluation, our policy consistently performs better than the baseline policies in maintaining balance and tracking given commands.
 
 \textbf{Per-Terrain Evaluation:}
+\junnosuke{We still miss results on basalt terrain.}
 % We measure success rate and tracking accuracy of our method over diverse granular terrain: gravel, basalt, and soft beach sand. 
 We investigate the performance of proposed controller on basalt, dry sand, and dry beach sand as shown in Fig.~\ref{fig:hardware-results} to analysize the controller's robustness across different materials. 
-Specifically, we evaluate \textit{vanilla-rigid}, \textit{vanilla-GM}, \textit{ours} with command velocity sampled from $0.5, 1.0, 1.5, 2.0, 2.5$ m/s.
+Specifically, we evaluate \textit{vanilla-rigid}, \textit{vanilla-GM}, and \textit{ours} with command velocity sampled from $0.5, 1.0, 1.5, 2.0, 2.5$ m/s.
 On these terrains, all controllers show comparable velocity tracking at up to $1.0$ m/s.
 At low speed, the foot experiences small granular resistive forces, thus \textit{vanilla-rigid} which is trained with rigid contact simulation, can still maintain balance and achieve accurate velocity tracking. 
 However, at higher speeds ($\geq 1.5$ m/s), \textit{vanilla-rigid} experiences substantial degradation in performance due to increased perturbations to foot and fail to walk at command velocity more than $2.0$ m/s. 
@@ -201,6 +163,7 @@ This demonstrates the superiority of our approach in handling the challenges pos
     \caption{
     The figure illustrates command velocity tracking performance of our controller and baselines on dry sand.
     The gray dotted line represent velocity under perfect tracking.
+    \junnosuke{Should this be table or figures per terrain?}
     }
     \label{fig:hardware-velocity-tracking}
     \vspace{-5mm}
@@ -208,11 +171,12 @@ This demonstrates the superiority of our approach in handling the challenges pos
 
 
 \textbf{Energy Efficiency: }
-Next, we compare measured motor torque of controllers on dry sand. 
+Next, we analyze the energy efficiency of our controller by measuring motor torque and cost of transport (CoT) on dry sand.
 Fig.~\ref{fig:hardware-torque-comsumption} demonstrates measured torque of left hip pitch, knee, and ankle pitch joint during forward walking (v=$1.5$ m/s). 
-Our controller shows the smallest ankle pitch joint torque, indicating that the policy learned the locomotion strategy which disturbs terrain less.
-\junnosuke{Do we have good explanation in terms of granular terrain physics? (check Dan's opinion about this??)}
-Furthermore, we analyze the cost of transport (CoT) to measure locomotion efficiency across different commanded velocity. 
+Our controller shows the smallest ankle pitch joint torque while slightly higher hip and knee torques, indicating that the policy learned compliant ankle control which minimizes terrain disturbance.
+This results align with the observation in Fig.~\ref{fig:hardware-torque-comsumption} that our controller kicks up sand least among three controllers.
+\junnosuke{This regularized ankle torque matches observation made in lit...}
+Furthermore, we analyze the cost of transport~\cite{CoTestimation2018} $\text{CoT} = \tfrac{\sum_j \jointvel \odot \torque}{m g v}$ to measure locomotion efficiency across different commanded velocity. 
 Fig.~\ref{fig:hardware-cot} demonstrates that our controller achieves consistently much lower CoT compared to the baseline policies, indicating superior energy efficiency.
 
 \begin{figure}[t]
@@ -238,9 +202,9 @@ Fig.~\ref{fig:hardware-cot} demonstrates that our controller achieves consistent
 % compare success rate of ours and baselines on soft beach sand (beach volleyball field?)
 
 \textbf{Locomotion under Terrain Transition: }
-Lastly, we analyze the policy's adaptive behavior on terrain with different stiffness.
-For this purpose, we build the pile of sand to simulate loosely packed sand layer. 
+Lastly, we analyze the policy's adaptive behavior while walking (v=$1.0$ m/s) on terrain with different stiffness.
+For this purpose, we build the pile of sand across $3$ m $\times$ $4$ m field to simulate loosely packed sand layer. 
 Fig.~\ref{fig:adaptation} illustrates the predicted terrain stiffness (normalized media-dependent scaling coefficient) drops dramatically when robot steps onto this loosely packed sand layer.
-Accordingly, foot clearance increases from nominal value of $10$ cm to approximately $20$ cm to clear foot from the ground. 
+Accordingly, foot clearance increases from nominal value of $9$ cm to approximately $12$ cm to clear foot from the ground. 
 This foot clearance modulation associated with changing terrain stiffness prediction demonstrates the policy's ability to adapt its locomotion strategy in response to varying ground conditions.
-\junnosuke{Need to see if this adaptation does not happen on vanilla-GM policy??}
+On the contrary, \textit{vanilla-GM} does not show such adaptation, which may explain their inferior performance on soft sand (see supplementary video).

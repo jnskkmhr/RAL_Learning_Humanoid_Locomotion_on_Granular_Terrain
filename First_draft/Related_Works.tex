@@ -62,7 +62,7 @@ Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024
 However, their computational cost prohibits use in online control or policy training, confining them to small-scale offline analysis.
 Continuum-based methods such as the material point method (MPM)~\cite{daviet2016semi} offer improved efficiency by discretizing the material on a spatial grid. Nevertheless, precise contact modeling, which is crucial for large-terrain simulation, necessitates fine-grained resolution, rendering MPM impractical for integration into a learning pipeline.
 To reduce computational cost, a variety of simplified contact models have been proposed, including spring-damper compliant models~\cite{leesoft}, linear viscoelastic models~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}.
-However, they oversimplify the hydrodynamic nature of granular mechanics \textcolor{red}{Nakka: Hydrodynamic is used for Hydro=water. Maybe say fluidic nature of the grannular media.} and poorly align with real-world granular behavior.
+However, they oversimplify the fluidic nature of granular mechanics and poorly align with real-world granular behavior.
 In this work, we propose to incorporate Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, treers2021granular, agarwal2023mechanistic} into the granular media contact model.
 RFT is a force model for arbitrarily-shaped bodies that captures the resistive forces between an intruding body and granular media.
 Since RFT retains an analytical structure with parameters fit from intrusion experiments, it is a middle ground between simplified contact models and high-fidelity particle-based models.
