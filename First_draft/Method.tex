@@ -155,14 +155,17 @@ This focuses the latent representation on the information most relevant to terra
 The teacher network is jointly optimized by the VAE loss and the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
 \begin{align}
     \lossteacher &= \lossppo + \lossvae \nonumber \\
-    \lossvae &= \text{MSE}(\mediascalingnorm, \mediascalingest) + \beta D_\text{KL}(\posterior \| \prior)
+    \lossvae &= (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
+    % \lossvae &= \text{MSE}(\mediascalingnorm, \mediascalingest) + \beta D_\text{KL}(\posterior \| \prior)
 \end{align}
 where $\mediascalingest = \vaedecoder(\latent)$ is the decoded estimate of $\mediascalingnorm$, $\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
 We train the student network with a combined loss consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation$, and a representation matching term $\lossrepresentation$:
 \begin{align}
     \lossstudent &= \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation \nonumber \\
-    \lossdistillation &= \text{MSE}(\action, \hat{\action}) \nonumber \\
-    \lossrepresentation &= \text{MSE}(\latent, \hat{\latent}) + \text{MSE}(\vaedecoder(\latent), \vaedecoder(\hat{\latent}))
+    % \lossdistillation &= \text{MSE}(\action, \hat{\action}) \nonumber \\
+    \lossdistillation &= \|\action - \hat{\action}\|^2_2 \nonumber \\
+    % \lossrepresentation &= \text{MSE}(\latent, \hat{\latent}) + \text{MSE}(\vaedecoder(\latent), \vaedecoder(\hat{\latent}))
+    \lossrepresentation &= \|\latent - \hat{\latent}\|^2_2 + (\vaedecoder(\latent) - \vaedecoder(\hat{\latent}))^2
 \end{align}
 where $\action \sim \piteacher(\cdot | \obs, \latent)$ and $\latent \sim \phiteacher(\cdot | \privileged, \obshist)$ are the action and latent embedding from the teacher network, $\hat{\action} \sim \pistudent(\cdot | \obs, \hat{\latent})$ and $\hat{\latent} = \phistudent(\obshist)$ are the action and latent embedding from the student network, and $\vaedecoder(\latent)$ is the VAE decoder, fixed from teacher training.
 The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history.
@@ -186,13 +189,13 @@ The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previ
 \label{sec:environment}
 
 \textbf{Observation and Action Space:}
-The teacher policy's actor network receives proprioceptive states $\obs$ and the latent representation $\latent$ from terrain encoder. 
-Proprioceptive information includes angular velocity $\angvel$, joint positions $\mathbf{p}_{\text{joint}}$, joint velocities $\dot{\mathbf{p}}_{\text{joint}}$, and the command velocity. 
-Additionally, we include the computed projected gravity $\projgrav$ based on IMU data. 
-Finally, the actions from the previous timestep $\mathbf{a}_{t-1}$ are also incorporated into the observation, which has been shown to produce smooth actions~\cite{rudin2022learning}. 
-The teacher policy's terrain encoder takes privileged state $\privileged$ as input, which includes base linear velocity $\linvel$, foot height in global frame $\footpos$, foot contact state $\footcontact$, contact force $\contactforce$, current swing time since lift phase $\mathrm{T_s}$, and normalized media-dependent scaling coefficient $\mediascalingnorm$. 
-As with the teacher actor, the student actor also receives proprioceptive states $\obs$ and the latent representation $\studentlatent$ from the student terrain encoder that takes H-step historical proprioceptive states $\obshist$ as input.
-The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint position offset from a nominal joint position $\jointposinit$, i.e., $\action = \jointpos^\text{des} - \jointposinit$. 
+The teacher policy's actor network receives the proprioceptive observation $\obs$ and the latent representation $\latent$ from the terrain encoder.
+Proprioceptive information includes angular velocity $\angvel$, joint positions $\jointpos$, joint velocities $\jointvel$, and command velocity.
+Additionally, we include the projected gravity $\projgrav$ derived from IMU data.
+Finally, the actions from the previous timestep $\prevaction$ are also incorporated into the observation, which has been shown to produce smooth actions~\cite{rudin2022learning}. 
+The teacher terrain encoder takes the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input. The privileged observation $\privileged$ includes base linear velocity $\linvel$, foot height in the global frame $\footpos$, foot contact state $\footcontact$, contact force $\contactforce$, current swing time since lift-off $\mathrm{T_s}$, and normalized media-dependent scaling coefficient $\mediascalingnorm$.
+As with the teacher actor, the student actor also receives the proprioceptive observation $\obs$ and the latent representation $\studentlatent$ from the student terrain encoder that takes an $H$-step history of proprioceptive states $\obshist$ as input.
+The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint position offsets from a nominal pose $\jointposinit$, i.e., $\action = \jointpos^\text{des} - \jointposinit$.
 
 % \begin{table}[t]
 %     \centering
@@ -219,12 +222,15 @@ The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint
 \textbf{Reward Functions:}
 Our reward design is summarized in Table.~\ref{tab:reward}.
 We leverage existing reward functions implemented in IsaacLab for bipedal locomotion tasks, which include velocity command tracking, center of mass height tracking, and others.
-Reward functions specific to our problem include penalties on the foot orientation, joint energy, and contact impact.
+Reward functions specific to our problem include penalties on the foot orientation, joint energy, and contact impact, where $\mathbf{g_f}$ denotes the projected gravity in the foot frame.
 
 \begin{table}[t]
     \centering
     \scriptsize
-    \caption{List of reward functions.}
+    \caption{
+        List of reward functions.
+        \junnosuke{Some notations need change.}
+    }
     \begin{minipage}{0.9\linewidth}
         \centering
         % \scriptsize
@@ -234,33 +240,33 @@ Reward functions specific to our problem include penalties on the foot orientati
         \midrule
         {} & \textit{Task} & {} \\
         \midrule
-        Track lin. vel. XY & $\exp\left(-\|\linvel - \linveldes\|^2 / {\sigma^2}\right)$ & $4$ \\
-        Track ang. vel. Z & $\exp\left(-\|\angvel - \angveldes\|^2 / {\sigma^2}\right)$ & $1$ \\
-        Track yaw quat. & $\exp\left(-\|\quatyaw - \quatyawdes\|^2 / {\sigma^2}\right)$ & $4$ \\
+        Track lin. vel. XY & $\exp\left(-\|\linvel - \linveldes\|^2_2 / {\sigma^2}\right)$ & $4$ \\
+        Track ang. vel. Z & $\exp\left(-\|\angvel - \angveldes\|^2_2 / {\sigma^2}\right)$ & $1$ \\
+        Track yaw quat. & $\exp\left(-\|\quatyaw - \quatyawdes\|^2_2 / {\sigma^2}\right)$ & $4$ \\
         Track height & $\exp\left(-(\mathrm{z} - \zdes)^2 / {\sigma^2}\right)$ & $0.1$ \\
         Termination & $-\mathrm{n}_\text{termination}$ & $200$ \\ 
         Collision penalty & $-\mathrm{n}_\text{collision}$ & $10$ \\ 
         \midrule
         {} & \textit{Regularization} & {} \\
         \midrule
-        Action rate & $\| \action - \prevaction \|^2$ & -$5\mathrm{e}\text{-}3$ \\
-        Lin. vel. Z & $\|\vz\|^2$ & -$1\mathrm{e}\text{-}2$ \\
-        Ang. vel. XY & $\| \wxy\|^2$ & -$1\mathrm{e}\text{-}4$ \\
-        Joint deviation & $| \jointpos - \jointposinit|$ & $-1.0$ \\
-        Joint vel. & $\|\jointvel \|^2$ & -$2\mathrm{e}\text{-}4$ \\
-        Joint accel. & $\|\jointaccel \|^2$ & -$2.5\mathrm{e}\text{-}7$ \\
-        Joint energy & $\|\jointvel\cdot\torque \|^2$ & -$1\mathrm{e}\text{-}3$ \\
+        Action rate & $\| \action - \prevaction \|^2_2$ & -$5\mathrm{e}\text{-}3$ \\
+        Lin. vel. Z & $\vz^2$ & -$1\mathrm{e}\text{-}2$ \\
+        Ang. vel. XY & $\| \wxy\|^2_2$ & -$1\mathrm{e}\text{-}4$ \\
+        Joint deviation & $\| \jointpos - \jointposinit \|_1$ & $-1.0$ \\
+        Joint vel. & $\|\jointvel \|^2_2$ & -$2\mathrm{e}\text{-}4$ \\
+        Joint accel. & $\|\jointaccel \|^2_2$ & -$2.5\mathrm{e}\text{-}7$ \\
+        Joint energy & $\|\jointvel \odot \torque \|^2_2$ & -$1\mathrm{e}\text{-}3$ \\
         \midrule
         {} & \textit{Style} & {} \\
         \midrule
-        Straight base & $\| \projgrav \|^2$ & -$10$ \\ 
-        Feet orientation & $\| \mathbf{g_f} \|^2$ & -$1.0$ \\
+        Straight base & $\| \projgrav \|^2_2$ & -$10$ \\
+        Feet orientation & $\| \projgravfeet \|^2_2$ & -$1.0$ \\
         Feet slide & $\mathrm{c_f} \cdot \footvel$ & -$0.01$ \\
         Feet air time & $\max(\mathrm{T_s}, 0.5)$ & $0.5$ \\
         No fly & $\mathrm{n}_\text{zero-contact}$ & -$0.5$ \\
-        Contact impact & $\mathrm{1_\text{first-contact}} \cdot \mathrm{F_z}$ & -$5\mathrm{e}\text{-}3$ \\
+        Contact impact & $\mathds{1_\text{first-contact}} \cdot \mathrm{F_z}$ & -$5\mathrm{e}\text{-}3$ \\
         Feet distance & $\| \footposleft - \footposright\|^2_{xy}$ & -$2$ \\
-        Feet clearance & $\| \footposleft - \footposright\|^2_z$ & $5$ \\
+        Feet clearance & $\| \footpos - \footpos^\text{des} \|_z^2$ & -$2$ \\
         \bottomrule
         \end{tabular}
     \end{minipage}
@@ -273,23 +279,24 @@ We employ PPO~\cite{schulman2017proximal}, an on-policy model-free RL algorithm,
 Both the actor and critic networks are separate three-layer MLPs with hidden sizes of ($512$, $256$, $128$) and ELU activations.
 The teacher terrain encoder is a three-layer MLP with hidden sizes of ($256$, $128$, $64$) and ELU activations.
 The VAE decoder is a three-layer MLP with hidden sizes of ($64$, $128$, $256$) and ELU activations.
-The student terrain encoder, implemented as a temporal convolutional network (TCN) with three-layer $1\mathrm{D}$ convolution and a single MLP, receives an H-step history of proprioceptive states.
-The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by a single MLP.
+The student terrain encoder is implemented as a temporal convolutional network (TCN) with three-layer one-dimensional convolution and a single MLP, and receives an $H$-step history of proprioceptive states.
+The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by the actor MLP.
 
 To simulate deformable soft terrain, we implement the soft contact model with Warp~\cite{Macklin_Warp_A_High-performance_2022}, enabling simulation at hundreds of thousands of frames per second on a single RTX 4090 GPU.
 At each physics step, we compute the contact force by calling our custom Warp kernel and then apply the resulting contact wrench to the target bodies.
-We also build a contact sensor following the rigid contact sensor interface in IsaacLab~\cite{mittal2025isaac} to retrieve contact-related information such as contact state, contact and swing duration, and contact wrench used when computing the privileged state and reward functions.
+We also build a contact sensor following the rigid contact sensor interface in IsaacLab~\cite{mittal2025isaac} to retrieve contact-related information such as contact state, contact and swing durations, and contact wrench. These are used when computing the privileged state and reward functions.
 
 \textbf{Training:}
-\junnosuke{WIP}
-We train the RL policy with $4096$ agents in parallel for $30,000$ iterations on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX $4090$ GPU.
-For teacher training we use PPO with $\beta$-VAE, and for student training we use DAgger with PPO, both extending implementations in \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
+We train the RL policy with $4096$ agents in parallel on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX $4090$ GPU.
+For the teacher, we use PPO jointly with the $\beta$-VAE encoder and train it for $30,000$ iterations.
+For the student, we use DAgger with PPO and initialize the policy weights by copying the teacher policy and fine-tune for $15,000$ iterations.
+Both algorithms are implemented by extending \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
 The hyperparameters used during training are provided in the open-source code.
 During both training and inference, RL runs at $50$\,Hz, while low-level PD control and physics simulation run at $200$\,Hz.
 
 To handle real-world uncertainties associated with granular terrain and robot dynamics, we employ domain randomization with parameters listed in Table.~\ref{tab:DR}.
-Furthermore, we introduce training curriculum on command velocity, tracking reward weight, and hard contact ground height to facilitate stable policy learning.
-We employ a training iteration-based curriculum for command velocity and tracking reward weight to gradually introduce more challenging commands.
+Furthermore, we introduce a training curriculum to facilitate stable policy learning.
+An iteration-based curriculum gradually increases command velocity and tracking reward weight to introduce progressively challenging commands.
 We also gradually lower the hard contact ground in the $-z$ direction so that only the soft contact model is active as training progresses to more challenging terrains.
 
 
