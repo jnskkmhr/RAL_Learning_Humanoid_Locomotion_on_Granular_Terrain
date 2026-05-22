@@ -139,12 +139,14 @@ Model-based approaches employ adaptive control~\cite{pandala2022robust} and mode
 \revision{Model-based approaches employ adaptive control~\cite{pandala2022robust}, which augments the nominal system dynamics with online estimates of uncertain parameters to facilitate terrain-adaptive behaviors.}
 \feiyang{'uncertain parameters' sounds weird. is it a common used phrase in those lit?}
 \junnosuke{Adaptive control augments a nominal dynamics model with online parameter estimates to compensate for terrain-induced uncertainty.}
+\feiyangreply{LGTM}
 \revision{Other works employ model predictive control (MPC)~\cite{gibson2022terrain, khazoom2024tailoring}, which re-plans foot placement and whole-body joint trajectories online to recover from terrain perturbations.}
 \feiyang{MPC is model based so why say "other works..."?}
 \junnosuke{
     For MPC-based methods, one approach incorporates terrain geometry constraints into foot placement planning to synthesize terrain-adaptive locomotion~\cite{gibson2022terrain}.
     Another approach formulates whole-body MPC with self-collision avoidance constraints to remain robust under terrain disturbances~\cite{khazoom2024tailoring}.
 }
+\feiyangreply{LGTM}
 % and terrain-aware model predictive control (MPC)~\cite{gibson2022terrain} to adjust to varying terrain online.
 \revision{More recent works have shown the effectiveness of latent variable representations for reasoning about terrain~\cite{kumar2021rma, lee2020challenging, luo2025mild}, online estimation of robot state~\cite{ji2022concurrent, choi2023learning, luo2025mild}, and estimation on terrain property~\cite{miki2022learning} to improve locomotion robustness.}
 \feiyang{I wouldn't call it reasoning, because there is none.}
@@ -154,15 +156,16 @@ Model-based approaches employ adaptive control~\cite{pandala2022robust} and mode
     For learning-based methods, more recent works have shown the effectiveness of latent variable representations for terrain-adaptive locomotion~\cite{kumar2021rma, lee2020challenging, luo2025mild}.
     Other works estimate robot states~\cite{ji2022concurrent, choi2023learning, luo2025mild} and terrain properties~\cite{miki2022learning} as auxiliary tasks to improve locomotion robustness.
 }
+\feiyangreply{LGTM}
 To estimate robot states, prior work concurrently trains a control policy and a state estimator.
-By estimating quantities such as foot clearance, contact probability, and base height, these methods \revision{indirectly reason about the rough terrain profile} \junnosuke{adapt the policy to rough terrain}.
+By estimating quantities such as foot clearance, contact probability, and base height, these methods \revision{indirectly reason about the rough terrain profile} \junnosuke{adapt the policy to rough terrain}. \feiyangreply{LGTM}
 \feiyang{Reasoning gives a sense of planning (e.g. foot placement). But here adaptation seems to be the main goal.}
 \revision{Another line of research reconstructs terrain height and the friction coefficient as an auxiliary task to train terrain-aware policies~\cite{miki2022learning}.}
 \revision{It \feiyang{Specifically the one from Miki, right? Then say that and give a reference as well. Consider re-phrase and restructure from the previous statement.} employs a recurrent encoder that integrates proprioceptive and exteroceptive inputs, with the encoder's representation simultaneously shaped to recover privileged terrain information.}
 \junnosuke{
     Miki \textit{et al.} reconstruct terrain height and the friction coefficient as auxiliary tasks to enable terrain-adaptive policies~\cite{miki2022learning}.
     Their method employs a recurrent encoder that integrates proprioceptive and exteroceptive inputs and shapes the encoder's representation to recover privileged terrain information, which is then provided to the policy to enable terrain-adaptive behaviors.
-}
+}\feiyangreply{LGTM}
 The training pipeline follows a teacher-student RL framework that leverages an expert teacher to guide a student with a restricted observation space~\cite{chen2020learning,lee2020challenging,miki2022learning,wu2025learn}.
 In this work, we adopt a terrain parameter estimation approach with teacher-student RL.
 We train a teacher policy and a terrain encoder with proprioception and privileged information including ground truth robot states and terrain material properties.
@@ -173,6 +176,7 @@ Then, we distill the teacher policy into a student network that takes only propr
     Unlike prior works, our approach recovers terrain stiffness from proprioception.
     We demonstrate that this architecture enables terrain-adaptive behaviors including swing foot clearance modulation on soft granular surfaces.
 }
+\feiyangreply{Okayish. I will come back later for this.}
 
 % % clean version
 % Field deployment of humanoid robots often requires the robot to adjust foot clearance and gait cycle to remain robust under varying terrain conditions~\cite{kumar2021rma,miki2022learning,choi2023learning}.
