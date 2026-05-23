@@ -22,8 +22,9 @@ We sample forward velocity commands from $1.0$ to $2.5$\,m/s.
 Results summarized in Table.~\ref{tab:mpm-evaluation} demonstrate that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy.
 As evaluation terrain becomes softer, the success rate of \baselineRigid significantly decreases, confirming that explicit granular contact modeling during training is critical for robust locomotion.
 \junnosuke{
+    Mention that this is sim2sim evaluation which indicates policy does not overfit to training environment (RFT).
     Key takeaway: GM dynamics is helpful to achieve transfer to MPM sand. 
-    Also, policy with terrain estimator achieves better tracking, which tells terrain adaptation is also critical.
+    Policy with terrain estimator achieves better tracking, which tells terrain adaptation is also critical.
 }
 
 \begin{table}[t]
