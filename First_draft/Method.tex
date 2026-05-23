@@ -10,7 +10,7 @@
     \caption{
     Granular terrain contact model definition. 
     The terrain model predicts contact force $\contactforce$ and moment $\contactmoment$ based on the intruder's penetration depth, velocity angle, and orientation.
-    \junnosuke{Should I use $z_i$ or just $z$?? I meant penetration depth of point i. But needs to be $|z|$}
+    \junnosuke{Should I use $z_i$ or just $z$?? I meant penetration depth of point i. Also notation needs to be $|z|$ or $|z_i|$.}
         }
     \label{fig:rft-overview}
     % \vspace{-5mm}
@@ -19,29 +19,105 @@
 This work introduces a three-dimensional granular contact model integrated into reinforcement learning (RL) for humanoid locomotion.
 Sec.~\ref{sec:contact} illustrates the soft contact solver derivation, Sec.~\ref{sec:rl} details the terrain-adaptive RL, and Sec.~\ref{sec:environment} describes the environment design including observation and action spaces, reward functions and training details. 
 
+
+%%%% Contact model section
 \subsection{Soft Contact Modeling via 3D Resistive Force Theory}
 \label{sec:contact}
 
-\junnosukereply{
-    Math notation changes:
-    $\mu_\text{surf} \rightarrow \mu$, 
-    $\mu_\text{int} \rightarrow \tilde{\mu}$, 
-    $\boldsymbol{\alpha}^\text{gen} \rightarrow \mathbf{G}$, 
-    $f_i \rightarrow c_i$, 
-    $\boldsymbol{\hat{n}} \rightarrow \mathbf{e_n}$, 
-    $\boldsymbol{\hat{v}} \rightarrow \mathbf{e_v}$, 
-    $\boldsymbol{\hat{g}} \rightarrow \mathbf{e_g}$, 
-    $\boldsymbol{\hat{r}} \rightarrow \mathbf{e_r}$, 
-    $\boldsymbol{\hat{\theta}} \rightarrow \mathbf{e_\theta}$, 
-    % $\mathbf{\mathbf{J}_c(\jointpos)} \rightarrow \mathbf{J}_c$,
-}
-\junnosuke{Worth mentioning 3D RFT is quasistatic. Then, talk about design choice compared to KAIST paper which uses dynamic RFT.}
+% % version with comments (preserved for reference)
+% \junnosukereply{
+%     Math notation changes:
+%     $\mu_\text{surf} \rightarrow \mu$,
+%     $\mu_\text{int} \rightarrow \tilde{\mu}$,
+%     $\boldsymbol{\alpha}^\text{gen} \rightarrow \mathbf{G}$,
+%     $f_i \rightarrow c_i$,
+%     $\boldsymbol{\hat{n}} \rightarrow \mathbf{e_n}$,
+%     $\boldsymbol{\hat{v}} \rightarrow \mathbf{e_v}$,
+%     $\boldsymbol{\hat{g}} \rightarrow \mathbf{e_g}$,
+%     $\boldsymbol{\hat{r}} \rightarrow \mathbf{e_r}$,
+%     $\boldsymbol{\hat{\theta}} \rightarrow \mathbf{e_\theta}$,
+%     % $\mathbf{\mathbf{J}_c(\jointpos)} \rightarrow \mathbf{J}_c$,
+% }
+% \junnosuke{Worth mentioning 3D RFT is quasistatic. Then, talk about design choice compared to KAIST paper which uses dynamic RFT.}
+%
+% We utilize 3D RFT~\cite{agarwal2023mechanistic} to model the contact forces between the foot and the granular terrain.
+% \revision{RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\textbf{F} = \int_S \resforce |z| dS$ where $|z|$ is the penetration depth and $S$ is the surface area.}
+% \feiyang{If $|z|$ is the depth, then what is $z$? The fig also shows $z_i$, which does not make sense. Also use \\mathrm for d, i.e. $\int_S \mathbf{\alpha} |z| \mathrm d S$. Also, S here becomes both the space and the integrant.}
+% \junnosuke{RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\mathbf{F} = \int_S \resforce |z| \mathds{1}_{z<0} \mathrm{d} S$ where $z$ is the foot height relative to the terrain surface (negative when penetrating) and $S$ is the surface area.}
+% \feiyangreply{LGTM. I guess in geometry people write surface integral like that}
+% % Hence, we compute contact forces on each finite element and derive the total contact force and moment acting on the intruding body.
+% Thus, we first derive the contact force and moment acting on each finite element.
+% Force per area per depth $\resforce$ (or resistive force) on a finite element is computed as follows:
+% \begin{equation}
+%     \resforce = \density g \scalingmu \vecforce
+%     \label{eq:1}
+% \end{equation}
+% where $\density$ is the effective material density, $\gravity$ is the gravitational constant, $\intfric$ is the internal coefficient of friction, $\surffric$ is the coefficient of surface friction, $\nvector$ is the surface normal vector, $\vvector$ is the local velocity direction vector, and $\gvector$ is the gravity vector.
+% \revision{
+%     $\density g \scalingmu$ represents media-dependent scaling coefficient $\mediascaling$ reflecting the intrusive strength of media,
+%     \feiyang{there's no such thing in the eq.}
+%     $\scalingmu$ is scaling coefficient depending on internal coefficient of friction $\intfric$,
+%     \feiyang{Can we use a more concise notation for mu int? Like $\bar{\mu}$? Or $\mu^\circ$? Same question for $\alpha^{\text{gen}}$ below.}
+%     and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
+%     \feiyang{Avoid abusing notation. Use more conventional coefficient notaitons. E.g. $c_1, c_2, c_3$.}
+% }
+% \junnosuke{
+%     $\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium,
+%     $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$,
+%     and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
+% }
+% \feiyangreply{LGTM}
+% We use $\scalingmu = 894\intfric^3 - 386\intfric^2 + 89\intfric$ from the literature~\cite{agarwal2023mechanistic}.
+% Eq.~\ref{eq:1} is further modified to incorporate the friction cone as follows:
+% \begin{equation}
+%     \resforce = \density g \scalingmu \left[\nvecforce+\min\left(1, \frac{\surffric \| \nvecforce \|_2}{\| \tvecforce\|_2}\right)\tvecforce\right]
+%     % \label{eq:2}
+% \end{equation}
+% where $\nvecforce$ and $\tvecforce$ are the normal and tangential components of the generic RFT function $\vecforcesimple$.
+% Therefore, the resistive force per area per depth $\resforce$ on each infinitesimal surface element is fully determined by $\vecforcesimple$.
+%
+% We now re-express $\vecforcesimple$ in terms of an orthogonal basis and angles measured from these directions to align our formulation with the well-known 2D RFT~\cite{li2013terradynamics}.
+% To this end, we introduce an orthogonal basis $( \rvector, \thetavector, \zvector )$ and corresponding rotation angles $( \beta, \gamma, \psi )$ where $\beta$ is the polar angle between the surface normal $\nvector$ and the $z$-axis, $\gamma$ is the angle between the velocity direction and the $r$-axis, and $\psi$ is the surface twist angle between the $r$-axis and the projection of the surface normal onto the $r\theta$-plane denoted as $\normalprojection$.
+% \junnosuke{
+% By geometric decomposition, the unit vectors $(\nvector, \vvector, \gvector)$ are expressed in the orthogonal basis $( \rvector, \thetavector, \zvector )$ as follows:
+% \begin{align}
+%     \nvector &= \sin\beta\cos\psi \rvector + \sin\beta\sin\psi \thetavector - \cos\beta \zvector \nonumber \\
+%     \vvector &= \cos\gamma \rvector - \sin\gamma \zvector \nonumber \\
+%     \gvector &= -\zvector
+% \end{align}
+% }
+% \revision{After transforming the coordinate system, the generic RFT function is expressed as follows:}
+% \junnosuke{By taking the dot product of $\vecforcesimple$ and each basis vector, we can express the generic RFT function in the orthogonal basis as follows:}
+% \begin{align}
+%     \vecforcesimple &= \rvecforce \rvector + \thetavecforce \thetavector + \zvecforce \zvector \nonumber \\
+%     \rvecforce(\beta, \gamma, \psi) &= c_1 \sin\beta\cos\psi + c_2\cos\gamma \nonumber \\
+%     \thetavecforce(\beta, \gamma, \psi) &= c_1\sin\beta\sin\psi \nonumber \\
+%     \zvecforce(\beta, \gamma, \psi) &= -c_1\cos\beta - c_2\sin\gamma - c_3
+% \end{align}
+% where the characteristic angles $( \beta, \gamma, \psi )$ are computed from the orientation and velocity direction of the finite element, and the scalar functions $( c_1, c_2, c_3 )$ that depend on the characteristic angles are obtained by a $4$th-order polynomial function fitted to data from granular intrusion experiments.
+%
+% We now derive the total contact force and moment applied to a humanoid robot's foot and integrate them into the robot's whole-body dynamics.
+% The humanoid robot is a floating-base system that is described by whole-body dynamics (WBD):
+% \begin{equation}
+%     \massmat \jointaccel + \nonlinear = \selectionmat \torque + \sum_{c}^{\numcontact}\contactjacobian^\top \contactwrench
+%     \label{eq:wbd}
+% \end{equation}
+% where $\massmat \in \mathbb{R}^{(\jointnum + 6) \times (\jointnum + 6)}$ is the mass matrix, $\nonlinear \in \mathbb{R}^{\jointnum + 6}$ is the nonlinear term associated with Coriolis and gravity, $\selectionmat \in \mathbb{R}^{(\jointnum + 6) \times \jointnum}$ is the selection matrix that maps actuated joint torques to generalized coordinates, $\torque \in \mathbb{R}^{\jointnum}$ is the applied joint torque, $\jointpos, \jointvel, \jointaccel \in \mathbb{R}^{\jointnum + 6}$ are the generalized coordinate, velocity, and acceleration, $\numcontact$ is the number of contact bodies, $\contactjacobian \in \mathbb{R}^{6 \times (\jointnum + 6)}$ is the contact Jacobian of contact body $c$, and $\contactwrench \in \mathbb{R}^6$ is the contact wrench.
+% % We first derive the contact wrench $\contactwrench$ acting on the intruding body and then apply this to the WBD as an external wrench.
+% While previous work~\cite{luo2025mild} treats all finite element points as contact points in WBD, which requires a contact Jacobian per point, we instead sum forces on each foot and apply only the net wrench to WBD to reduce simulation cost.
+%
+% For each contact body $c$, we predefine a collider as a set of $N$ grid points $\{\contactpoint \mid i = 1, \ldots, N\}$ on the body surface $\mathcal{S}_c$.
+% A grid point is treated as an active contact point when its $z$ position is below the surface level ($z=0$).
+% Using the resistive force $\resforce$ derived above, the contact force on the finite element at active contact point $\contactpoint$ is determined as $\contactforcelement = \resforce_i |z_i| \mathds{1}_{z_i < 0} \mathrm{d}S_i$, where $\resforce_i$ is the resistive force at contact point $i$, $z_i$ is the $z$ position of the contact point, and $\mathrm{d}S_i$ is the surface area of the finite element.
+% % \junnosuke{do I need using ... previous section}
+% Finally, we accumulate the contact forces and moments over all active contact points as follows: $\contactforce = \sum_i \contactforcelement$, $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
+% \feiyang{Derivation of Eq.3 is beyond my understanding. Is this standard on dynamics and geometry? I do not follow of the construction of the orthongonal basis. Correct if I am wrong, $F_{c,i}$ is what we want to compute, then we need to estimate $\alpha$? To do this we use Eq.3, in which $c_1, c_2, c_3$ are pre-determined experimentally and the equation is derived analytically (I don't know how and that needs to be explained or cited). So I guess the remaining piece is the corrdinate system construction. From the figure I guess is that $e_r$, $e_\theta$ and $e_z$ are the conventional coordinate system and the ones with the hat is something measured during simulation for the finite element $p_i$? If so please write it more explicitly.}
+% \junnosukereply{Added bit more detailed explanation. Hat expression was misleading and aligned expression to $\mathbf{e}_{...}$ form. Your understanding is correct. Eq.1-4 are all about solving $\contactforcelement$. Then contact wrench $\contactwrench$ is just computed from force summension and moment balancing.}
+% \feiyangreply{LGTM. Now it looks much better. Will give another pass once comments cleared up.}
 
+% clean version
 We utilize 3D RFT~\cite{agarwal2023mechanistic} to model the contact forces between the foot and the granular terrain.
-\revision{RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\textbf{F} = \int_S \resforce |z| dS$ where $|z|$ is the penetration depth and $S$ is the surface area.}
-\feiyang{If $|z|$ is the depth, then what is $z$? The fig also shows $z_i$, which does not make sense. Also use \\mathrm for d, i.e. $\int_S \mathbf{\alpha} |z| \mathrm d S$. Also, S here becomes both the space and the integrant.}
-\junnosuke{RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\mathbf{F} = \int_S \resforce |z| \mathds{1}_{z<0} \mathrm{d} S$ where $z$ is the foot height relative to the terrain surface (negative when penetrating) and $S$ is the surface area.}
-\feiyangreply{LGTM. I guess in geometry people write surface integral like that}
+RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\mathbf{F} = \int_S \resforce |z| \mathds{1}_{z<0} \mathrm{d} S$ where $z$ is the foot height relative to the terrain surface (negative when penetrating) and $S$ is the surface area.
 % Hence, we compute contact forces on each finite element and derive the total contact force and moment acting on the intruding body.
 Thus, we first derive the contact force and moment acting on each finite element.
 Force per area per depth $\resforce$ (or resistive force) on a finite element is computed as follows:
@@ -50,20 +126,7 @@ Force per area per depth $\resforce$ (or resistive force) on a finite element is
     \label{eq:1}
 \end{equation}
 where $\density$ is the effective material density, $\gravity$ is the gravitational constant, $\intfric$ is the internal coefficient of friction, $\surffric$ is the coefficient of surface friction, $\nvector$ is the surface normal vector, $\vvector$ is the local velocity direction vector, and $\gvector$ is the gravity vector.
-\revision{
-    $\density g \scalingmu$ represents media-dependent scaling coefficient $\mediascaling$ reflecting the intrusive strength of media, 
-    \feiyang{there's no such thing in the eq.} 
-    $\scalingmu$ is scaling coefficient depending on internal coefficient of friction $\intfric$, 
-    \feiyang{Can we use a more concise notation for mu int? Like $\bar{\mu}$? Or $\mu^\circ$? Same question for $\alpha^{\text{gen}}$ below.}
-    and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$. 
-    \feiyang{Avoid abusing notation. Use more conventional coefficient notaitons. E.g. $c_1, c_2, c_3$.}
-}
-\junnosuke{
-    $\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium,
-    $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$,
-    and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
-}
-\feiyangreply{LGTM}
+$\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium, $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$, and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
 We use $\scalingmu = 894\intfric^3 - 386\intfric^2 + 89\intfric$ from the literature~\cite{agarwal2023mechanistic}.
 Eq.~\ref{eq:1} is further modified to incorporate the friction cone as follows:
 \begin{equation}
@@ -75,45 +138,51 @@ Therefore, the resistive force per area per depth $\resforce$ on each infinitesi
 
 We now re-express $\vecforcesimple$ in terms of an orthogonal basis and angles measured from these directions to align our formulation with the well-known 2D RFT~\cite{li2013terradynamics}.
 To this end, we introduce an orthogonal basis $( \rvector, \thetavector, \zvector )$ and corresponding rotation angles $( \beta, \gamma, \psi )$ where $\beta$ is the polar angle between the surface normal $\nvector$ and the $z$-axis, $\gamma$ is the angle between the velocity direction and the $r$-axis, and $\psi$ is the surface twist angle between the $r$-axis and the projection of the surface normal onto the $r\theta$-plane denoted as $\normalprojection$.
-\junnosuke{
 By geometric decomposition, the unit vectors $(\nvector, \vvector, \gvector)$ are expressed in the orthogonal basis $( \rvector, \thetavector, \zvector )$ as follows:
 \begin{align}
     \nvector &= \sin\beta\cos\psi \rvector + \sin\beta\sin\psi \thetavector - \cos\beta \zvector \nonumber \\
     \vvector &= \cos\gamma \rvector - \sin\gamma \zvector \nonumber \\
     \gvector &= -\zvector
 \end{align}
-}
-\revision{After transforming the coordinate system, the generic RFT function is expressed as follows:}
-\junnosuke{By taking the dot product of $\vecforcesimple$ and each basis vector, we can express the generic RFT function in the orthogonal basis as follows:}
+By taking the dot product of $\vecforcesimple$ and each basis vector, we can express the generic RFT function in the orthogonal basis as follows:
 \begin{align}
     \vecforcesimple &= \rvecforce \rvector + \thetavecforce \thetavector + \zvecforce \zvector \nonumber \\
     \rvecforce(\beta, \gamma, \psi) &= c_1 \sin\beta\cos\psi + c_2\cos\gamma \nonumber \\
     \thetavecforce(\beta, \gamma, \psi) &= c_1\sin\beta\sin\psi \nonumber \\
-    \zvecforce(\beta, \gamma, \psi) &= -c_1\cos\beta - c_2\sin\gamma - c_3 
+    \zvecforce(\beta, \gamma, \psi) &= -c_1\cos\beta - c_2\sin\gamma - c_3
 \end{align}
 where the characteristic angles $( \beta, \gamma, \psi )$ are computed from the orientation and velocity direction of the finite element, and the scalar functions $( c_1, c_2, c_3 )$ that depend on the characteristic angles are obtained by a $4$th-order polynomial function fitted to data from granular intrusion experiments.
 
 We now derive the total contact force and moment applied to a humanoid robot's foot and integrate them into the robot's whole-body dynamics.
-The humanoid robot is a floating-base system that is described by whole-body dynamics (WBD): 
+The humanoid robot is a floating-base system that is described by whole-body dynamics (WBD):
 \begin{equation}
     \massmat \jointaccel + \nonlinear = \selectionmat \torque + \sum_{c}^{\numcontact}\contactjacobian^\top \contactwrench
     \label{eq:wbd}
 \end{equation}
-where $\massmat \in \mathbb{R}^{(\jointnum + 6) \times (\jointnum + 6)}$ is the mass matrix, $\nonlinear \in \mathbb{R}^{\jointnum + 6}$ is the nonlinear term associated with Coriolis and gravity, $\selectionmat \in \mathbb{R}^{(\jointnum + 6) \times \jointnum}$ is the selection matrix that maps actuated joint torques to generalized coordinates, $\torque \in \mathbb{R}^{\jointnum}$ is the applied joint torque, $\jointpos, \jointvel, \jointaccel \in \mathbb{R}^{\jointnum + 6}$ are the generalized coordinate, velocity, and acceleration, $\numcontact$ is the number of contact bodies, $\contactjacobian \in \mathbb{R}^{6 \times (\jointnum + 6)}$ is the contact Jacobian of contact body $c$, and $\contactwrench \in \mathbb{R}^6$ is the contact wrench. 
+where $\massmat \in \mathbb{R}^{(\jointnum + 6) \times (\jointnum + 6)}$ is the mass matrix, $\nonlinear \in \mathbb{R}^{\jointnum + 6}$ is the nonlinear term associated with Coriolis and gravity, $\selectionmat \in \mathbb{R}^{(\jointnum + 6) \times \jointnum}$ is the selection matrix that maps actuated joint torques to generalized coordinates, $\torque \in \mathbb{R}^{\jointnum}$ is the applied joint torque, $\jointpos, \jointvel, \jointaccel \in \mathbb{R}^{\jointnum + 6}$ are the generalized coordinate, velocity, and acceleration, $\numcontact$ is the number of contact bodies, $\contactjacobian \in \mathbb{R}^{6 \times (\jointnum + 6)}$ is the contact Jacobian of contact body $c$, and $\contactwrench \in \mathbb{R}^6$ is the contact wrench.
 % We first derive the contact wrench $\contactwrench$ acting on the intruding body and then apply this to the WBD as an external wrench.
 While previous work~\cite{luo2025mild} treats all finite element points as contact points in WBD, which requires a contact Jacobian per point, we instead sum forces on each foot and apply only the net wrench to WBD to reduce simulation cost.
 
 For each contact body $c$, we predefine a collider as a set of $N$ grid points $\{\contactpoint \mid i = 1, \ldots, N\}$ on the body surface $\mathcal{S}_c$.
 A grid point is treated as an active contact point when its $z$ position is below the surface level ($z=0$).
 Using the resistive force $\resforce$ derived above, the contact force on the finite element at active contact point $\contactpoint$ is determined as $\contactforcelement = \resforce_i |z_i| \mathds{1}_{z_i < 0} \mathrm{d}S_i$, where $\resforce_i$ is the resistive force at contact point $i$, $z_i$ is the $z$ position of the contact point, and $\mathrm{d}S_i$ is the surface area of the finite element.
-% \junnosuke{do I need using ... previous section}
 Finally, we accumulate the contact forces and moments over all active contact points as follows: $\contactforce = \sum_i \contactforcelement$, $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
-\feiyang{Derivation of Eq.3 is beyond my understanding. Is this standard on dynamics and geometry? I do not follow of the construction of the orthongonal basis. Correct if I am wrong, $F_{c,i}$ is what we want to compute, then we need to estimate $\alpha$? To do this we use Eq.3, in which $c_1, c_2, c_3$ are pre-determined experimentally and the equation is derived analytically (I don't know how and that needs to be explained or cited). So I guess the remaining piece is the corrdinate system construction. From the figure I guess is that $e_r$, $e_\theta$ and $e_z$ are the conventional coordinate system and the ones with the hat is something measured during simulation for the finite element $p_i$? If so please write it more explicitly.}
-\junnosukereply{Added bit more detailed explanation. Hat expression was misleading and aligned expression to $\mathbf{e}_{...}$ form. Your understanding is correct. Eq.1-4 are all about solving $\contactforcelement$. Then contact wrench $\contactwrench$ is just computed from force summension and moment balancing.}
-\feiyangreply{LGTM. Now it looks much better. Will give another pass once comments cleared up.}
 
+%%%% RL section
 \subsection{Terrain-Adaptive Reinforcement Learning}
 \label{sec:rl}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Method/overview.pdf}
+    \caption{
+    System diagram of our proposed terrain-adaptive humanoid locomotion.
+    It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
+    Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
+    }
+    \label{fig:system-overview}
+    % \vspace{-5mm}
+\end{figure*}
 
 % The object of the RL policy is to find whole-body joint command to track given command velocity. 
 % This problem can be formulated as a Markov Decision Process (MDP).
@@ -159,19 +228,8 @@ The distillation loss $\lossdistillation$ encourages the student to reproduce te
 The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previous work~\cite{radosavovic2024real}.
 % The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by~\cite{radosavovic2024real}: training begins with pure distillation ($\weightppo = 0$, $\weightdist = 1$) and gradually increases $\weightppo$ while decreasing $\weightdist$, allowing the student to first anchor its behavior to the teacher before exploring with its own policy gradient.
 
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Method/overview.pdf}
-    \caption{
-    System diagram of our proposed terrain-adaptive humanoid locomotion.
-    It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
-    Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
-    }
-    \label{fig:system-overview}
-    % \vspace{-5mm}
-\end{figure*}
 
-
+%%% Environment design section
 \subsection{Environment Design}
 \label{sec:environment}
 
@@ -183,28 +241,6 @@ Finally, the actions from the previous timestep $\prevaction$ are also incorpora
 The teacher terrain encoder takes the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input. The privileged observation $\privileged$ includes base linear velocity $\linvel$, foot height in the global frame $\footpos$, foot contact state $\footcontact$, contact force $\contactforce$, current swing time since lift-off $\mathrm{T_s}$, and normalized media-dependent scaling coefficient $\mediascalingnorm$.
 As with the teacher actor, the student actor also receives the proprioceptive observation $\obs$ and the latent representation $\studentlatent$ from the student terrain encoder that takes an $H$-step history of proprioceptive states $\obshist$ as input.
 The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint position offsets from a nominal pose $\jointposinit$, i.e., $\action = \jointpos^\text{des} - \jointposinit$.
-
-% \begin{table}[t]
-%     \centering
-%     \scriptsize
-%     \caption{List of observation space.}
-%     \begin{minipage}{0.9\linewidth}
-%         \centering
-%         \begin{tabular}{cc|cc}
-%         \hline
-%         \textbf{Observation} & \textbf{Dim} & \textbf{Observation} & \textbf{Dim} \\
-%         \hline
-%         Projected gravity & 3 & Base angular vel. & 3 \\
-%         Base angular vel. & 3 & Velocity commands & 3 \\
-%         Joint pos. & 10 & Joint vel. & 10 \\
-%         Previous action & 9 & Swing phase & 2 \\
-%         Planned footholds & 4 & Foot pos. & 6 \\
-%         Reference foot pos. & 6 \\
-%         \hline
-%         \end{tabular}
-%     \end{minipage}
-%     \label{tab:observation}
-% \end{table}
 
 \textbf{Reward Functions:}
 Our reward design is summarized in Table.~\ref{tab:reward}.
@@ -275,7 +311,7 @@ We also build a contact sensor following the rigid contact sensor interface in I
 
 \textbf{Training:}
 We train the RL policy with $4096$ agents in parallel on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX $4090$ GPU.
-For the teacher, we use PPO jointly with the $\beta$-VAE encoder and train it for $30,000$ iterations.
+For the teacher, we use PPO jointly with the $\beta$-VAE encoder and train it for $20,000$ iterations.
 For the student, we use DAgger with PPO and initialize the policy weights by copying the teacher policy and fine-tune for $15,000$ iterations.
 Both algorithms are implemented by extending \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
 The hyperparameters used during training are provided in the open-source code.
