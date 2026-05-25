@@ -59,8 +59,6 @@
 
 
 
-
-
 \newtheorem{rem}{Remark}
 
 
@@ -117,15 +115,26 @@
 \input{shortcuts}
 
 \begin{abstract}
-Humanoid locomotion on granular terrain remains a significant challenge due to its complex multi-phase dynamics. 
+\revision{Humanoid locomotion on granular terrain remains a significant challenge due to its complex multi-phase dynamics.}
+\Yez{what do you mean by multi-phase dynamics? terrain or robot dynamics? What multi-phase refers to?}
+\junnosuke{Humanoid locomotion on granular terrain remains a significant challenge due to its complex interaction dynamics and modelling difficulty.}
 Existing approaches either ignore granular contact dynamics or incorporate simplified one-dimensional tangential force models based on heuristics.
-Furthermore, agile humanoid locomotion on granular terrain such as running and jumping remains largely unexplored.
-In this work, we present a physics-grounded granular contact model that provides three-dimensional contact forces to simulate spatially varying foot-terrain interactions.
-To adapt varying terrain conditions, we train a terrain-aware locomotion controller via teacher-student reinforcement learning (RL), with a variational autoencoder (VAE) encoding terrain representation thus capture key terrain information.
-Simulation studies by material point method (MPM) demonstrate that our method generalizes to out-of-distribution granular terrains, achieves $100\%$ success rates, and demonstrates zero-shot terrain identification and adaptation.
+Furthermore, agile humanoid locomotion on granular terrain, such as running and jumping, remains largely unexplored.
+\revision{In this work, we present a physics-grounded granular contact model that provides three-dimensional contact forces to simulate \Yez{why simulate? Better to say estimate or predict?} spatially varying foot-terrain interactions.}
+\junnosuke{
+In this work, we present a physics-grounded granular contact model based on three-dimensional resistive force theory (3D RFT) and efficiently simulate granular terrain for reinforcement learning (RL) training.
+Unlike mainstream rigid contact models and simplified granular contact model with ad-hoc heuristics, our contact solver produces physically accurate granular intrusion dynamics without resorting to heuristics.
+This contributes to higher success rate and more accurate velocity tracking on challenging soft material.
+}
+To adapt to varying terrain conditions, we train a terrain-aware locomotion controller via teacher-student RL, with a variational autoencoder (VAE) encoding terrain representation, thus capturing key terrain information.
+\revision{Simulation studies using material point method (MPM) demonstrate that our method generalizes to out-of-distribution granular terrains, achieves $100\%$ success rates, \Yez{100\% looks too strong. maybe simply say "significantly higher success rate".} and demonstrates zero-shot terrain identification and adaptation.}
+\junnosuke{Simulation studies using material point method (MPM) with Nvidia Newton demonstrate that our method generalizes to out-of-distribution granular terrains, achieves significantly higher success rate than baselines, and demonstrates zero-shot terrain identification and adaptation.}
 We further validate our approach through extensive hardware experiments across diverse real-world granular terrain including basalt, dry sand, and beach sand.
-To the best of our knowledge, this is the first demonstration of agile humanoid locomotion including running and jumping on real-world granular terrain.
-\junnosukereply{Will come back after completing results section.}
+To the best of our knowledge, this is the first demonstration of agile humanoid locomotion, including running and jumping on real-world granular terrain.
+\junnosukereply{
+Not quite sure "Running" is plausible for this journal.
+} 
+\Yez{discuss how 3D RFT helps improve the performance. Also maybe mention Newton here?}
 \end{abstract}
 
 

@@ -196,7 +196,7 @@ Fig.~\ref{fig:system-overview} illustrates the overall architecture.
 We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy $\piteacher(\action | \obs, \latent)$ with an asymmetric actor-critic method~\cite{pinto2017asymmetric} along with the terrain encoder.
 In the asymmetric actor-critic setup, the teacher encoder and critic have access to privileged information that is not accessible on hardware, including ground truth robot states and terrain material properties. The teacher policy itself receives only the proprioceptive observation $\obs$ and the latent $\latent$.
 The latent variable $\latent$ is produced by a learned terrain encoder from the privileged observation and proprioceptive history, encoding terrain information as detailed in the next paragraph.
-We then distill the teacher policy and terrain encoder into a deployable student policy $\pistudent(\hat{\action} | \obs, \studentlatent)$ and student encoder via behavior cloning of policy actions and latent embeddings.
+We then distill the teacher policy and terrain encoder into a deployable student policy $\pistudent(\hat{\action} | \obs, \studentlatent)$ \feiyang{hat on the a only} and student encoder via behavior cloning of policy actions and latent embeddings.
 
 \textbf{Terrain Representation:}
 We concurrently train a terrain encoder alongside the policy and condition the policy on its latent variable to capture terrain information.
