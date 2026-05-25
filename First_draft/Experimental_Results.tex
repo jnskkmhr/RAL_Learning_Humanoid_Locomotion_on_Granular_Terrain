@@ -104,12 +104,15 @@ We measure success rate and tracking accuracy of our method over diverse granula
 Similar with observations gained in simulation evaluation, our policy consistently performs better than the baseline policies in maintaining balance and tracking given commands.
 
 \textbf{Per-Terrain Evaluation:}
-We investigate the performance of proposed controller on basalt, dry sand, and dry beach sand as shown in Fig.~\ref{fig:hardware-results} to analysize the controller's robustness across different materials. 
-Specifically, we evaluate \textit{vanilla-rigid}, \textit{vanilla-GM}, and \textit{ours} with command velocity sampled from $0.5, 1.0, 1.5, 2.0, 2.5$ m/s.
-On these terrains, all controllers show comparable velocity tracking at up to $1.0$ m/s.
-At low speed, the foot experiences small granular resistive forces, thus \textit{vanilla-rigid} which is trained with rigid contact simulation, can still maintain balance and achieve accurate velocity tracking. 
-However, at higher speeds ($\geq 1.5$ m/s), \textit{vanilla-rigid} experiences substantial degradation in performance due to increased perturbations to foot and fail to walk at command velocity more than $2.0$ m/s. 
-Furthermore, while \textit{vanilla-GM} and \textit{ours} successfully achieve locomotion at the highest command velocity, our policy achieves the best velocity tracking. 
+We investigate the performance of the proposed controller on basalt and dry sand as shown in Fig.~\ref{fig:hardware-results} to analyze the controller's robustness across different materials.
+Specifically, we evaluate \baselineRigid, \baselineGM, and \ours with commanded velocities of $0.5$, $1.0$, $1.5$, $2.0$, and $2.5$\,m/s as shown in Fig.~\ref{fig:hardware-velocity-tracking}.
+On dry sand, all controllers show comparable velocity tracking up to $1.0$\,m/s.
+At low speed, the foot experiences small granular resistive forces, thus \baselineRigid, which is trained with rigid contact simulation, can still maintain balance and achieve accurate velocity tracking.
+However, at higher speeds ($\geq 1.5$\,m/s), \baselineRigid experiences substantial degradation in performance due to increased perturbations to the foot, and fails to walk above $2.0$\,m/s.
+Furthermore, while \baselineGM and \ours successfully achieve locomotion at the highest commanded velocity, our policy achieves the best velocity tracking.
+On basalt, which is rougher and less uniform than the volleyball court sand, \baselineRigid fails to maintain balance at all commanded velocities.
+The combination of granular slippage and uneven terrain exceeds what the rigid-contact-trained policy can handle.
+In contrast, \baselineGM and \ours successfully achieve locomotion across the entire range, with \ours achieving better velocity tracking than \baselineGM at all commanded velocities.
 This demonstrates the superiority of our approach in handling the challenges posed by varying terrain conditions.
 
 \begin{figure}[t]
@@ -134,19 +137,18 @@ This demonstrates the superiority of our approach in handling the challenges pos
 
 \textbf{Energy Efficiency: }
 Next, we analyze the energy efficiency of our controller by measuring motor torque and cost of transport (CoT) on dry sand.
-Fig.~\ref{fig:hardware-energy} demonstrates measured torque of left hip pitch, knee, and ankle pitch joint during forward walking (v=$1.5$ m/s). 
-Our controller shows the smallest peak ankle pitch joint torque while slightly higher hip and knee torques, indicating that the policy learned compliant ankle control which minimizes terrain disturbance.
-This results align with the observation in Fig.~\ref{fig:hardware-energy} that our controller kicks up sand least among three controllers.
-Furthermore, we analyze the cost of transport~\cite{CoTestimation2018} $\text{CoT} = \tfrac{\sum_j \jointvel \odot \torque}{m g v}$ to measure locomotion efficiency across different commanded velocity. 
-Fig.~\ref{fig:hardware-energy} demonstrates that our controller achieves consistently much lower CoT compared to the baseline policies, indicating superior energy efficiency.
-\junnosukereply{
-    Would be great to explain this compliant ankle joints in terms of energy efficiency or terradynamics perspective.
-    The lowest ankle pitch torque achieved by our policy indicates compliant ankle control, and the lowest cost of transport indicates higher locomotion efficiency. 
-    We attribute these gains to the terrain encoder and teacher-student pipeline. 
-    Without terrain awareness, the vanilla baseline must adopt a single conservative gait that remains robust across the full range of training terrains, which typically requires high-torque, stiff ankle control. 
-    Our policy instead exploits the inferred terrain stiffness to specialize it. 
-    This requires running additional experiment on rigid terrain.
-}
+Fig.~\ref{fig:hardware-energy} demonstrates measured torques of left hip pitch, knee, and ankle pitch joints during forward walking ($v = 1.5$\,m/s).
+Our policy shows the smallest peak ankle pitch torque with similar hip and knee torques, indicating compliant ankle control which minimizes terrain disturbance.
+These results align with the observation in the supplementary video that our controller kicks up the least sand among the three controllers.
+Furthermore, we analyze the cost of transport~\cite{CoTestimation2018} $\text{CoT} = \tfrac{\langle \sum_j |\dot{\mathrm{q}}_j \tau_j| \rangle}{m g \langle v \rangle}$ where $\langle \cdot \rangle$ denotes the time average, to measure locomotion efficiency across different commanded velocities.
+Fig.~\ref{fig:hardware-energy} demonstrates that our controller achieves consistently lower CoT than the baseline policies, indicating superior energy efficiency.
+We attribute the compliant ankle control and superior energy efficiency to the terrain encoder and teacher-student pipeline.
+Without terrain awareness, the vanilla baseline must adopt a single conservative gait that remains robust across the full range of training terrains, which typically requires high-torque, stiff ankle control.
+Our policy instead exploits the inferred terrain stiffness to specialize its behavior to the current terrain.
+To validate this claim, we run an experiment on rigid terrain comparing \baselineGM and \ours.
+As shown in Fig.~\ref{fig:hardware-rigid-energy}, both policies exhibit similar peak ankle pitch torques, in contrast to the substantial gap observed on dry sand.
+% At a forward velocity of $1.5$\,m/s which matches the dry sand experiment, both policies exhibit similar peak ankle pitch torques, in contrast to the substantial gap observed on dry sand.
+This confirms that the energy efficiency advantage on granular terrain arises from terrain-conditioned specialization rather than an inherent torque-reduction bias in the teacher-student RL pipeline.
 
 \begin{figure}[t]
     \centering
@@ -166,12 +168,21 @@ Fig.~\ref{fig:hardware-energy} demonstrates that our controller achieves consist
     \vspace{-3mm}
 \end{figure}
 
-% compare success rate of ours and baselines on soft beach sand (beach volleyball field?)
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/left_torque_rigid.pdf}
+    \caption{
+    Energy consumption of \ours and \baselineGM at $v = 1.5$\,m/s on rigid terrain. 
+    Different from the dry sand experiment, our controller and \baselineGM show similar peak ankle pitch torques ($50$ Nm).
+    }
+    \label{fig:hardware-rigid-energy}
+    \vspace{-3mm}
+\end{figure}
 
 \textbf{Locomotion under Terrain Transition: }
-Lastly, we analyze the policy's adaptive behavior while walking (v=$1.0$ m/s) on terrain with different stiffness.
-For this purpose, we build the pile of sand across $3$ m $\times$ $4$ m field to simulate loosely packed sand layer. 
-Fig.~\ref{fig:adaptation} illustrates the predicted terrain stiffness (normalized media-dependent scaling coefficient) drops dramatically when robot steps onto this loosely packed sand layer.
-Accordingly, foot clearance increases from nominal value of $9$ cm to approximately $12$ cm to clear foot from the ground. 
-This foot clearance modulation associated with changing terrain stiffness prediction demonstrates the policy's ability to adapt its locomotion strategy in response to varying ground conditions.
-On the contrary, \textit{vanilla-GM} does not show such adaptation, which may explain their inferior performance on soft sand (see supplementary video).
+Lastly, we analyze the policy's adaptive behavior while walking ($v = 1.0$\,m/s) on terrain with varying stiffness.
+For this purpose, we build a pile of sand across a $3$\,m $\times$ $4$\,m field to simulate a loosely packed sand layer.
+Fig.~\ref{fig:adaptation} illustrates that the predicted terrain stiffness (normalized media-dependent scaling coefficient) drops dramatically when the robot steps onto this loosely packed sand layer.
+Accordingly, foot clearance increases from a nominal value of $9$\,cm to approximately $12$\,cm to clear the foot from the ground.
+This coordinated change in foot clearance and predicted terrain stiffness demonstrates the policy's ability to adapt its locomotion strategy in response to varying ground conditions.
+In contrast, \baselineGM does not show such adaptation, which may explain its inferior performance on soft sand (see supplementary video).
