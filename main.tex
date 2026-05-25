@@ -115,27 +115,27 @@
 \input{shortcuts}
 
 \begin{abstract}
-\revision{Humanoid locomotion on granular terrain remains a significant challenge due to its complex multi-phase dynamics.}
-\Yez{what do you mean by multi-phase dynamics? terrain or robot dynamics? What multi-phase refers to?}
-\junnosuke{Humanoid locomotion on granular terrain remains a significant challenge due to its complex interaction dynamics that are difficult to model.}
+%\revision{Humanoid locomotion on granular terrain remains a significant challenge due to its complex multi-phase dynamics.}
+%\Yez{what do you mean by multi-phase dynamics? terrain or robot dynamics? What multi-phase refers to?}
+\junnosuke{Humanoid locomotion on granular terrain remains a significant challenge due to its complex terrain interaction dynamics that are difficult to model.}
 Existing approaches either ignore granular contact dynamics or incorporate simplified one-dimensional normal force models with heuristic tangential components.
 \revision{Furthermore, agile humanoid behaviors such as running and jumping on granular terrain remain largely unexplored.}
-\junnosukereply{I think this is unnecessary.}
-\revision{In this work, we present a physics-grounded granular contact model that provides three-dimensional contact forces to simulate \Yez{why simulate? Better to say estimate or predict?} spatially varying foot-terrain interactions.}
+\junnosukereply{I think this is unnecessary.} \Yez{depends on if we have these results. Either way is fine.}
+%\revision{In this work, we present a physics-grounded granular contact model that provides three-dimensional contact forces to simulate \Yez{why simulate? Better to say estimate or predict?} spatially varying foot-terrain interactions.}
 \junnosuke{
 In this work, we present a physics-grounded granular contact model based on three-dimensional resistive force theory (3D RFT) and efficiently simulate granular terrain for reinforcement learning (RL) training.
-Unlike mainstream rigid contact models and simplified granular contact models with ad-hoc heuristics, our contact solver produces physically accurate granular intrusion dynamics.
-It captures realistic sinkage and tangential drag during training, enabling the policy to learn behaviors that transfer reliably to real-world granular terrain where rigid contact models fail.
+Unlike traditional rigid contact models and simplified granular contact models with ad-hoc heuristics, our contact solver produces physically accurate granular intrusion dynamics.
+It captures realistic penetration and tangential drag during training, enabling the policy to learn behaviors that transfer reliably to real-world granular terrain where rigid contact models fail.
 }
 To adapt to varying terrain conditions, we train a terrain-adaptive locomotion controller via teacher-student RL, using a variational autoencoder (VAE) to encode terrain information into a compact latent representation.
-\revision{Simulation studies using material point method (MPM) demonstrate that our method generalizes to out-of-distribution granular terrains, achieves $100\%$ success rates, \Yez{100\% looks too strong. maybe simply say "significantly higher success rate".} and demonstrates zero-shot terrain identification and adaptation.}
+%\revision{Simulation studies using material point method (MPM) demonstrate that our method generalizes to out-of-distribution granular terrains, achieves $100\%$ success rates, \Yez{100\% looks too strong. maybe simply say "significantly higher success rate".} and demonstrates zero-shot terrain identification and adaptation.}
 \junnosuke{Simulation studies using material point method (MPM) with NVIDIA Newton demonstrate that our method generalizes to out-of-distribution granular terrains, achieves a significantly higher success rate than baselines, and demonstrates zero-shot terrain identification and adaptation.}
 We further validate our approach through extensive hardware experiments across diverse real-world granular terrains including basalt, dry sand, and beach sand.
 To the best of our knowledge, this is the first demonstration of agile humanoid locomotion, including running and jumping on real-world granular terrain.
 \junnosukereply{
 Not quite sure "Running" is plausible for this journal.
 } 
-\Yez{discuss how 3D RFT helps improve the performance. Also maybe mention Newton here?}
+%\Yez{discuss how 3D RFT helps improve the performance. Also maybe mention Newton here?}
 \end{abstract}
 
 
