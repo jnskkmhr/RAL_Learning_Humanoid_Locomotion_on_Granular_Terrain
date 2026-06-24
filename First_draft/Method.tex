@@ -196,7 +196,7 @@ Fig.~\ref{fig:system-overview} illustrates the overall architecture.
 We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy $\piteacher(\action | \obs, \latent)$ with an asymmetric actor-critic method~\cite{pinto2017asymmetric} along with the terrain encoder.
 In the asymmetric actor-critic setup, the teacher encoder and critic have access to privileged information that is not accessible on hardware, including ground truth robot states and terrain material properties. The teacher policy itself receives only the proprioceptive observation $\obs$ and the latent $\latent$.
 The latent variable $\latent$ is produced by a learned terrain encoder from the privileged observation and proprioceptive history, encoding terrain information as detailed in the next paragraph.
-We then distill the teacher policy and terrain encoder into a deployable student policy $\pistudent(\hat{\action} | \obs, \studentlatent)$ \feiyang{hat on the a only} and student encoder via behavior cloning of policy actions and latent embeddings.
+We then distill the teacher policy and terrain encoder into a deployable student policy $\pistudent(\studentaction | \obs, \studentlatent)$ \feiyang{hat on the a only} \junnosukereply{Fixed} and student encoder via behavior cloning of policy actions and latent embeddings.
 
 \textbf{Terrain Representation:}
 We concurrently train a terrain encoder alongside the policy and condition the policy on its latent variable to capture terrain information.
@@ -204,8 +204,15 @@ The teacher encoder is trained via a variational autoencoder (VAE) framework~\ci
 During teacher policy training, the teacher terrain encoder $\phiteacher(\latent | \privileged, \obshist)$ receives the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input, and outputs the latent variable $\latent$ encoding terrain information.
 The resulting latent variable is concatenated with the current observation $\obs$ and processed by the actor network.
 During student policy training, the student terrain encoder $\phistudent(\obshist)$ receives the proprioceptive history $\obshist$ and outputs the latent variable $\studentlatent$.
-Unlike previous methods~\cite{lee2020challenging, kumar2021rma} that train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging beta variational autoencoder ($\beta$-VAE)~\cite{higgins2017beta}.
-By leveraging the VAE, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder.
+\revision{
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging beta variational autoencoder ($\beta$-VAE)~\cite{higgins2017beta}.
+By leveraging $\beta-$VAE, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder. \feiyang{this has nothing to do with the choice of $\beta$-VAE. disentangled = interpretable? should expand more}
+}
+\junnosuke{
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging variational autoencoder (VAE)~\cite{higgins2017beta}.
+Thus, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder.
+}
+\junnosuke{quote: To ensure kinematic tracking while maintaining a well-structured latent space, we optimize the architecture using a composite loss function:}
 Rather than reconstructing the full privileged observation $\privileged$, the VAE decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
 This focuses the latent representation on the information most relevant to terrain estimation.
 The teacher network is jointly optimized by the VAE loss and the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
@@ -214,16 +221,17 @@ The teacher network is jointly optimized by the VAE loss and the Proximal Policy
     \lossvae &= (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
     % \lossvae &= \text{MSE}(\mediascalingnorm, \mediascalingest) + \beta D_\text{KL}(\posterior \| \prior)
 \end{align}
-where $\mediascalingest = \vaedecoder(\latent)$ is the decoded estimate of $\mediascalingnorm$, $\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
+where $\mediascalingest = \vaedecoder(\latent)$ 
+\feiyang{wait, $\mediascalingest\in \mathbb{R}$? the output of VAE is a scalar?} \junnosukereply{Yes, reconstruction target is only a normalized terrain stiffness.} is the decoded estimate of $\mediascalingnorm$, $\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
 We train the student network with a combined loss consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation$, and a representation matching term $\lossrepresentation$:
 \begin{align}
     \lossstudent &= \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation \nonumber \\
     % \lossdistillation &= \text{MSE}(\action, \hat{\action}) \nonumber \\
-    \lossdistillation &= \|\action - \hat{\action}\|^2_2 \nonumber \\
+    \lossdistillation &= \|\action - \studentaction\|^2_2 \nonumber \\
     % \lossrepresentation &= \text{MSE}(\latent, \hat{\latent}) + \text{MSE}(\vaedecoder(\latent), \vaedecoder(\hat{\latent}))
     \lossrepresentation &= \|\latent - \hat{\latent}\|^2_2 + (\vaedecoder(\latent) - \vaedecoder(\hat{\latent}))^2
 \end{align}
-where $\action \sim \piteacher(\cdot | \obs, \latent)$ and $\latent \sim \phiteacher(\cdot | \privileged, \obshist)$ are the action and latent embedding from the teacher network, $\hat{\action} \sim \pistudent(\cdot | \obs, \hat{\latent})$ and $\hat{\latent} = \phistudent(\obshist)$ are the action and latent embedding from the student network, and $\vaedecoder(\latent)$ is the VAE decoder, fixed from teacher training.
+where $\action \sim \piteacher(\cdot | \obs, \latent)$ and $\latent \sim \phiteacher(\cdot | \privileged, \obshist)$ are the action and latent embedding from the teacher network, $\studentaction \sim \pistudent(\cdot | \obs, \hat{\latent})$ and $\hat{\latent} = \phistudent(\obshist)$ are the action and latent embedding from the student network, and $\vaedecoder(\latent)$ is the VAE decoder, fixed from teacher training.
 The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history.
 The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previous work~\cite{radosavovic2024real}.
 % The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by~\cite{radosavovic2024real}: training begins with pure distillation ($\weightppo = 0$, $\weightdist = 1$) and gradually increases $\weightppo$ while decreasing $\weightdist$, allowing the student to first anchor its behavior to the teacher before exploring with its own policy gradient.
@@ -243,59 +251,59 @@ As with the teacher actor, the student actor also receives the proprioceptive ob
 The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint position offsets from a nominal pose $\jointposinit$, i.e., $\action = \jointpos^\text{des} - \jointposinit$.
 
 \textbf{Reward Functions:}
-Our reward design is summarized in Table.~\ref{tab:reward}.
+Our reward design is summarized in our project page. %Table.~\ref{tab:reward}.
 We leverage existing reward functions implemented in IsaacLab for bipedal locomotion tasks, which include velocity command tracking, center of mass height tracking, and others.
 Reward functions specific to our problem include penalties on the foot orientation, joint energy, and contact impact, where $\mathbf{g_f}$ denotes the projected gravity in the foot frame.
 
-\begin{table}[t]
-    \centering
-    \scriptsize
-    \caption{
-        List of reward functions.
-        \junnosuke{Some notations need change.}
-    }
-    \begin{minipage}{0.9\linewidth}
-        \centering
-        % \scriptsize
-        \begin{tabular}{ccc}
-        \toprule
-        \textbf{Reward} & \textbf{Expression} & \textbf{Weight} \\
-        \midrule
-        {} & \textit{Task} & {} \\
-        \midrule
-        Track lin. vel. XY & $\exp\left(-\|\linvel - \linveldes\|^2_2 / {\sigma^2}\right)$ & $4$ \\
-        Track ang. vel. Z & $\exp\left(-\|\angvel - \angveldes\|^2_2 / {\sigma^2}\right)$ & $1$ \\
-        Track yaw quat. & $\exp\left(-\|\quatyaw - \quatyawdes\|^2_2 / {\sigma^2}\right)$ & $4$ \\
-        Track height & $\exp\left(-(\mathrm{z} - \zdes)^2 / {\sigma^2}\right)$ & $0.1$ \\
-        Termination & $-\mathrm{n}_\text{termination}$ & $200$ \\ 
-        Collision penalty & $-\mathrm{n}_\text{collision}$ & $10$ \\ 
-        \midrule
-        {} & \textit{Regularization} & {} \\
-        \midrule
-        Action rate & $\| \action - \prevaction \|^2_2$ & -$5\mathrm{e}\text{-}3$ \\
-        Lin. vel. Z & $\vz^2$ & -$1\mathrm{e}\text{-}2$ \\
-        Ang. vel. XY & $\| \wxy\|^2_2$ & -$1\mathrm{e}\text{-}4$ \\
-        Joint deviation & $\| \jointpos - \jointposinit \|_1$ & $-1.0$ \\
-        Joint vel. & $\|\jointvel \|^2_2$ & -$2\mathrm{e}\text{-}4$ \\
-        Joint accel. & $\|\jointaccel \|^2_2$ & -$2.5\mathrm{e}\text{-}7$ \\
-        Joint energy & $\|\jointvel \odot \torque \|^2_2$ & -$1\mathrm{e}\text{-}3$ \\
-        \midrule
-        {} & \textit{Style} & {} \\
-        \midrule
-        Straight base & $\| \projgrav \|^2_2$ & -$10$ \\
-        Feet orientation & $\| \projgravfeet \|^2_2$ & -$1.0$ \\
-        Feet slide & $\mathrm{c_f} \cdot \footvel$ & -$0.01$ \\
-        Feet air time & $\max(\mathrm{T_s}, 0.5)$ & $0.5$ \\
-        No fly & $\mathrm{n}_\text{zero-contact}$ & -$0.5$ \\
-        Contact impact & $\mathds{1_\text{first-contact}} \cdot \mathrm{F_z}$ & -$5\mathrm{e}\text{-}3$ \\
-        Feet distance & $\| \footposleft - \footposright\|^2_{xy}$ & -$2$ \\
-        Feet clearance & $\| \footpos - \footpos^\text{des} \|_z^2$ & -$2$ \\
-        \bottomrule
-        \end{tabular}
-    \end{minipage}
-    \vspace{-3mm}
-    \label{tab:reward}
-\end{table}
+% \begin{table}[t]
+%     \centering
+%     \scriptsize
+%     \caption{
+%         List of reward functions.
+%         \junnosuke{Some notations need change.}
+%     }
+%     \begin{minipage}{0.9\linewidth}
+%         \centering
+%         % \scriptsize
+%         \begin{tabular}{ccc}
+%         \toprule
+%         \textbf{Reward} & \textbf{Expression} & \textbf{Weight} \\
+%         \midrule
+%         {} & \textit{Task} & {} \\
+%         \midrule
+%         Track lin. vel. XY & $\exp\left(-\|\linvel - \linveldes\|^2_2 / {\sigma^2}\right)$ & $4$ \\
+%         Track ang. vel. Z & $\exp\left(-\|\angvel - \angveldes\|^2_2 / {\sigma^2}\right)$ & $1$ \\
+%         Track yaw quat. & $\exp\left(-\|\quatyaw - \quatyawdes\|^2_2 / {\sigma^2}\right)$ & $4$ \\
+%         Track height & $\exp\left(-(\mathrm{z} - \zdes)^2 / {\sigma^2}\right)$ & $0.1$ \\
+%         Termination & $-\mathrm{n}_\text{termination}$ & $200$ \\ 
+%         Collision penalty & $-\mathrm{n}_\text{collision}$ & $10$ \\ 
+%         \midrule
+%         {} & \textit{Regularization} & {} \\
+%         \midrule
+%         Action rate & $\| \action - \prevaction \|^2_2$ & -$5\mathrm{e}\text{-}3$ \\
+%         Lin. vel. Z & $\vz^2$ & -$1\mathrm{e}\text{-}2$ \\
+%         Ang. vel. XY & $\| \wxy\|^2_2$ & -$1\mathrm{e}\text{-}4$ \\
+%         Joint deviation & $\| \jointpos - \jointposinit \|_1$ & $-1.0$ \\
+%         Joint vel. & $\|\jointvel \|^2_2$ & -$2\mathrm{e}\text{-}4$ \\
+%         Joint accel. & $\|\jointaccel \|^2_2$ & -$2.5\mathrm{e}\text{-}7$ \\
+%         Joint energy & $\|\jointvel \odot \torque \|^2_2$ & -$1\mathrm{e}\text{-}3$ \\
+%         \midrule
+%         {} & \textit{Style} & {} \\
+%         \midrule
+%         Straight base & $\| \projgrav \|^2_2$ & -$10$ \\
+%         Feet orientation & $\| \projgravfeet \|^2_2$ & -$1.0$ \\
+%         Feet slide & $\mathrm{c_f} \cdot \footvel$ & -$0.01$ \\
+%         Feet air time & $\max(\mathrm{T_s}, 0.5)$ & $0.5$ \\
+%         No fly & $\mathrm{n}_\text{zero-contact}$ & -$0.5$ \\
+%         Contact impact & $\mathds{1_\text{first-contact}} \cdot \mathrm{F_z}$ & -$5\mathrm{e}\text{-}3$ \\
+%         Feet distance & $\| \footposleft - \footposright\|^2_{xy}$ & -$2$ \\
+%         Feet clearance & $\| \footpos - \footpos^\text{des} \|_z^2$ & -$2$ \\
+%         \bottomrule
+%         \end{tabular}
+%     \end{minipage}
+%     \vspace{-3mm}
+%     \label{tab:reward}
+% \end{table}
 
 \textbf{Implementation Detail:}
 We employ PPO~\cite{schulman2017proximal}, an on-policy model-free RL algorithm, to train the teacher policy.
@@ -317,39 +325,39 @@ Both algorithms are implemented by extending \texttt{rsl-rl}~\cite{schwarke2025r
 The hyperparameters used during training are provided in the open-source code.
 During both training and inference, RL runs at $50$\,Hz, while low-level PD control and physics simulation run at $200$\,Hz.
 
-To handle real-world uncertainties associated with granular terrain and robot dynamics, we employ domain randomization with parameters listed in Table.~\ref{tab:DR}.
+To handle real-world uncertainties associated with granular terrain and robot dynamics, we employ domain randomization with parameters listed in our project page. %Table.~\ref{tab:DR}.
 Furthermore, we introduce a training curriculum to facilitate stable policy learning.
 An iteration-based curriculum gradually increases command velocity and tracking reward weight to introduce progressively challenging commands.
 We also gradually lower the hard contact ground in the $-z$ direction so that only the soft contact model is active as training progresses to more challenging terrains.
 
 
-\begin{table}[h]
-    \centering
-    \scriptsize
-    \caption{Randomization range of simulation parameters.}
-    \begin{minipage}{0.9\linewidth}
-        \centering
-        % \scriptsize
-        \begin{tabular}{ccc}
-            \toprule
-            \textbf{Parameter} & \textbf{Range} & \textbf{Unit} \\
-            \midrule
-            {} & \textit{Robot} & {} \\
-            \midrule
-            Added base mass & [$-5.0, 5.0$] & $\text{kg}$ \\
-            Center of mass offset & [$-3.0, 3.0$] & $\text{cm}$ \\
-            Actuator gain scale & [$0.9, 1.1$] & - \\
-            Push robot & [$-1.0, 1.0$] & $\text{m}/\text{s}$ \\
-            \midrule
-            {} & \textit{Terrain} & - \\
-            \midrule
-            Internal friction & [$0.1, 1.0$] & - \\
-            Surface friction & [$0.1, 1.0$] & - \\
-            Material density & [$1000.0, 3000.0$] & $\text{kg}/\text{m}^3$ \\
-            Packing ratio & [$0.5, 1.0$] & - \\
-            \bottomrule
-        \end{tabular}
-    \end{minipage}
-    \vspace{-3mm}
-    \label{tab:DR}
-\end{table}
+% \begin{table}[h]
+%     \centering
+%     \scriptsize
+%     \caption{Randomization range of simulation parameters.}
+%     \begin{minipage}{0.9\linewidth}
+%         \centering
+%         % \scriptsize
+%         \begin{tabular}{ccc}
+%             \toprule
+%             \textbf{Parameter} & \textbf{Range} & \textbf{Unit} \\
+%             \midrule
+%             {} & \textit{Robot} & {} \\
+%             \midrule
+%             Added base mass & [$-5.0, 5.0$] & $\text{kg}$ \\
+%             Center of mass offset & [$-3.0, 3.0$] & $\text{cm}$ \\
+%             Actuator gain scale & [$0.9, 1.1$] & - \\
+%             Push robot & [$-1.0, 1.0$] & $\text{m}/\text{s}$ \\
+%             \midrule
+%             {} & \textit{Terrain} & - \\
+%             \midrule
+%             Internal friction & [$0.1, 1.0$] & - \\
+%             Surface friction & [$0.1, 1.0$] & - \\
+%             Material density & [$1000.0, 3000.0$] & $\text{kg}/\text{m}^3$ \\
+%             Packing ratio & [$0.5, 1.0$] & - \\
+%             \bottomrule
+%         \end{tabular}
+%     \end{minipage}
+%     \vspace{-3mm}
+%     \label{tab:DR}
+% \end{table}
