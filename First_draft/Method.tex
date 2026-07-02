@@ -126,7 +126,7 @@ Force per area per depth $\resforce$ (or resistive force) on a finite element is
     \label{eq:1}
 \end{equation}
 where $\density$ is the effective material density, $\gravity$ is the gravitational constant, $\intfric$ is the internal coefficient of friction, $\surffric$ is the coefficient of surface friction, $\nvector$ is the surface normal vector, $\vvector$ is the local velocity direction vector, and $\gvector$ is the gravity vector.
-$\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium, $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$, and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
+$\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium, $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$, and $\vecforce$ \nakka{Is $\vecforce$ related to shear stress?}is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
 We use $\scalingmu = 894\intfric^3 - 386\intfric^2 + 89\intfric$ from the literature~\cite{agarwal2023mechanistic}.
 Eq.~\ref{eq:1} is further modified to incorporate the friction cone as follows:
 \begin{equation}
@@ -196,7 +196,7 @@ Fig.~\ref{fig:system-overview} illustrates the overall architecture.
 We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy $\piteacher(\action | \obs, \latent)$ with an asymmetric actor-critic method~\cite{pinto2017asymmetric} along with the terrain encoder.
 In the asymmetric actor-critic setup, the teacher encoder and critic have access to privileged information that is not accessible on hardware, including ground truth robot states and terrain material properties. The teacher policy itself receives only the proprioceptive observation $\obs$ and the latent $\latent$.
 The latent variable $\latent$ is produced by a learned terrain encoder from the privileged observation and proprioceptive history, encoding terrain information as detailed in the next paragraph.
-We then distill the teacher policy and terrain encoder into a deployable student policy $\pistudent(\studentaction | \obs, \studentlatent)$ \feiyang{hat on the a only} \junnosukereply{Fixed} and student encoder via behavior cloning of policy actions and latent embeddings.
+We then distill the teacher policy and terrain encoder into a deployable student policy $\pistudent(\studentaction | \obs, \studentlatent)$ and student encoder via behavior cloning of policy actions and latent embeddings.
 
 \textbf{Terrain Representation:}
 We concurrently train a terrain encoder alongside the policy and condition the policy on its latent variable to capture terrain information.
@@ -221,8 +221,7 @@ The teacher network is jointly optimized by the VAE loss and the Proximal Policy
     \lossvae &= (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
     % \lossvae &= \text{MSE}(\mediascalingnorm, \mediascalingest) + \beta D_\text{KL}(\posterior \| \prior)
 \end{align}
-where $\mediascalingest = \vaedecoder(\latent)$ 
-\feiyang{wait, $\mediascalingest\in \mathbb{R}$? the output of VAE is a scalar?} \junnosukereply{Yes, reconstruction target is only a normalized terrain stiffness.} is the decoded estimate of $\mediascalingnorm$, $\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
+where $\mediascalingest = \vaedecoder(\latent)$ is the decoded estimate of $\mediascalingnorm$, $\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
 We train the student network with a combined loss consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation$, and a representation matching term $\lossrepresentation$:
 \begin{align}
     \lossstudent &= \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation \nonumber \\

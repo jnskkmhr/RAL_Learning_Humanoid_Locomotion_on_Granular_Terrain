@@ -42,6 +42,11 @@
 \usepackage{soul}
 \apptocmd{\thebibliography}{\scriptsize}{}{}
 
+\usepackage{xcolor}
+\definecolor{new_teal}{RGB}{0,110,120}      % dark teal
+
+\newcommand{\nakka}[1]{\textcolor{new_teal}{\textbf{[Nakka: #1]}}}
+
 \IEEEoverridecommandlockouts
 % \overrideIEEEmargins
 
@@ -118,8 +123,8 @@
 \begin{abstract}
 %\revision{Humanoid locomotion on granular terrain remains a significant challenge due to its complex multi-phase dynamics.}
 %\Yez{what do you mean by multi-phase dynamics? terrain or robot dynamics? What multi-phase refers to?}
-\junnosuke{Humanoid locomotion on granular terrain remains a significant challenge due to its complex terrain interaction dynamics that are difficult to model.}
-Existing approaches either ignore granular contact dynamics or incorporate simplified one-dimensional normal force models with heuristic tangential components.
+\junnosuke{Humanoid locomotion on granular terrain remains a significant challenge due to its complex \nakka{foot-}terrain interaction dynamics that are difficult to model.}
+Existing approaches either ignore granular contact dynamics \nakka{Do they really ignore it? I think this might be impossible for non-compact terrains.} or incorporate simplified one-dimensional normal force models with heuristic tangential components.
 \revision{Furthermore, agile humanoid behaviors such as running and jumping on granular terrain remain largely unexplored.}
 \junnosukereply{I think this is unnecessary.} \Yez{depends on if we have these results. Either way is fine.}
 %\revision{In this work, we present a physics-grounded granular contact model that provides three-dimensional contact forces to simulate \Yez{why simulate? Better to say estimate or predict?} spatially varying foot-terrain interactions.}
