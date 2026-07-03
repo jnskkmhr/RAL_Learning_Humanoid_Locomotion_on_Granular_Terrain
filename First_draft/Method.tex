@@ -126,7 +126,7 @@ Force per area per depth $\resforce$ (or resistive force) on a finite element is
     \label{eq:1}
 \end{equation}
 where $\density$ is the effective material density, $\gravity$ is the gravitational constant, $\intfric$ is the internal coefficient of friction, $\surffric$ is the coefficient of surface friction, $\nvector$ is the surface normal vector, $\vvector$ is the local velocity direction vector, and $\gvector$ is the gravity vector.
-$\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium, $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$, and $\vecforce$ \nakka{Is $\vecforce$ related to shear stress?}is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
+$\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium, $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$, and $\vecforce$ \nakka{Is $\vecforce$ related to shear stress?} \junnosukereply{No, it is 3D force per area per depth.} is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
 We use $\scalingmu = 894\intfric^3 - 386\intfric^2 + 89\intfric$ from the literature~\cite{agarwal2023mechanistic}.
 Eq.~\ref{eq:1} is further modified to incorporate the friction cone as follows:
 \begin{equation}

@@ -9,7 +9,7 @@ We evaluate performance across diverse granular terrain simulated by MPM, varyin
 Specifically, we simulate basalt, sand, and poppy seed, as these are representative materials available for hardware experiments.
 We compare three policies: \baselineRigid, trained with the rigid contact model, \baselineGM, trained with our proposed soft contact model, and \ours, a proposed approach trained with our soft contact model. 
 We sample forward velocity commands from $1.0$ to $2.5$\,m/s.
-Results summarized in Table.~\ref{tab:mpm-evaluation} demonstrate that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy.
+Results summarized in Table~\ref{tab:mpm-evaluation} demonstrate that the policy trained with our soft contact model achieves substantially higher success rate and tracking accuracy.
 As evaluation terrain becomes softer, the success rate of \baselineRigid significantly decreases, confirming that explicit granular contact modeling during training is critical for robust locomotion.
 % \junnosuke{
 %     Mention that this is sim2sim evaluation which indicates policy does not overfit to training environment (RFT).
@@ -71,29 +71,22 @@ The terrain stiffness prediction drops dramatically when the robot steps onto so
 \end{figure*}
 
 \textbf{Contact Model Comparative Studies: }
-Next, we analyze the accuracy of our proposed contact model and the contribution of model for policy learning.
-We first compare drift and sinkage values of a $35$ kg box which is same as robot's mass when it is initialized with a height of $0.1$\,m and linear velocity of $1.0$ m/s under different contact models.
-As ablation, we employ IsaacLab's default rigid contact model (\textit{Rigid}), 2D RFT with Coulomb friction model (\textit{2D-Quasi}~\cite{li2013terradynamics}), jammed granular cone model (\textit{Cone-DRFT}~\cite{choi2023learning}), and our 3D contact model (\textit{Ours}), and material point method (\textit{MPM}~\cite{daviet2016semi}).
-Parameters such as grain density, internal and surface friction coefficient are randomized to evaluate the robustness of contact model across varying terrain conditions.
+Next, we analyze the accuracy of our proposed contact model and its contribution to policy learning.
+We first compare the horizontal travel distance and sinkage of a $35$\,kg box, whose mass matches the robot's, under different contact models.
+The box is initialized at a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s.
+The compared models are IsaacLab's default rigid contact model (\textit{Rigid}), 2D RFT with a Coulomb friction model (\textit{2D-Quasi}~\cite{li2013terradynamics}), the jammed granular cone models (\textit{Cone-DRFT-Single}~\cite{choi2023learning} and \textit{Cone-DRFT-Multi}~\cite{luo2025mild}), our 3D contact model (\textit{Ours}), and the material point method (\textit{MPM}~\cite{daviet2016semi}), which serves as the reference.
+Parameters such as grain density and the internal and surface friction coefficients are randomized to evaluate the robustness of each contact model across varying terrain conditions.
+Corresponding snapshots of the simulation results are shown in Fig.~\ref{fig:sim-contact-comparison}.
 
-Fig.~\ref{fig:sim-contact-ablation} demonstrates that our proposed contact model achieves the closest drift and sinkage to MPM simulation, while $\textit{2D-Quasi}$ generates substantially higher slippage.
-$\textit{Cone-DRFT}$ completely fails to achieve stable simulation due to single point contact formulation which oversimplifies interaction between box and terrain.
-\junnosuke{Also mention about time vs GRF plot.}
-
-% \begin{figure}[t]
-%     % \vspace{-5mm}
-%     \centering
-%     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_drift_sinkage.pdf}
-%     \caption{
-%     The figure illustrates resulting drift and sinkage of a box projected at $1.0$ m/s on sand with randomized material parameters. 
-%     The proposed three-dimensional soft contact model achieves the closest drift and sinkage to MPM simulation, while RFT with heuristic generate substantially higher slippage. 
-%     % \nakka{How did you measure the sinkage?}
-%     % \junnosukereply{Throw a box from 0.5m height with forward velocity 1.0m/s and measure penetration from ground level after a few seconds (when GRF reaches equilibrium).}
-%     \junnosuke{Add statistical data and time-series.}
-%     }
-%     \label{fig:sim-contact-ablation}
-%     % \vspace{-5mm}
-% \end{figure}
+Fig.~\ref{fig:sim-contact-ablation} shows the statistics of the box's horizontal travel distance and sinkage (left) and the ground reaction force (GRF) profiles (right) under different contact models.
+Across the randomized trials, our proposed contact model achieves the closest horizontal travel distance and sinkage to the MPM simulation, while \textit{2D-Quasi} produces a substantially larger horizontal travel distance.
+\textit{Cone-DRFT-Single} produces an excessively large horizontal travel distance due to its single-point contact formulation.
+The GRF in the $x$ and $z$ directions produced by our model also match the MPM simulation more closely than those of \textit{2D-Quasi}.
+In the lateral direction, \textit{2D-Quasi} produces no force response, as its Coulomb-type tangential component acts only along the slip direction within the sagittal plane, whereas our model generates lateral resistance through the angular dependence of 3D RFT.
+Nonetheless, one discrepancy from MPM remains: both \textit{Ours} and \textit{2D-Quasi} exhibit oscillations in the GRF, since the quasi-static assumption makes the contact force respond instantaneously to changes in the intrusion velocity, without the transient damping of the granular media captured by MPM.
+Notably, the oscillation of \textit{Ours} decays as the box settles, while that of \textit{2D-Quasi} persists throughout the episode.
+% due to single point contact formulation which oversimplifies interaction between box and terrain.
+% \junnosuke{Also mention about time vs GRF plot.}
 
 \begin{figure}[t]
     \centering
@@ -103,8 +96,9 @@ $\textit{Cone-DRFT}$ completely fails to achieve stable simulation due to single
         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_ablation.pdf}
     \end{minipage}
     \caption{
-    Figure shows snapshots of simulation results using different baseline contact models.
-    Contact models are \textit{Ours}, \textit{2D-Quasi}, \textit{Cone-DRFT-Single}, \textit{Cone-DRFT-Multi}, and \textit{MPM}. 
+    Snapshots of a $35$\,kg box projected at $1.0$\,m/s under different contact models.
+    From left to right and top to bottom: \textit{Ours}, \textit{2D-Quasi}~\cite{li2013terradynamics}, \textit{Cone-DRFT-Single}~\cite{choi2023learning}, \textit{Cone-DRFT-Multi}~\cite{luo2025mild}, and \textit{MPM}~\cite{daviet2016semi}.
+    \junnosuke{Regenerate figure with caption.}
     }
     \label{fig:sim-contact-comparison}
     \vspace{-2mm}
@@ -125,9 +119,9 @@ $\textit{Cone-DRFT}$ completely fails to achieve stable simulation due to single
         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/grf_comparison.pdf}
     \end{minipage}
     \caption{
-    Resulting drift and sinkage of a box (left), and ground reaction forces (right) for a box projected at $1.0$ m/s in the sagittal direction.
-    For the left figure, material density, surface friction, and internal friction coefficients are randomized.
-    The proposed model achieves the closest drift and sinkage to MPM simulation, while RFT with heuristics generates substantially higher slippage.
+    Horizontal travel distance and sinkage (left) and ground reaction force (GRF) profiles (right) of a $35$\,kg box projected at $1.0$\,m/s in the sagittal direction.
+    Left: each point corresponds to one trial with randomized material density, surface friction, and internal friction coefficients under \textit{Rigid}, \textit{2D-Quasi}~\cite{li2013terradynamics}, \textit{Cone-DRFT}~\cite{choi2023learning,luo2025mild}, \textit{Ours}, and \textit{MPM}~\cite{daviet2016semi}.
+    Right: GRF components $F_x$, $F_y$, and $F_z$ over time for \textit{2D-Quasi}, \textit{Ours}, and \textit{MPM}.
     }
     \label{fig:sim-contact-ablation}
     \vspace{-2mm}
@@ -164,43 +158,53 @@ $\textit{Cone-DRFT}$ completely fails to achieve stable simulation due to single
     \centering
     \scriptsize
     \caption{
-    Comparison among vanilla policies trained with different contact models evaluated on poppy seed MPM simulation.
-    N/A indicates that the policy fails to achieve any successful episode, thus tracking errors are not applicable.
+    Comparison among vanilla policies trained with different contact models: our 3D contact model (\textit{Ours}), \textit{2D-Quasi}~\cite{li2013terradynamics}, \textit{Cone-DRFT-Multi}~\cite{luo2025mild}, and the rigid contact model (\textit{Rigid}).
+    Policies are evaluated on poppy seed terrain simulated by MPM.
+    We report success rate (SR), velocity tracking error ($e^v$), yaw tracking error ($e^{\theta}$), and the $L_2$ norm of the torso's roll/pitch angular velocity ($\|\wxy\|_2$).
+    The highest success rate and lowest errors are highlighted in bold.
+    N/A indicates that the policy fails to achieve any successful episode; thus, tracking errors are not applicable.
     }
     \begin{minipage}{1.0\linewidth}
         \centering
         \scriptsize
-        \begin{tabular}{c@{\hspace{2pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c}
+        \resizebox{\linewidth}{!}{%
+        \begin{tabular}{c@{\hspace{2pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c}
         \toprule
         Task & Name &  $\sr$ & $\ev$ & $\eyaw$ & $\wobble$ \\
         \midrule
-        \multirow{3}{*}{\shortstack{Forward\\walk}} & \textit{Ours} & $\boldsymbol{100 \pm 0}$ & $0.36 \pm 0.44$  & $\boldsymbol{1.77 \pm 1.1}$ & $\boldsymbol{0.71 \pm 0.44}$ \\
-        {} & \textit{2D-Quasi} & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.35 \pm 0.45}$  & $2.63 \pm 1.35$ & $0.80 \pm 0.51$ \\
-        % {} & \textit{Cone-DRFT}~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-        {} & \textit{Cone-Multi} & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.34 \pm 0.44}$  & $1.54 \pm 1.00$ & $0.70 \pm 0.40$ \\
+        \multirow{4}{*}{\shortstack{Forward\\walk}} & \textit{Ours} & $\boldsymbol{100 \pm 0}$ & $0.36 \pm 0.44$  & $1.77 \pm 1.10$ & $0.71 \pm 0.44$ \\
+        {} & \textit{2D-Quasi} & $\boldsymbol{100 \pm 0}$ & $0.35 \pm 0.45$  & $2.63 \pm 1.35$ & $0.80 \pm 0.51$ \\
+        % {} & \textit{Cone-DRFT-Single}~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+        {} & \textit{Cone-DRFT-Multi} & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.34 \pm 0.44}$  & $\boldsymbol{1.54 \pm 1.00}$ & $\boldsymbol{0.70 \pm 0.40}$ \\
         {} & \textit{Rigid} & $0$ & N/A & N/A & N/A \\ 
         % table break
         \midrule
-        \multirow{3}{*}{\shortstack{Circular\\walk}} & \textit{Ours} & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.12 \pm 0.16}$  & $7.59 \pm 4.77$ & $\boldsymbol{0.44 \pm 0.24}$ \\
+        \multirow{4}{*}{\shortstack{Circular\\walk}} & \textit{Ours} & $\boldsymbol{100 \pm 0}$ & $0.12 \pm 0.16$  & $7.59 \pm 4.77$ & $\boldsymbol{0.44 \pm 0.24}$ \\
         {} & \textit{2D-Quasi} & $\boldsymbol{100 \pm 0}$ & $0.13 \pm 0.15$  & $\boldsymbol{7.17 \pm 3.82}$ & $0.56 \pm 0.39$ \\
-        % {} & \textit{Cone-DRFT}~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-        {} & \textit{Cone-Multi} & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.11 \pm 0.16}$  & $7.57 \pm 5.12$ & $0.46 \pm 0.33$ \\
+        % {} & \textit{Cone-DRFT-Single}~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+        {} & \textit{Cone-DRFT-Multi} & $\boldsymbol{100 \pm 0}$ & $\boldsymbol{0.11 \pm 0.16}$  & $7.57 \pm 5.12$ & $0.46 \pm 0.33$ \\
         {} & \textit{Rigid} & $0$ & N/A & N/A & N/A \\
         \bottomrule
-        \end{tabular}
+        \end{tabular}%
+        }
     \end{minipage}
     \vspace{-3mm}
     \label{tab:contact-ablation}
 \end{table}
 
 Furthermore, we evaluate the contribution of each contact model to the final policy performance. 
-For this purpose, we train $\textit{vanilla}$ PPO policies with different contact models mentioned above except $\textit{Cone-DRFT}$ as it cannot provide stable simulation.
-Then, we deploy each policy on simulated poppy seed using MPM. 
-In addition to success rate and tracking error, we add L$2$ norm of torso's roll/pitch angular velocity as an additional metric to evaluate torso's posture regulation capability. 
+For this purpose, we train \textit{vanilla} PPO policies with the contact models mentioned above except \textit{Cone-DRFT-Single}, due to its excessively large horizontal travel distance.
+Then, we deploy each policy on simulated poppy seed using MPM.
+In addition to success rate and tracking errors, we report the $L_2$ norm of the torso's roll/pitch angular velocity ($\|\wxy\|_2$) to evaluate the torso's posture regulation capability.
 % We measure success rate, velocity/orientation tracking error, and L$2$ norm of $\mathrm{xy}$ components of torso's projected gravity ($\projgravxynorm$) by running $100$ episodes on simulated poppy seed using MPM.
-To evaluate policy's walking capabilities along sagittal and lateral axis, we conduct forward walking with forward velocity sampled from $1.0$ to $2.5$ m/s and lateral walking with lateral velocity sampled from $0.5$ to $1.5$ m/s.
-\junnosuke{Note: Forward walking produces similar performance across different soft contact models. Performance gap becomes notable when robot needs to change its own heading angle which involves more complex foot-terrain interaction in tangential direction. We pay attention to torso angular velocity for jerky motion.
-}
+To evaluate the policy's locomotion capability under both straight-line and turning motions, we conduct forward walking with forward velocity sampled from $1.0$ to $2.5$\,m/s and circular walking with turning radius sampled from $0.5$ to $1.5$\,m and angular velocity from $0.5$ to $1.5$\,rad/s.
+The results are summarized in Table~\ref{tab:contact-ablation}.
+In forward walking, all policies trained with soft contact models achieve a $100\%$ success rate with similar velocity tracking errors, whereas \textit{Rigid} fails in every episode.
+This indicates that forward locomotion is dominated by resistive forces along the normal and sagittal directions, which every soft contact model captures reasonably well.
+The gap emerges in circular walking: turning requires the stance foot to pivot under load, so the shear direction varies continuously relative to the foot's orientation and intrusion state, a regime where tangential force models based on Coulomb friction heuristics deviate from the angular response of 3D RFT.
+Here, \textit{Ours} achieves the lowest torso angular velocity ($0.44 \pm 0.24$\,rad/s versus $0.56 \pm 0.39$\,rad/s for \textit{2D-Quasi}), indicating smoother posture regulation.
+While \textit{Cone-DRFT-Multi} attains comparable tracking performance, our contact model is more physically grounded and simpler in design, deriving all three force components from 3D RFT without heuristic tangential components.
+\junnosuke{[Add perturbation test result during circular walking to show one case that our model achieves better results?]}
 
 % \begin{figure}[t]
 %     % \vspace{-5mm}
