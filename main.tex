@@ -121,8 +121,8 @@
 \begin{abstract}
 %\revision{Humanoid locomotion on granular terrain remains a significant challenge due to its complex multi-phase dynamics.}
 %\Yez{what do you mean by multi-phase dynamics? terrain or robot dynamics? What multi-phase refers to?}
-\junnosuke{Humanoid locomotion on granular terrain remains a significant challenge due to its complex \nakka{foot-}terrain interaction dynamics that are difficult to model.}
-Existing approaches either ignore granular contact dynamics \nakka{Do they really ignore it? I think this might be impossible for non-compact terrains.} or incorporate simplified one-dimensional normal force models with heuristic tangential components.
+\junnosuke{Humanoid locomotion on granular terrain remains a significant challenge due to its complex foot-terrain interaction dynamics that are difficult to model.}
+Existing approaches either ignore granular contact dynamics \nakka{Do they really ignore it? I think this might be impossible for non-compact terrains.} \junnosukereply{Ignore here means they rely on rigid terrain with domain randomization on physical paramter and hope policy learns to be robust. We argue this is not the case and DR policy underperforms policy with explicit contact model.} or incorporate simplified one-dimensional normal force models with heuristic tangential components.
 \revision{Furthermore, agile humanoid behaviors such as running and jumping on granular terrain remain largely unexplored.}
 \junnosukereply{I think this is unnecessary.} \Yez{depends on if we have these results. Either way is fine.}
 %\revision{In this work, we present a physics-grounded granular contact model that provides three-dimensional contact forces to simulate \Yez{why simulate? Better to say estimate or predict?} spatially varying foot-terrain interactions.}
@@ -137,7 +137,7 @@ To adapt to varying terrain conditions, we train a terrain-adaptive locomotion c
 We further validate our approach through extensive hardware experiments across diverse real-world granular terrains including basalt, dry sand, and beach sand.
 To the best of our knowledge, this is the first demonstration of agile humanoid locomotion, including running and jumping on real-world granular terrain.
 \junnosukereply{
-Not quite sure "Running" is plausible for this journal.
+Not quite sure "Jumping" is plausible for this journal.
 } 
 %\Yez{discuss how 3D RFT helps improve the performance. Also maybe mention Newton here?}
 \end{abstract}
@@ -188,6 +188,8 @@ Humanoid robots, granular terrain, terrain estimation, reinforcement learning
 \bibliographystyle{IEEEtran}
 % \bibliographystyle{./bibliography/IEEEtran}
 \bibliography{./bibliography/reference}
+
+\input{First_draft/Appendix.tex}
 
 
 
