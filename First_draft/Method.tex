@@ -200,36 +200,42 @@ We then distill the teacher policy and terrain encoder into a deployable student
 
 \textbf{Terrain Representation:}
 We concurrently train a terrain encoder alongside the policy and condition the policy on its latent variable to capture terrain information.
-The teacher encoder is trained via a variational autoencoder (VAE) framework~\cite{higgins2017beta} while the student encoder is trained by imitating the teacher encoder's output.
+The teacher encoder is trained via a variational autoencoder (VAE) framework~\cite{kingma2013auto} while the student encoder is trained by imitating the teacher encoder's output.
 During teacher policy training, the teacher terrain encoder $\phiteacher(\latent | \privileged, \obshist)$ receives the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input, and outputs the latent variable $\latent$ encoding terrain information.
 The resulting latent variable is concatenated with the current observation $\obs$ and processed by the actor network.
 During student policy training, the student terrain encoder $\phistudent(\obshist)$ receives the proprioceptive history $\obshist$ and outputs the latent variable $\studentlatent$.
 \revision{
-Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging beta variational autoencoder ($\beta$-VAE)~\cite{higgins2017beta}.
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging beta variational autoencoder ($\beta$-VAE)~\cite{kingma2013auto}.
 By leveraging $\beta-$VAE, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder. \feiyang{this has nothing to do with the choice of $\beta$-VAE. disentangled = interpretable? should expand more}
 }
 \junnosuke{
-Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging variational autoencoder (VAE)~\cite{higgins2017beta}.
-Thus, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder.
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma}, which train the terrain encoder only via the policy gradient loss, we leverage a VAE~\cite{kingma2013auto} to learn a structured latent space.
+The reconstruction and KL divergence objectives explicitly shape the latent representation, rather than leaving it to be formed implicitly by the policy gradient.
 }
-\junnosuke{quote: To ensure kinematic tracking while maintaining a well-structured latent space, we optimize the architecture using a composite loss function:}
 Rather than reconstructing the full privileged observation $\privileged$, the VAE decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
 This focuses the latent representation on the information most relevant to terrain estimation.
-The teacher network is jointly optimized by the VAE loss and the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
-\begin{align}
-    \lossteacher &= \lossppo + \lossvae \nonumber \\
-    \lossvae &= (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
-    % \lossvae &= \text{MSE}(\mediascalingnorm, \mediascalingest) + \beta D_\text{KL}(\posterior \| \prior)
-\end{align}
+% old multi-line form (kept for reference):
+% The teacher network is jointly optimized by the VAE loss and the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
+% \begin{align}
+%     \lossteacher &= \lossppo + \lossvae \nonumber \\
+%     \lossvae &= (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
+% \end{align}
+The teacher network is jointly optimized by the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss and the VAE loss, $\lossteacher = \lossppo + \lossvae$, with
+\begin{equation}
+    \lossvae = (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
+\end{equation}
 where $\mediascalingest = \vaedecoder(\latent)$ is the decoded estimate of $\mediascalingnorm$, $\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
-We train the student network with a combined loss consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation$, and a representation matching term $\lossrepresentation$:
-\begin{align}
-    \lossstudent &= \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation \nonumber \\
-    % \lossdistillation &= \text{MSE}(\action, \hat{\action}) \nonumber \\
-    \lossdistillation &= \|\action - \studentaction\|^2_2 \nonumber \\
-    % \lossrepresentation &= \text{MSE}(\latent, \hat{\latent}) + \text{MSE}(\vaedecoder(\latent), \vaedecoder(\hat{\latent}))
-    \lossrepresentation &= \|\latent - \hat{\latent}\|^2_2 + (\vaedecoder(\latent) - \vaedecoder(\hat{\latent}))^2
-\end{align}
+% old multi-line form (kept for reference):
+% We train the student network with a combined loss consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation$, and a representation matching term $\lossrepresentation$:
+% \begin{align}
+%     \lossstudent &= \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation \nonumber \\
+%     \lossdistillation &= \|\action - \studentaction\|^2_2 \nonumber \\
+%     \lossrepresentation &= \|\latent - \hat{\latent}\|^2_2 + (\vaedecoder(\latent) - \vaedecoder(\hat{\latent}))^2
+% \end{align}
+We train the student network with a combined loss $\lossstudent = \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation$, consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation = \|\action - \studentaction\|^2_2$, and a representation matching term
+\begin{equation}
+    \lossrepresentation = \|\latent - \hat{\latent}\|^2_2 + (\vaedecoder(\latent) - \vaedecoder(\hat{\latent}))^2
+\end{equation}
 where $\action \sim \piteacher(\cdot | \obs, \latent)$ and $\latent \sim \phiteacher(\cdot | \privileged, \obshist)$ are the action and latent embedding from the teacher network, $\studentaction \sim \pistudent(\cdot | \obs, \hat{\latent})$ and $\hat{\latent} = \phistudent(\obshist)$ are the action and latent embedding from the student network, and $\vaedecoder(\latent)$ is the VAE decoder, fixed from teacher training.
 The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history.
 The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previous work~\cite{radosavovic2024real}.
@@ -319,7 +325,7 @@ We also build a contact sensor following the rigid contact sensor interface in I
 \textbf{Training:}
 We train the RL policy with $4096$ agents in parallel on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX $4090$ GPU.
 For the teacher, we use PPO jointly with the $\beta$-VAE encoder and train it for $20,000$ iterations.
-For the student, we use DAgger with PPO and initialize the policy weights by copying the teacher policy and fine-tune for $15,000$ iterations.
+For the student, we use DAgger~\cite{ross2011reduction} with PPO and initialize the policy weights by copying the teacher policy and fine-tune for $15,000$ iterations.
 Both algorithms are implemented by extending \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
 The hyperparameters used during training are provided in the open-source code.
 During both training and inference, RL runs at $50$\,Hz, while low-level PD control and physics simulation run at $200$\,Hz.

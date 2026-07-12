@@ -124,18 +124,20 @@ Their reliance on deterministic dynamics, predefined contact sequences, and limi
 % Scaling explicit granular force models to full three-dimensional locomotion on natural terrain remains an open challenge.
 \Yez{also, did you cite Jingang Yi's work?}
 \Yez{I feel the intro missed the intro of RFT. We probably need to introduce it in the paragraph above.}
+\junnosukereply{How about now?}
 
 Learning-based approaches, particularly reinforcement learning (RL), have shown strong potential for robust locomotion. 
 A representative line of work achieves robust locomotion through domain randomization and privileged learning without explicitly modeling terrain dynamics~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
 \revision{These approaches rely on heuristics and approximation of granular media in simulation,\Yez{this is a bit misleading. You just said they did not model the terrain dynamics. Do they still consider granular media?} but do not solve the actual problem in a principled fashion.}
 \junnosuke{
-These approaches rely on heuristics and completely ignore granular media dynamics in simulation, thus do not solve the actual problem in a principled fashion.}
+These approaches rely on heavy domain randomization with rigid contact dynamics, thus do not solve the actual problem in a principled fashion.}
 To address this problem, recent work has incorporated granular contact models directly into the RL training environment~\cite{choi2023learning, luo2025mild}.
-These works still rely on a simplified one-dimensional granular force model for the normal direction and separate heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
+These works still rely on a simplified granular force model for the normal direction and separate heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
 \revision{Unlike prior work that addresses simplified granular contact models for a specific locomotion problem, our approach employs a full three-dimensional contact model based on applicable across diverse real-world granular materials and agile multi-gait locomotion including walking, running, and jumping.}
 \Yez{we should highlight that we consider the accurate 3D RFT model.}
 \junnosuke{
-Unlike prior work that addresses simplified granular contact models for a specific locomotion problem, our approach employs a full three-dimensional contact model based on 3D RFT applicable across diverse real-world granular materials and agile multi-gait locomotion including walking, running, and jumping.
+In contrast, our approach employs a full three-dimensional contact model derived entirely from 3D RFT without heuristic components.
+This yields a more physically grounded contact model that remains applicable across diverse real-world granular materials.
 }
 
 \Yez{The intro misses a paragraph discussing our main approach. It spent 3 paragraphs discussing the related work, but no paragraph discussing our method. E.g., we need to add one paragraph discussing the RL architecture, how we design teacher student paradigm, and how the terrain encoder works, etc.}
