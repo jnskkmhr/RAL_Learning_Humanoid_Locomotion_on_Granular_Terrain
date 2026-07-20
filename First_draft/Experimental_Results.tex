@@ -72,6 +72,7 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
     \caption{
         Online terrain estimation and adapted swing foot clearance (left foot) in simulation.
         When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
+        \junnosuke{Replace with smooth stiffness prediction.}
     }   
     \label{fig:adaptation}
     \vspace{-5mm}
@@ -85,35 +86,38 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
 %     \end{enumerate}
 % }
 Next, we analyze the accuracy of our proposed contact model and its contribution to policy learning.
-We first compare the horizontal travel distance and sinkage of a $35$\,kg box, whose mass matches the robot's, under different contact models.
-The box is initialized at a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s.
-The compared models are IsaacLab's default rigid contact model (\modelrigid), 2D RFT with a Coulomb friction model (\modeltwodrft~\cite{li2013terradynamics}), the jammed granular cone models (\modelconesingle~\cite{choi2023learning} and \modelconemulti~\cite{luo2025mild}), our 3D contact model (\modelthreedrft), and the material point method (\modelmpm~\cite{daviet2016semi}), which serves as the ground truth.
+We first compare the horizontal travel distance and sinkage of a $35$\,kg object, whose mass matches the robot's, under different contact models.
+The object is initialized at a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s.
+The compared models are IsaacLab's default rigid contact model (\modelrigid), 2D RFT with a Coulomb friction model (\modeltwodrft~\cite{li2013terradynamics}), the jammed granular cone models (\modelconesingle~\cite{choi2023learning} and \modelconemulti~\cite{luo2025mild}), our 3D contact model (\modelthreedrft), and the material point method (\modelmpm~\cite{daviet2016semi}).
 We randomize the grain density and the internal and surface friction coefficients across trials, and compare the resulting distributions of horizontal travel distance and sinkage against those of \modelmpm.
 Corresponding snapshots of the simulation results are shown in Fig.~\ref{fig:sim-contact-comparison}.
+We treat Newton's MPM simulation as a continuum reference for granular intrusion. 
+Thus, its validation against real-world physical experiments is out-of-our scope. 
+We aim to evaluate which reduced-order models best reproduce MPM's intrusion trends.
 
-Fig.~\ref{fig:sim-contact-ablation} shows the statistics of the box's horizontal travel distance and sinkage (left) and the ground reaction force (GRF) profiles (right) under different contact models.
+Fig.~\ref{fig:sim-contact-ablation} shows the statistics of the object's horizontal travel distance and sinkage (left) and the ground reaction force (GRF) profiles (right) under different contact models.
 Across the randomized trials, our proposed contact model achieves the closest horizontal travel distance and sinkage to the MPM simulation, while \modeltwodrft and \modelconemulti produce a substantially larger horizontal travel distance.
 \modelconesingle produces an excessively large horizontal travel distance due to its single-point contact formulation, and is therefore omitted from the plot.
 The GRF in the $x$ and $z$ directions produced by our model also match the MPM simulation more closely than those of \modeltwodrft.
-In the lateral direction, \modeltwodrft produces no force response, as its Coulomb-type tangential component acts only along the slip direction within the sagittal plane, whereas our model generates lateral resistance through the angular dependence of 3D RFT.
-Nonetheless, one discrepancy from MPM remains: both \modelthreedrft and \modeltwodrft exhibit oscillations in the GRF, since the quasi-static assumption makes the contact force respond instantaneously to changes in the intrusion velocity, without the transient damping of the granular media captured by MPM.
-Notably, the oscillation of \modelthreedrft decays as the box settles, while that of \modeltwodrft persists throughout the episode.
-\junnosuke{Check sentence.}
+In the lateral direction, \modeltwodrft produces no force response, as its Coulomb-type tangential component acts only along the slip direction within the sagittal plane.
+In contrast, the lateral force response of our model emerges naturally from the 3D RFT formulation rather than from a heuristically designed tangential model.
+% Nonetheless, one discrepancy from MPM remains: both \modelthreedrft and \modeltwodrft exhibit oscillations in the GRF, since the quasi-static assumption makes the contact force respond instantaneously to changes in the intrusion velocity, without the transient damping of the granular media captured by MPM.
+% Notably, the oscillation of \modelthreedrft decays as the object settles, while that of \modeltwodrft persists throughout the episode.
+% \junnosuke{Check sentence.}
 
 \begin{figure}[t]
     \centering
     % Left figure
     \begin{minipage}{1.0\linewidth}
         \centering
-        % \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_ablation.pdf}
-        \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/tile_image_long.pdf}
+        \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_snapshot.pdf}
     \end{minipage}
     \caption{
     Snapshots of a $35$\,kg box projected at $1.0$\,m/s under different contact models.
     From left to right and top to bottom: \modelthreedrft, \modeltwodrft~\cite{li2013terradynamics}, \modelconesingle~\cite{choi2023learning}, \modelconemulti~\cite{luo2025mild}, and \modelmpm~\cite{daviet2016semi}.
     }
     \label{fig:sim-contact-comparison}
-    % \vspace{-2mm}
+    \vspace{-2mm}
 \end{figure}
 
 \begin{figure}[t]
@@ -138,6 +142,37 @@ Notably, the oscillation of \modelthreedrft decays as the box settles, while tha
     \label{fig:sim-contact-ablation}
     \vspace{-5mm}
 \end{figure}
+
+% \begin{figure}[t]
+%     \centering
+%     % Left figure
+%     \begin{minipage}{0.32\linewidth}
+%         \centering
+%         \caption*{Box}
+%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_drift_sinkage_35kg_box.pdf}
+%     \end{minipage}
+%     \hfill
+%     % Right figure
+%     \begin{minipage}{0.32\linewidth}
+%         % \vspace{-4mm}
+%         \centering
+%         \caption*{Sphere}
+%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_drift_sinkage_35kg_sphere.pdf}
+%     \end{minipage}
+%     \begin{minipage}{0.32\linewidth}
+%         % \vspace{-4mm}
+%         \centering
+%         \caption*{Cylinder}
+%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_drift_sinkage_35kg_cylinder.pdf}
+%     \end{minipage}
+%     \caption{
+%     Horizontal travel distance and sinkage of a $35$\,kg object projected at $1.0$\,m/s in the sagittal direction.
+%     Each plot demonstrates results for different object shapes: box (left), sphere (middle), and cylinder (right).
+%     Each point corresponds to one trial with randomized material density, surface friction, and internal friction coefficients under \modeltwodrft~\cite{li2013terradynamics}, \modelconemulti~\cite{luo2025mild}, \modelthreedrft, and \modelmpm~\cite{daviet2016semi}.
+%     }
+%     \label{fig:sim-contact-ablation}
+%     \vspace{-5mm}
+% \end{figure}
 
 % \begin{table}[t]
 %     \centering
@@ -165,6 +200,23 @@ Notably, the oscillation of \modelthreedrft decays as the box settles, while tha
 %     \vspace{-3mm}
 %     \label{tab:contact-ablation}
 % \end{table}
+
+
+\textbf{Policy Performance per Contact Model: }
+We also evaluate the contribution of each contact model to the final policy performance. 
+For this purpose, we train \textit{vanilla} PPO policies with the contact models mentioned above except \modelconesingle, due to its excessively large horizontal travel distance.
+Then, we deploy each policy on simulated poppy seed using MPM.
+In addition to success rate and velocity tracking error, we report the $L_2$ norms of the torso's roll/pitch angular velocity ($\|\wxy\|_2$) and angular acceleration ($\|\wxydot\|_2$) to evaluate the torso's posture regulation and motion smoothness.
+% We measure success rate, velocity/orientation tracking error, and L$2$ norm of $\mathrm{xy}$ components of torso's projected gravity ($\projgravxynorm$) by running $100$ episodes on simulated poppy seed using MPM.
+To evaluate the policy's locomotion capability under both straight-line and turning motions, we conduct forward walking with forward velocity sampled from $1.0$ to $2.5$\,m/s and circular walking with turning radius $1.0$\,m and angular velocity sampled from $0.5$ to $1.0$\,rad/s.
+The results are summarized in Table~\ref{tab:contact-ablation}.
+In forward walking, all policies trained with soft contact models achieve a $100\%$ success rate with similar velocity tracking errors, whereas \modelrigid fails in every episode.
+This indicates that forward locomotion is dominated by resistive forces along the normal and sagittal directions, which every soft contact model captures reasonably well.
+The gap emerges in circular walking, where turning requires the stance foot to pivot under load and the shear direction varies continuously relative to the foot's orientation and intrusion state.
+In this regime, Coulomb friction heuristics deviate from the true tangential response of granular media.
+Here, \modelthreedrft achieves lower torso angular velocity and angular acceleration than \modelconemulti, and substantially lower than \modeltwodrft.
+This indicates that training with a more realistic tangential force model yields smoother motion.
+These results suggest that \modelthreedrft is the most suitable contact model for locomotion learning, combining physical accuracy, motion smoothness, and a heuristic-free formulation.
 
 \begin{table}[t]
     \centering
@@ -201,25 +253,9 @@ Notably, the oscillation of \modelthreedrft decays as the box settles, while tha
         \end{tabular}%
         }
     \end{minipage}
-    \vspace{-3mm}
+    % \vspace{-3mm}
     \label{tab:contact-ablation}
 \end{table}
-
-Furthermore, we evaluate the contribution of each contact model to the final policy performance. 
-For this purpose, we train \textit{vanilla} PPO policies with the contact models mentioned above except \modelconesingle, due to its excessively large horizontal travel distance.
-Then, we deploy each policy on simulated poppy seed using MPM.
-In addition to success rate and velocity tracking error, we report the $L_2$ norms of the torso's roll/pitch angular velocity ($\|\wxy\|_2$) and angular acceleration ($\|\wxydot\|_2$) to evaluate the torso's posture regulation and motion smoothness.
-% We measure success rate, velocity/orientation tracking error, and L$2$ norm of $\mathrm{xy}$ components of torso's projected gravity ($\projgravxynorm$) by running $100$ episodes on simulated poppy seed using MPM.
-To evaluate the policy's locomotion capability under both straight-line and turning motions, we conduct forward walking with forward velocity sampled from $1.0$ to $2.5$\,m/s and circular walking with turning radius $1.0$\,m and angular velocity sampled from $0.5$ to $1.0$\,rad/s.
-The results are summarized in Table~\ref{tab:contact-ablation}.
-In forward walking, all policies trained with soft contact models achieve a $100\%$ success rate with similar velocity tracking errors, whereas \modelrigid fails in every episode.
-This indicates that forward locomotion is dominated by resistive forces along the normal and sagittal directions, which every soft contact model captures reasonably well.
-The gap emerges in circular walking, where turning requires the stance foot to pivot under load and the shear direction varies continuously relative to the foot's orientation and intrusion state.
-In this regime, Coulomb friction heuristics deviate from the true tangential response of granular media.
-Here, \modelthreedrft achieves lower torso angular velocity and angular acceleration than \modelconemulti, and substantially lower than \modeltwodrft.
-This indicates that training with a more realistic tangential force model yields smoother motion.
-These results suggest that \modelthreedrft is the most suitable contact model for locomotion learning, combining physical accuracy, motion smoothness, and a heuristic-free formulation.
-\junnosuke{Is this statement too strong??}
 
 % \begin{figure}[t]
 %     % \vspace{-5mm}
@@ -231,6 +267,33 @@ These results suggest that \modelthreedrft is the most suitable contact model fo
 %     \label{fig:sim-contact-policy-ablation}
 %     % \vspace{-5mm}
 % \end{figure}
+
+\textbf{Locomotion with Added Torso Mass: }
+To evaluate robustness to unmodeled payload, we attach an additional $12$\,kg mass to the torso and command a circular walking reference trajectory to the vanilla policies trained with \modeltwodrft, \modelconemulti, and \modelthreedrft.
+We assess torso stability through the roll and pitch angles and the corresponding angular velocity, as shown in Fig.~\ref{fig:sim-contact-ablation-policy-payload}.
+The \modelthreedrft policy maintains the smallest attitude oscillations throughout the trial, whereas the \modeltwodrft policy exhibits severe wobbling, and \modelconemulti shows a pronounced pitch deviation that would be unsafe on hardware.
+When the payload is increased to $13$\,kg, the \modeltwodrft and \modelconemulti policies fail within the first $5$\,s, while the \modelthreedrft policy completes three full circles before exiting the granular testbed due to accumulated tracking drift.
+
+\begin{figure}[t]
+    \centering
+    % Left figure
+    \begin{minipage}{0.49\linewidth}
+        \centering
+        \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_policy_comparison_12kg_payload_data.pdf}
+    \end{minipage}
+    \hfill
+    % Right figure
+    \begin{minipage}{0.49\linewidth}
+        % \vspace{-4mm}
+        \centering
+        \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_policy_comparison_12kg_payload.pdf}
+    \end{minipage}
+    \caption{
+    Torso roll angle, pitch angle, and $L_2$ norm of the roll/pitch angular velocity over time (left) and simulation snapshots (right) for \modeltwodrft, \modelconemulti, and \modelthreedrft during circular walking with a $12$\,kg torso payload.
+    }
+    \label{fig:sim-contact-ablation-policy-payload}
+    \vspace{-5mm}
+\end{figure}
 
 %%% Hardware experiments
 \subsection{Hardware Experiments}

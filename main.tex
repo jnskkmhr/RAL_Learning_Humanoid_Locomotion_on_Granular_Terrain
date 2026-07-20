@@ -71,8 +71,8 @@
 
 \author{Junnosuke Kamohara$^{1}$, 
         Feiyang Wu$^{1}$,       
-        Andy Ningan Zong$^{1}$, 
-        Cheng-Yuan Li$^{1}$, \\
+        Andy Ningan Zong$^{1}$, \\
+        % Cheng-Yuan Li$^{1}$, \\
         Daniel I. Goldman$^{2}$, 
         Yashwanth Nakka$^{1}$, 
         Seth Hutchinson$^{3}$, 
@@ -133,7 +133,7 @@ It captures realistic penetration and tangential drag during training, enabling 
 }
 To adapt to varying terrain conditions, we train a terrain-adaptive locomotion controller via teacher-student RL, using a variational autoencoder (VAE) to encode terrain information into a compact latent representation.
 %\revision{Simulation studies using material point method (MPM) demonstrate that our method generalizes to out-of-distribution granular terrains, achieves $100\%$ success rates, \Yez{100\% looks too strong. maybe simply say "significantly higher success rate".} and demonstrates zero-shot terrain identification and adaptation.}
-\junnosuke{Simulation studies using material point method (MPM) with NVIDIA Newton demonstrate that our method generalizes to out-of-distribution granular terrains, achieves a significantly higher success rate than baselines, and demonstrates zero-shot terrain identification and adaptation.}
+\junnosuke{Simulation studies using material point method (MPM) with NVIDIA Newton demonstrate that our method generalizes to unseen granular terrains, achieves a significantly higher success rate than baselines, and demonstrates zero-shot terrain identification and adaptation.}
 We further validate our approach through extensive hardware experiments across diverse real-world granular terrains including basalt, dry sand, and beach sand.
 To the best of our knowledge, this is the first demonstration of agile humanoid locomotion, including running and jumping on real-world granular terrain.
 \junnosukereply{
@@ -154,6 +154,7 @@ Humanoid robots, granular terrain, terrain estimation, reinforcement learning
 \input{First_draft/Evaluation}
 \input{First_draft/Experimental_Results}
 \input{First_draft/Conclusion_and_Future_Works}
+\input{First_draft/Acknowledgement.tex}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

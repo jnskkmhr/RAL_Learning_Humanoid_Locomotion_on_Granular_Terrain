@@ -210,9 +210,9 @@ By leveraging $\beta-$VAE, we have explicit objective functions to shape the lat
 }
 \junnosuke{
 Unlike previous methods~\cite{lee2020challenging, kumar2021rma}, which train the terrain encoder only via the policy gradient loss, we leverage a VAE~\cite{kingma2013auto} to learn a structured latent space.
-The reconstruction and KL divergence objectives explicitly shape the latent representation, rather than leaving it to be formed implicitly by the policy gradient.
+% The reconstruction and KL divergence objectives explicitly shape the latent representation, rather than leaving it to be formed implicitly by the policy gradient.
 }
-Rather than reconstructing the full privileged observation $\privileged$, the VAE decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
+We design the VAE decoder $\vaedecoder(\latent)$ to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
 This focuses the latent representation on the information most relevant to terrain estimation.
 % old multi-line form (kept for reference):
 % The teacher network is jointly optimized by the VAE loss and the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
