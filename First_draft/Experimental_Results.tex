@@ -4,13 +4,23 @@ We evaluate the performance of the proposed control system for robust walking an
 
 \subsection{Simulation Evaluation}
 
+We first evaluate the fidelity of our contact model in isolation through a box intrusion experiment, comparing horizontal travel distance, ground penetration, and ground reaction forces against the material point method (MPM).
+We then examine how the contact model used during training affects the resulting locomotion policy, evaluating torso stability and tracking accuracy under straight-line and turning walking, as well as robustness to unmodeled payload.
+
+Next, we evaluate our terrain-adaptive policy across basalt, sand, and poppy seed terrain and compare it against policies trained with the rigid and 3D RFT contact models.
+Finally, we analyze the policy's ability to perceive and adapt its behavior during transitions between terrains of varying stiffness.
+
+\textbf{Simulation Setup: }
+We test on high-fidelity granular terrain simulated with the MPM solver~\cite{daviet2016semi} from NVIDIA Newton physics~\cite{newton_physics}.
+The evaluation uses two contact solvers: MuJoCo Warp~\cite{todorov2012mujoco} handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on the deformable sand.
+Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
+Furthermore, we assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight.
+We use success rate (SR), velocity tracking error $\velerror$, and yaw tracking error $\yawerror$ as metrics.
+The success rate is measured by running $100$ episodes and computing the proportion of episodes that succeed in reaching the end of the terrain.
+An episode is considered a failure if the robot violates the base height constraint ($p_z < 0.2\,\text{m}$), the orientation constraint ($|\theta_x| > \tfrac{\pi}{4}$ or $|\theta_y| > \tfrac{\pi}{4}$\,rad), or fails to reach the end of the terrain within $10$\,s.
+Tracking error is measured as the mean absolute error between the commanded and measured base velocity, computed over $10$\,s episodes.
+
 \textbf{Contact Model Comparative Studies: }
-% \junnosuke{
-%     \begin{enumerate}
-%         \item Add perturbation test result during circular walking.
-%         \item Check how we pitch 3D-RFT vs ConeDRFT-Multi results: motion naturalness / how much base deviates / leg cross etc (always add force to base lateral direction.)
-%     \end{enumerate}
-% }
 Next, we analyze the accuracy of our proposed contact model and its contribution to policy learning.
 We first compare the horizontal travel distance and sinkage of a $35$\,kg object, whose mass matches the robot's, under different contact models.
 The object is initialized at a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s.
@@ -22,8 +32,8 @@ We aim to evaluate which reduced-order models best reproduce MPM's intrusion tre
 
 Fig.~\ref{fig:sim-contact-ablation} shows the statistics of the object's horizontal travel distance and sinkage (left) and the ground reaction force (GRF) profiles (right) under different contact models.
 Across the randomized trials, our proposed contact model achieves the closest horizontal travel distance and sinkage to the MPM simulation, while \modeltwodrft and \modelconemulti produce a substantially larger horizontal travel distance.
-\modelconesingle produces an excessively large horizontal travel distance due to its single-point contact formulation, and is therefore omitted from the plot.
-\junnosuke{Emphasize single point contact assumption does not hold for biped with alrge foot area?}
+\modelconesingle produces excessive slippage, as its single-point contact formulation does not hold for a bipedal robot with a large foot area.
+It is therefore omitted from the main results.
 The GRF in the $x$ and $z$ directions produced by our model also match the MPM simulation more closely than those of \modeltwodrft.
 In the lateral direction, \modeltwodrft produces no force response, as its Coulomb-type tangential component acts only along the slip direction within the sagittal plane.
 In contrast, the lateral force response of our model emerges naturally from the 3D RFT formulation rather than from a heuristically designed tangential model.
@@ -62,9 +72,9 @@ In contrast, the lateral force response of our model emerges naturally from the 
     \end{minipage}
     \caption{
     Horizontal travel distance and sinkage (left) and ground reaction force (GRF) profiles (right).
-    Left: each point corresponds to one trial with randomized material density, surface friction, and internal friction coefficients. \
+    On the left, each point corresponds to one trial with randomized material density, surface friction, and internal friction coefficients. \
     % under \modelrigid, \modeltwodrft~\cite{li2013terradynamics}, \modelconemulti~\cite{luo2025mild}, \modelthreedrft, and \modelmpm~\cite{daviet2016semi}.
-    Right: GRF components over time on basalt terrain for \modeltwodrft, \modelthreedrft, and \modelmpm.
+    % Right: GRF components over time on basalt terrain for \modeltwodrft, \modelthreedrft, and \modelmpm.
     }
     \label{fig:sim-contact-ablation}
     \vspace{-5mm}
@@ -140,7 +150,7 @@ To evaluate the policy's locomotion capability under both straight-line and turn
 The results are summarized in Table~\ref{tab:contact-ablation}.
 In forward walking, all policies trained with soft contact models achieve a $100\%$ success rate with similar velocity tracking errors, whereas \modelrigid fails in every episode.
 This indicates that forward locomotion is dominated by resistive forces along the normal and sagittal directions, which every soft contact model captures reasonably well.
-The gap emerges in circular walking, where turning requires the stance foot to pivot under load and the shear direction varies continuously relative to the foot's orientation and intrusion state.
+The gap emerges in circular walking \feiyang{figure of the trajectory in xy plane would be helpful here}, where turning requires the stance foot to pivot under load and the shear direction varies continuously relative to the foot's orientation and intrusion state.
 In this regime, Coulomb friction heuristics deviate from the true tangential response of granular media.
 Here, \modelthreedrft achieves lower torso angular velocity and angular acceleration than \modelconemulti, and substantially lower than \modeltwodrft.
 This indicates that training with a more realistic tangential force model yields smoother motion.
@@ -199,7 +209,7 @@ These results suggest that \modelthreedrft is the most suitable contact model fo
 
 % \textbf{Locomotion with Added Torso Mass: }
 To evaluate robustness to unmodeled payload, we attach an additional $12$\,kg mass to the torso and command a circular walking reference trajectory to the vanilla policies trained with \modeltwodrft, \modelconemulti, and \modelthreedrft.
-We assess torso stability through the roll and pitch angles and the corresponding angular velocity, as shown in Fig.~\ref{fig:sim-contact-ablation-policy-payload}.
+We assess torso stability through the roll and pitch angles and the corresponding angular velocity, as shown in Fig.~\ref{fig:sim-contact-ablation-policy-payload} \feiyang{compute average tracking error in a bar plot would be more clear + plot on SR}.
 The \modelthreedrft policy maintains the smallest attitude oscillations throughout the trial, whereas the \modeltwodrft policy exhibits severe wobbling, and \modelconemulti shows a pronounced pitch deviation that would be unsafe on hardware.
 When the payload is increased to $13$\,kg, the \modeltwodrft and \modelconemulti policies fail within the first $5$\,s, while the \modelthreedrft policy completes three full circles before exiting the granular testbed due to accumulated tracking drift.
 
@@ -219,9 +229,10 @@ When the payload is increased to $13$\,kg, the \modeltwodrft and \modelconemulti
     \end{minipage}
     \caption{
     Torso roll angle, pitch angle, and $L_2$ norm of the roll/pitch angular velocity over time (left) and simulation snapshots (right) for \modeltwodrft, \modelconemulti, and \modelthreedrft during circular walking with a $12$\,kg torso payload.
+    \feiyang{left fig is not readable.}
     }
     \label{fig:sim-contact-ablation-policy-payload}
-    \vspace{-5mm}
+    % \vspace{-5mm}
 \end{figure}
 
 \textbf{Per-Terrain Evaluation:}
@@ -293,6 +304,11 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
     \caption{
         Online terrain estimation and adapted swing foot clearance (left foot) in simulation.
         When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
+        \feiyang{aesthetic can be better. 
+                - color of the ground, 
+                - conitunity of three frames, or use a clear separation
+                - colors in the plots
+        }
     }   
     \label{fig:adaptation}
     \vspace{-5mm}
@@ -300,9 +316,11 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
 
 %%% Hardware experiments
 \subsection{Hardware Experiments}
-\feiyang{Give an overview and the set up. E.g. we deploy the policy in the real world, conducted what experiments, the robot's description, etc. G1 is popular, and so is locomotion but this has to be self contained.}
-We measure the success rate and tracking accuracy of our method over diverse granular terrain, including basalt, dry sand, and soft beach sand, as presented in Fig.~\ref{fig:hardware-results}.
-Consistent with the simulation results, our policy performs better than the baseline policies in maintaining balance and tracking given commands.
+We deploy the trained RL policy on a Unitree G1 humanoid robot to validate our approach in the real world.
+The policy outputs joint position targets at $50$\,Hz, which are sent to the robot's low-level PD control board.
+We test the policy on three types of granular terrain: basalt, a beach volleyball court, and a beach, as illustrated in Fig.~\ref{fig:hardware-results}.
+As in simulation, we use success rate, velocity tracking error, and yaw tracking error as metrics.
+We consider an episode a failure if the robot fails to maintain upright posture and requires human intervention.
 
 \textbf{Per-Terrain Evaluation:}
 We investigate the performance of the proposed controller on basalt and dry sand to analyze its robustness across different materials.
@@ -344,6 +362,7 @@ To this end, we pay attention to the joint torques estimated from the measured m
 Fig.~\ref{fig:hardware-energy} shows the estimated torques of the hip pitch, knee, and ankle pitch joints of both legs during forward walking ($v = 1.5$\,m/s).
 Our policy shows the smallest peak ankle pitch torque with similar hip and knee torques, indicating compliant ankle control that minimizes terrain disturbance.
 This finding aligns with the observation in the supplementary video that our controller exhibits the least stamping motion and kicks up the least sand among the three controllers.
+\feiyang{somehow I can only see left ankle pitch having a siginificant different. others, not so much. should we skip this part or only keep left ankle pitch? why right ankle pitch not having the same effect?}
 
 % Furthermore, we analyze the cost of transport~\cite{CoTestimation2018} $\text{CoT} = \tfrac{\langle \sum_j |\dot{\mathrm{q}}_j \tau_j| \rangle}{m g \langle v \rangle}$ where $\langle \cdot \rangle$ denotes the time average, to measure locomotion efficiency across different commanded velocities.
 % Fig.~\ref{fig:hardware-energy} demonstrates that our controller achieves consistently lower CoT than the baseline policies, indicating superior energy efficiency.
@@ -390,6 +409,7 @@ Fig.~\ref{fig:adaptation-hw} illustrates that the predicted terrain stiffness (n
 Accordingly, foot clearance increases from a nominal value of $9$\,cm to approximately $12$\,cm to clear the foot from the ground.
 This coordinated change in foot clearance and predicted terrain stiffness demonstrates the policy's ability to adapt its locomotion strategy in response to varying ground conditions.
 In contrast, \modelthreedrft does not show such adaptation, which may explain its inferior performance on soft sand (see supplementary video).
+\feiyang{is there recorded data we can show? like velocity tracking error plots. want to back up this statement.}
 
 \begin{figure}[t]
     \centering
@@ -397,6 +417,7 @@ In contrast, \modelthreedrft does not show such adaptation, which may explain it
     \caption{
         Online terrain estimation and adapted swing foot clearance (left foot) on hardware.
         When the robot steps onto the soft sand layer, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
+        \feiyang{what is a and what is b on the figure?}
     }   
     \label{fig:adaptation-hw}
 \end{figure}
