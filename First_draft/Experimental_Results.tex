@@ -156,6 +156,46 @@ Here, \modelthreedrft achieves lower torso angular velocity and angular accelera
 This indicates that training with a more realistic tangential force model yields smoother motion.
 These results suggest that \modelthreedrft is the most suitable contact model for locomotion learning, combining physical accuracy, motion smoothness, and a heuristic-free formulation.
 
+% \begin{table}[t]
+%     \centering
+%     \scriptsize
+%     \caption{
+%     Comparison among vanilla policies trained with different contact models.
+%     % : our 3D contact model (\modelthreedrft), \modeltwodrft~\cite{li2013terradynamics}, \modelconemulti~\cite{luo2025mild}, and the rigid contact model (\modelrigid).
+%     Policies are evaluated on poppy seed terrain simulated by MPM.
+%     % We report success rate (SR), velocity tracking error ($e^v$), and the $L_2$ norms of the torso's roll/pitch angular velocity ($\|\wxy\|_2$) and angular acceleration ($\|\wxydot\|_2$).
+%     The highest success rate and lowest errors are highlighted in bold.
+%     N/A indicates that the policy fails to achieve any successful episode; thus, tracking errors are not applicable.
+%     % The \modelthreedrft policy corresponds to \baselineGM in Table~\ref{tab:mpm-evaluation}.
+%     }
+%     \begin{minipage}{1.0\linewidth}
+%         \centering
+%         \scriptsize
+%         \resizebox{\linewidth}{!}{%
+%         \begin{tabular}{c@{\hspace{2pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c}
+%             \toprule
+%             Task & Name &  $\sr$ & $\ev$ & $\angvelxy$ & $\angaccelxy$ \\
+%             \midrule
+%             \multirow{4}{*}{\shortstack{Forward\\walk}} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstd{0.36}{0.12}$  & $\valstd{0.71}{0.14}$ & $\valstd{27.42}{5.40}$ \\
+%             {} & \modeltwodrft & $\valstdb{100}{0}$ & $\valstd{0.35}{0.14}$  & $\valstd{0.80}{0.14}$ & $\valstd{31.78}{4.95}$ \\
+%             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+%             {} & \modelconemulti & $\valstdb{100}{0}$ & $\valstdb{0.34}{0.15}$  & $\valstdb{0.70}{0.09}$ & $\valstdb{27.35}{3.87}$ \\
+%             {} & \modelrigid & $0$ & N/A & N/A & N/A \\ 
+%             % table break
+%             \midrule
+%             \multirow{4}{*}{\shortstack{Circular\\walk}} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstdb{0.39}{0.01}$ & $\valstdb{17.30}{0.98}$ \\
+%             {} & \modeltwodrft & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstd{0.42}{0.03}$ & $\valstd{25.04}{0.79}$ \\
+%             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+%             {} & \modelconemulti & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstd{0.42}{0.02}$ & $\valstd{19.48}{0.71}$ \\
+%             {} & \modelrigid & $0$ & N/A & N/A & N/A \\
+%             \bottomrule
+%         \end{tabular}%
+%         }
+%     \end{minipage}
+%     % \vspace{-3mm}
+%     \label{tab:contact-ablation}
+% \end{table}
+
 \begin{table}[t]
     \centering
     \scriptsize
@@ -174,20 +214,26 @@ These results suggest that \modelthreedrft is the most suitable contact model fo
         \resizebox{\linewidth}{!}{%
         \begin{tabular}{c@{\hspace{2pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c}
             \toprule
-            Task & Name &  $\sr$ & $\ev$ & $\angvelxy$ & $\angaccelxy$ \\
+            Task & Name &  $\dtw$ & $\ev$ & $\angvelxy$ & $\angaccelxy$ \\
             \midrule
-            \multirow{4}{*}{\shortstack{Forward\\walk}} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstd{0.36}{0.12}$  & $\valstd{0.71}{0.14}$ & $\valstd{27.42}{5.40}$ \\
+            \multirow{4}{*}{\shortstack{Circular\\walk\\flat}} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstd{0.36}{0.12}$  & $\valstd{0.71}{0.14}$ & $\valstd{27.42}{5.40}$ \\
             {} & \modeltwodrft & $\valstdb{100}{0}$ & $\valstd{0.35}{0.14}$  & $\valstd{0.80}{0.14}$ & $\valstd{31.78}{4.95}$ \\
             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
             {} & \modelconemulti & $\valstdb{100}{0}$ & $\valstdb{0.34}{0.15}$  & $\valstdb{0.70}{0.09}$ & $\valstdb{27.35}{3.87}$ \\
-            {} & \modelrigid & $0$ & N/A & N/A & N/A \\ 
+            {} & \modelrigid & N/A & N/A & N/A & N/A \\ 
             % table break
             \midrule
-            \multirow{4}{*}{\shortstack{Circular\\walk}} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstdb{0.39}{0.01}$ & $\valstdb{17.30}{0.98}$ \\
+            \multirow{4}{*}{\shortstack{S-Shape\\walk\\flat}} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstdb{0.39}{0.01}$ & $\valstdb{17.30}{0.98}$ \\
             {} & \modeltwodrft & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstd{0.42}{0.03}$ & $\valstd{25.04}{0.79}$ \\
             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
             {} & \modelconemulti & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstd{0.42}{0.02}$ & $\valstd{19.48}{0.71}$ \\
-            {} & \modelrigid & $0$ & N/A & N/A & N/A \\
+            {} & \modelrigid & N/A & N/A & N/A & N/A \\
+            \midrule
+            \multirow{4}{*}{\shortstack{Circular\\walk\\rough}} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstdb{0.39}{0.01}$ & $\valstdb{17.30}{0.98}$ \\
+            {} & \modeltwodrft & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstd{0.42}{0.03}$ & $\valstd{25.04}{0.79}$ \\
+            % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+            {} & \modelconemulti & $\valstdb{100}{0}$ & $\valstdb{0.11}{0.01}$  & $\valstd{0.42}{0.02}$ & $\valstd{19.48}{0.71}$ \\
+            {} & \modelrigid & N/A & N/A & N/A & N/A \\
             \bottomrule
         \end{tabular}%
         }
