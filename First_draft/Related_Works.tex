@@ -13,8 +13,10 @@ RFT is a force model for arbitrarily-shaped bodies that captures the resistive f
 Since RFT retains an analytical structure with parameters fit from intrusion experiments, it is a middle ground between simplified contact models and high-fidelity particle-based models.
 It computes the quasistatic reaction force on an intruding body as a function of the intruder's velocity angle, orientation, \ye{this refers to body orientation, right?} and penetration depth.
 Recent works on legged locomotion have demonstrated the use of RFT in policy learning as a promising approach~\cite{choi2023learning,chen2024identifying,luo2025mild}.
-Yet, prior works primarily rely on a simplified version of RFT with heuristics. \ye{is it better to call it "2D RFT with heuristics"?}
-In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, and integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator Newton \cite{}. \ye{add a reference}
+\revision{Yet, prior works primarily rely on a simplified version of RFT with heuristics. \ye{is it better to call it "2D RFT with heuristics"?}}
+\junnosuke{Yet, prior works primarily rely on 2D RFT with heuristics.}
+\revision{In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, and integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator Newton \cite{}. \ye{add a reference}}
+\junnosuke{In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator, and evluate policy in Newton's MPM simulation~\cite{newton_physics,daviet2016semi}.}
 
 
 \subsection{Legged Locomotion on Deformable Surface}
@@ -22,7 +24,7 @@ The robotics community has explored model-based and learning-based approaches to
 Model-based approaches incorporate granular contact models either as gait and contact force constraints or as system dynamics in trajectory optimization (TO)~\cite{xiong2017stability,gosyne2018bipedial,hubicki2016tractable,chang2020learning}.
 For example, a few works define moment constraints by estimating the stability region of a linear inverted pendulum and imposing it in hybrid zero dynamics optimization~\cite{xiong2017stability}, while others synthesize stable gaits via zero moment point methods~\cite{gosyne2018bipedial}.
 Other approaches embed terrain dynamics into TO, such as incorporating a terrain model into hopper dynamics for impulsive jumping on granular media~\cite{hubicki2016tractable} or learning ground reaction forces online via Gaussian processes~\cite{chang2020learning}.
-Despite recent progress on locomotion over mud~\cite{godon2025mud} and dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on small-scale \ye{better to say "low-dimensional"?} robots in simplified laboratory settings.
+Despite recent progress on locomotion over mud~\cite{godon2025mud} and dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on \revision{small-scale} \ye{better to say "low-dimensional"?} \junnosuke{low-dimensional} robots in simplified laboratory settings.
 
 Learning-based methods, particularly reinforcement learning (RL), offer a promising alternative.
 A representative approach relies on domain randomization and privileged learning without explicitly modeling intricate terrain dynamics~\cite{miki2022learning, lee2020challenging, radosavovic2024real, wu2025learn}. 
