@@ -140,20 +140,14 @@ In contrast, the lateral force response of our model emerges naturally from the 
 
 
 \textbf{Policy Performance per Contact Model: }
-We also evaluate the contribution of each contact model to the final policy performance. 
+We also evaluate the contribution of each contact model to the final policy performance.
 For this purpose, we train PPO policies with the contact models mentioned above except \textbf{\modelconesingle} as it does not provide the stable simulation that can train policy.
-Then, we evaluate each policy with MPM simulation on poppy seed using three key metrics: (1) the $L_2$ norms of the torso's roll/pitch angular velocity ($\|\wxy\|_2$), (2) angular acceleration ($\|\wxydot\|_2$), (3) contact foot velocity, and (4) applied torque on ankle joints. 
-% In addition to success rate and velocity tracking error, we report the $L_2$ norms of the torso's roll/pitch angular velocity ($\|\wxy\|_2$) and angular acceleration ($\|\wxydot\|_2$) to evaluate the torso's posture regulation and motion smoothness.
-% We measure success rate, velocity/orientation tracking error, and L$2$ norm of $\mathrm{xy}$ components of torso's projected gravity ($\projgravxynorm$) by running $100$ episodes on simulated poppy seed using MPM.
-To evaluate the policy's locomotion capability under both straight-line and turning motions, we conduct forward walking with forward velocity sampled from $1.0$ to $2.5$\,m/s and circular walking with turning radius $1.0$\,m and angular velocity sampled from $0.5$ to $1.0$\,rad/s.
-The results are summarized in Table~\ref{tab:contact-ablation}.
-In forward walking, all policies trained with soft contact models achieve a $100\%$ success rate with similar velocity tracking errors, whereas \modelrigid fails in every episode.
-This indicates that forward locomotion is dominated by resistive forces along the normal and sagittal directions, which every soft contact model captures reasonably well.
-The gap emerges in circular walking \feiyang{figure of the trajectory in xy plane would be helpful here}, where turning requires the stance foot to pivot under load and the shear direction varies continuously relative to the foot's orientation and intrusion state.
-In this regime, Coulomb friction heuristics deviate from the true tangential response of granular media.
-Here, \modelthreedrft achieves lower torso angular velocity and angular acceleration than \modelconemulti, and substantially lower than \modeltwodrft.
-This indicates that training with a more realistic tangential force model yields smoother motion.
-These results suggest that \modelthreedrft is the most suitable contact model for locomotion learning, combining physical accuracy, motion smoothness, and a heuristic-free formulation.
+We then evaluate each policy with MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
+We finalize three evaluation scenarios, circular walking on flat terrain and rough terrain, and straight walking on deep sand with a $30$\,cm depth and a low internal friction angle of $20^\circ$.
+These scenarios are chosen to highlight the performance difference among \modeltwodrft, \modelconemulti, and \modelthreedrft policies, especially when the terrain involves complex tangential-direction intrusion dynamics.
+As in Table~\ref{tab:contact-ablation}, \modelthreedrft outperforms the baselines in all three scenarios, and the performance gap is more significant when the robot walks on rough terrain or deep sand.
+This is because \modelthreedrft captures more complex tangential intrusion dynamics, which is crucial for bipedal locomotion on granular terrain.
+While domain randomization helps improve the performance of \modeltwodrft and \modelconemulti policies, it is not sufficient to match the performance of \modelthreedrft under extreme terrain conditions.
 
 % \begin{table}[t]
 %     \centering
@@ -195,6 +189,52 @@ These results suggest that \modelthreedrft is the most suitable contact model fo
 %     \label{tab:contact-ablation}
 % \end{table}
 
+% \begin{table}[t]
+%     \centering
+%     \scriptsize
+%     \caption{
+%     Comparison among vanilla policies trained with different contact models.
+%     % : our 3D contact model (\modelthreedrft), \modeltwodrft~\cite{li2013terradynamics}, \modelconemulti~\cite{luo2025mild}, and the rigid contact model (\modelrigid).
+%     Policies are evaluated on poppy seed terrain simulated by MPM.
+%     % We report success rate (SR), velocity tracking error ($e^v$), and the $L_2$ norms of the torso's roll/pitch angular velocity ($\|\wxy\|_2$) and angular acceleration ($\|\wxydot\|_2$).
+%     The highest success rate and lowest errors are highlighted in bold.
+%     N/A indicates that the policy fails to achieve any successful episode; thus, tracking errors are not applicable.
+%     % The \modelthreedrft policy corresponds to \baselineGM in Table~\ref{tab:mpm-evaluation}.
+%     }
+%     \begin{minipage}{1.0\linewidth}
+%         \centering
+%         \scriptsize
+%         \resizebox{\linewidth}{!}{%
+%         \begin{tabular}{c@{\hspace{2pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c}
+%             \toprule
+%             Task & Name &  $\dtw$ & $\ev$ & $\angvelxy$ & $\angaccelxy$ \\
+%             \midrule
+%             \multirow{3}{*}{\shortstack{Circular\\walk\\flat}} & \modelthreedrft & $\valstdb{0.106}{0.024}$ & $\valstdb{0.12}{0.01}$  & $\valstd{0.57}{0.01}$ & $\valstdb{21.01}{0.49}$ \\
+%             {} & \modeltwodrft & $\valstd{0.142}{0.026}$ & $\valstdb{0.12}{0.01}$  & $\valstd{0.64}{0.01}$ & $\valstd{26.01}{0.43}$ \\
+%             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+%             {} & \modelconemulti & $\valstd{0.173}{0.034}$ & $\valstd{0.13}{0.01}$  & $\valstdb{0.56}{0.01}$ & $\valstd{21.05}{0.56}$ \\
+%             % {} & \modelrigid & N/A & N/A & N/A & N/A \\
+%             % table break
+%             \midrule
+%             \multirow{3}{*}{\shortstack{Circular\\walk\\rough}} & \modelthreedrft & $\valstdb{0.141}{0.047}$ & $\valstdb{0.15}{0.01}$  & $\valstd{0.71}{0.03}$ & $\valstd{25.55}{1.04}$ \\
+%             {} & \modeltwodrft & $\valstd{0.216}{0.042}$ & $\valstd{0.15}{0.01}$  & $\valstd{0.76}{0.02}$ & $\valstd{29.11}{0.78}$ \\
+%             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+%             {} & \modelconemulti & $\valstd{0.455}{0.101}$ & $\valstd{0.17}{0.03}$  & $\valstdb{0.66}{0.07}$ & $\valstdb{23.76}{2.26}$ \\
+%             % {} & \modelrigid & N/A & N/A & N/A & N/A \\
+%             \midrule
+%             \multirow{3}{*}{\shortstack{Walk\\deep\\sand}} & \modelthreedrft & $\valstdb{0.141}{0.047}$ & $\valstdb{0.15}{0.01}$  & $\valstd{0.71}{0.03}$ & $\valstd{25.55}{1.04}$ \\
+%             {} & \modeltwodrft & $\valstd{0.216}{0.042}$ & $\valstd{0.15}{0.01}$  & $\valstd{0.76}{0.02}$ & $\valstd{29.11}{0.78}$ \\
+%             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+%             {} & \modelconemulti & $\valstd{0.455}{0.101}$ & $\valstd{0.17}{0.03}$  & $\valstdb{0.66}{0.07}$ & $\valstdb{23.76}{2.26}$ \\
+%             % {} & \modelrigid & N/A & N/A & N/A & N/A \\
+%             \bottomrule
+%         \end{tabular}%
+%         }
+%     \end{minipage}
+%     % \vspace{-3mm}
+%     \label{tab:contact-ablation}
+% \end{table}
+
 \begin{table}[t]
     \centering
     \scriptsize
@@ -209,39 +249,33 @@ These results suggest that \modelthreedrft is the most suitable contact model fo
     }
     \begin{minipage}{1.0\linewidth}
         \centering
-        \scriptsize
-        \resizebox{\linewidth}{!}{%
-        \begin{tabular}{c@{\hspace{2pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c}
+        % \scriptsize
+        % \resizebox{\linewidth}{!}{%
+        \begin{tabular}{c@{\hspace{4pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}}
             \toprule
-            Task & Name &  $\dtw$ & $\ev$ & $\angvelxy$ & $\angaccelxy$ \\
+            Task & Name &  $\sr$ & $\pathtracking$ \\
             \midrule
-            \multirow{4}{*}{\shortstack{Circular\\walk\\flat}} & \modelthreedrft & $\valstdb{0.106}{0.024}$ & $\valstdb{0.12}{0.01}$  & $\valstd{0.57}{0.01}$ & $\valstdb{21.01}{0.49}$ \\
-            {} & \modeltwodrft & $\valstd{0.142}{0.026}$ & $\valstdb{0.12}{0.01}$  & $\valstd{0.64}{0.01}$ & $\valstd{26.01}{0.43}$ \\
+            \multirow{3}{*}{\shortstack{Circular walk\\flat}} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.106}{0.024}$ \\
+            {} & \modeltwodrft & $\valb{100}$ & $\valstd{0.142}{0.026}$  \\
             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-            {} & \modelconemulti & $\valstd{0.173}{0.034}$ & $\valstd{0.13}{0.01}$  & $\valstdb{0.56}{0.01}$ & $\valstd{21.05}{0.56}$ \\
-            {} & \modelrigid & N/A & N/A & N/A & N/A \\
+            {} & \modelconemulti & $\valb{100}$ & $\valstd{0.173}{0.034}$ \\
+            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
             % table break
             \midrule
-            \multirow{4}{*}{\shortstack{S-Shape\\walk\\flat}} & \modelthreedrft & TODO & TODO & TODO & TODO \\
-            {} & \modeltwodrft & TODO & TODO & TODO & TODO \\
+            \multirow{3}{*}{\shortstack{Circular walk\\rough}} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.141}{0.047}$ \\
+            {} & \modeltwodrft & $\valb{100}$ & $\valstd{0.216}{0.042}$ \\
             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-            {} & \modelconemulti & TODO & TODO & TODO & TODO \\
-            {} & \modelrigid & N/A & N/A & N/A & N/A \\
+            {} & \modelconemulti & $\valb{100}$ & $\valstd{0.455}{0.101}$ \\
+            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
             \midrule
-            \multirow{4}{*}{\shortstack{Circular\\walk\\rough}} & \modelthreedrft & $\valstdb{0.141}{0.047}$ & $\valstdb{0.15}{0.01}$  & $\valstd{0.71}{0.03}$ & $\valstd{25.55}{1.04}$ \\
-            {} & \modeltwodrft & $\valstd{0.216}{0.042}$ & $\valstd{0.15}{0.01}$  & $\valstd{0.76}{0.02}$ & $\valstd{29.11}{0.78}$ \\
+            \multirow{3}{*}{\shortstack{Walk\\deep sand}} & \modelthreedrft & $\valb{90}$ & $\valstdb{0.107}{0.055}$ \\
+            {} & \modeltwodrft & $20$ & $\valstd{0.497}{0.218}$ \\
             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-            {} & \modelconemulti & $\valstd{0.455}{0.101}$ & $\valstd{0.17}{0.03}$  & $\valstdb{0.66}{0.07}$ & $\valstdb{23.76}{2.26}$ \\
-            {} & \modelrigid & N/A & N/A & N/A & N/A \\
-            \midrule
-            \multirow{4}{*}{\shortstack{S-Shape\\walk\\rough}} & \modelthreedrft & TODO & TODO & TODO & TODO \\
-            {} & \modeltwodrft & TODO & TODO & TODO & TODO \\
-            % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-            {} & \modelconemulti & TODO & TODO & TODO & TODO \\
-            {} & \modelrigid & N/A & N/A & N/A & N/A \\
+            {} & \modelconemulti & $10$ & $\valstd{0.349}{0.041}$ \\
+            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
             \bottomrule
         \end{tabular}%
-        }
+        % }
     \end{minipage}
     % \vspace{-3mm}
     \label{tab:contact-ablation}
@@ -295,6 +329,41 @@ We sample forward velocity commands from $1.0$ to $2.5$\,m/s to evaluate walking
 Results summarized in Table~\ref{tab:mpm-evaluation} demonstrate that the policies trained with \modelthreedrft achieve substantially higher success rates and tracking accuracy than \modelrigid, and \ours achieves the best tracking accuracy overall.
 As evaluation terrain becomes softer, the success rate of \modelrigid drops sharply, confirming that explicit granular contact modeling during training is critical for robust locomotion.
 
+% \begin{table}[t]
+%     \centering
+%     \scriptsize
+%     \caption{
+%     Results of per-terrain evaluation with MPM simulation.
+%     We report success rate (SR), velocity tracking error ($e^v$), and yaw tracking error ($e^{\theta}$).
+%     The highest success rate and lowest tracking errors are highlighted in bold.
+%     N/A indicates that the policy fails to achieve any successful episode; thus, tracking errors are not applicable.
+%     }
+%     \begin{minipage}{1.0\linewidth}
+%         \centering
+%         \scriptsize
+%         \begin{tabular}{c@{\hspace{4pt}}c@{\hspace{4pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c}
+%         \toprule
+%         % Terrain & Name &  $\srtext$ & $\evtext$ & $\eyawtext$ \\
+%         Terrain & Name &  $\sr$ & $\ev$ & $\eyaw$ \\
+%         \midrule
+%         \multirow{3}{*}{basalt} & \ours & $\valstdb{100}{0}$ & $\valstdb{0.29}{0.15}$ & $\valstdb{0.93}{0.27}$ \\
+%         {} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstd{0.35}{0.18}$  & $\valstd{2.71}{0.89}$ \\
+%         {} & \modelrigid & $\valstd{98}{14}$ & $\valstd{0.35}{0.17}$ & $\valstd{1.55}{0.67}$ \\
+%         \midrule
+%         \multirow{3}{*}{sand} & \ours & $\valstdb{100}{0}$ & $\valstdb{0.33}{0.14}$  & $\valstdb{1.86}{0.47}$ \\
+%         {} & \modelthreedrft & $\valstdb{100}{0}$  & $\valstd{0.35}{0.14}$  & $\valstd{2.14}{0.85}$ \\
+%         {} & \modelrigid & $0$ & N/A & N/A \\
+%         \midrule
+%         \multirow{3}{*}{poppy seed} & \ours & $\valstdb{100}{0}$ &  $\valstdb{0.35}{0.14}$ & $\valstd{2.07}{0.42}$ \\
+%         {} & \modelthreedrft & $\valstdb{100}{0}$ &  $\valstd{0.36}{0.12}$ & $\valstdb{1.77}{0.73}$ \\
+%         {} & \modelrigid & $0$ & N/A & N/A \\
+%         \bottomrule
+%         \end{tabular}
+%     \end{minipage}
+%     \vspace{-3mm}
+%     \label{tab:mpm-evaluation}
+% \end{table}
+
 \begin{table}[t]
     \centering
     \scriptsize
@@ -312,16 +381,16 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
         % Terrain & Name &  $\srtext$ & $\evtext$ & $\eyawtext$ \\
         Terrain & Name &  $\sr$ & $\ev$ & $\eyaw$ \\
         \midrule
-        \multirow{3}{*}{basalt} & \ours & $\valstdb{100}{0}$ & $\valstdb{0.29}{0.15}$ & $\valstdb{0.93}{0.27}$ \\
-        {} & \modelthreedrft & $\valstdb{100}{0}$ & $\valstd{0.35}{0.18}$  & $\valstd{2.71}{0.89}$ \\
-        {} & \modelrigid & $\valstd{98}{14}$ & $\valstd{0.35}{0.17}$ & $\valstd{1.55}{0.67}$ \\
+        \multirow{3}{*}{basalt} & \ours & $\valb{100}$ & $\valstdb{0.29}{0.15}$ & $\valstdb{0.93}{0.27}$ \\
+        {} & \modelthreedrft & $\valb{100}$ & $\valstd{0.35}{0.18}$  & $\valstd{2.71}{0.89}$ \\
+        {} & \modelrigid & $98$ & $\valstd{0.35}{0.17}$ & $\valstd{1.55}{0.67}$ \\
         \midrule
-        \multirow{3}{*}{sand} & \ours & $\valstdb{100}{0}$ & $\valstdb{0.33}{0.14}$  & $\valstdb{1.86}{0.47}$ \\
-        {} & \modelthreedrft & $\valstdb{100}{0}$  & $\valstd{0.35}{0.14}$  & $\valstd{2.14}{0.85}$ \\
+        \multirow{3}{*}{sand} & \ours & $\valb{100}$ & $\valstdb{0.33}{0.14}$  & $\valstdb{1.86}{0.47}$ \\
+        {} & \modelthreedrft & $\valb{100}$  & $\valstd{0.35}{0.14}$  & $\valstd{2.14}{0.85}$ \\
         {} & \modelrigid & $0$ & N/A & N/A \\
         \midrule
-        \multirow{3}{*}{poppy seed} & \ours & $\valstdb{100}{0}$ &  $\valstdb{0.35}{0.14}$ & $\valstd{2.07}{0.42}$ \\
-        {} & \modelthreedrft & $\valstdb{100}{0}$ &  $\valstd{0.36}{0.12}$ & $\valstdb{1.77}{0.73}$ \\
+        \multirow{3}{*}{poppy seed} & \ours & $\valb{100}$ &  $\valstdb{0.35}{0.14}$ & $\valstd{2.07}{0.42}$ \\
+        {} & \modelthreedrft & $\valb{100}$ &  $\valstd{0.36}{0.12}$ & $\valstdb{1.77}{0.73}$ \\
         {} & \modelrigid & $0$ & N/A & N/A \\
         \bottomrule
         \end{tabular}
@@ -466,6 +535,7 @@ In contrast, \modelthreedrft does not show such adaptation, which may explain it
         Online terrain estimation and adapted swing foot clearance (left foot) on hardware.
         % When the robot steps onto the soft sand layer, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
         The shaded region \textbf{a} marks the interval during which the foot is on the soft sand layer (predicted stiffness $<0.6$), and \textbf{b} marks the moment the foot exits this layer, after which the predicted stiffness recovers.
+        \junnosuke{Make each photo smaller, and add both 3D RFt and Ours frames (focusing on foot).}
     }
     \label{fig:adaptation-hw}
 \end{figure}
