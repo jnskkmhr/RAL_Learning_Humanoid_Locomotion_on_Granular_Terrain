@@ -429,6 +429,7 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
                 - conitunity of three frames, or use a clear separation
                 - colors in the plots
         }
+        \junnosukereply{Added clear separation, edited color of plot. Ground color = are you talking about color contrast or simply aesthetic??}
     }   
     \label{fig:adaptation}
     \vspace{-5mm}
@@ -530,12 +531,11 @@ In contrast, \modelthreedrft does not show such adaptation, which may explain it
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/fig4-2.pdf}
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/fig9.pdf}
     \caption{
         Online terrain estimation and adapted swing foot clearance (left foot) on hardware.
         % When the robot steps onto the soft sand layer, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
         The shaded region \textbf{a} marks the interval during which the foot is on the soft sand layer (predicted stiffness $<0.6$), and \textbf{b} marks the moment the foot exits this layer, after which the predicted stiffness recovers.
-        \junnosuke{Make each photo smaller, and add both 3D RFt and Ours frames (focusing on foot).}
     }
     \label{fig:adaptation-hw}
 \end{figure}

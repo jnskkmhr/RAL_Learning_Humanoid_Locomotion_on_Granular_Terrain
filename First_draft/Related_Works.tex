@@ -11,7 +11,7 @@ However, they oversimplify the fluidic nature of granular mechanics and poorly a
 In this work, we propose to incorporate Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, treers2021granular, agarwal2023mechanistic} into the granular media contact model.
 RFT is a force model for arbitrarily-shaped bodies that captures the resistive forces between an intruding body and granular media.
 Since RFT retains an analytical structure with parameters fit from intrusion experiments, it is a middle ground between simplified contact models and high-fidelity particle-based models.
-It computes the quasistatic reaction force on an intruding body as a function of the intruder's velocity angle, orientation, \ye{this refers to body orientation, right?} and penetration depth.
+It computes the quasistatic reaction force on an intruding body as a function of the body's velocity angle, orientation, \ye{this refers to body orientation, right?} \junnosukereply{Yes} and penetration depth.
 Recent works on legged locomotion have demonstrated the use of RFT in policy learning as a promising approach~\cite{choi2023learning,chen2024identifying,luo2025mild}.
 Yet, prior works primarily rely on 2D RFT with heuristics.
 In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator, and evluate policy in Newton's MPM simulation~\cite{newton_physics,daviet2016semi}.
