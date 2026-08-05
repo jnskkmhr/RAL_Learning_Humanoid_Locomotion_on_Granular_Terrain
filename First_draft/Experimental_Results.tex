@@ -141,7 +141,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
 
 \textbf{Policy Performance per Contact Model: }
 We also evaluate the contribution of each contact model to the final policy performance.
-For this purpose, we train PPO policies with the contact models mentioned above except \textbf{\modelconesingle} as it does not provide the stable simulation that can train policy.
+For this purpose, we train PPO policies with the contact models mentioned above except \textbf{\modelconesingle} as it does not provide the stable simulation that can reliably train policy.
 We then evaluate each policy with MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
 We finalize three evaluation scenarios, circular walking on flat terrain and rough terrain, and straight walking on deep sand with a $30$\,cm depth and a low internal friction angle of $20^\circ$.
 These scenarios are chosen to highlight the performance difference among \modeltwodrft, \modelconemulti, and \modelthreedrft policies, especially when the terrain involves complex tangential-direction intrusion dynamics.
@@ -253,7 +253,7 @@ While domain randomization helps improve the performance of \modeltwodrft and \m
         % \resizebox{\linewidth}{!}{%
         \begin{tabular}{c@{\hspace{4pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}}
             \toprule
-            Task & Name &  $\sr$ & $\pathtracking$ \\
+            Task & Name &  $\sr$ & $\dtw$ \\
             \midrule
             \multirow{3}{*}{\shortstack{Circular walk\\flat}} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.106}{0.024}$ \\
             {} & \modeltwodrft & $\valb{100}$ & $\valstd{0.142}{0.026}$  \\
@@ -268,10 +268,10 @@ While domain randomization helps improve the performance of \modeltwodrft and \m
             {} & \modelconemulti & $\valb{100}$ & $\valstd{0.455}{0.101}$ \\
             % {} & \modelrigid & N/A & N/A & N/A & N/A \\
             \midrule
-            \multirow{3}{*}{\shortstack{Walk\\deep sand}} & \modelthreedrft & $\valb{90}$ & $\valstdb{0.107}{0.055}$ \\
-            {} & \modeltwodrft & $20$ & $\valstd{0.497}{0.218}$ \\
+            \multirow{3}{*}{\shortstack{Walk\\deep sand}} & \modelthreedrft & $\valb{85}$ & $\valstdb{0.133}{0.077}$ \\
+            {} & \modeltwodrft & $3$ & $\valstd{0.492}{0.229}$ \\
             % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-            {} & \modelconemulti & $10$ & $\valstd{0.349}{0.041}$ \\
+            {} & \modelconemulti & $8$ & $\valstd{0.353}{0.048}$ \\
             % {} & \modelrigid & N/A & N/A & N/A & N/A \\
             \bottomrule
         \end{tabular}%
@@ -422,7 +422,7 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
     \centering
     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/fig4-1.pdf}
     \caption{
-        Online terrain estimation and adapted swing foot clearance (left foot) in simulation.
+        Online terrain estimation and adapted left foot clearance in MPM simulation.
         When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
         \feiyang{aesthetic can be better. 
                 - color of the ground, 

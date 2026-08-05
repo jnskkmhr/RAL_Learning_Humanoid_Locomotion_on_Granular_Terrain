@@ -40,9 +40,10 @@ The teacher encoder is trained via a variational autoencoder (VAE) framework~\ci
 During teacher policy training, the teacher terrain encoder $\phiteacher(\latent | \privileged, \obshist)$ receives the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input, and outputs the latent variable $\latent$ encoding terrain information.
 The resulting latent variable is concatenated with the current observation $\obs$ and processed by the actor network.
 During student policy training, the student terrain encoder $\phistudent(\obshist)$ receives the proprioceptive history $\obshist$ and outputs the latent variable $\studentlatent$.
-Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging beta variational autoencoder ($\beta$-VAE)~\cite{kingma2013auto}.
-By leveraging $\beta-$VAE, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder. 
-Unlike previous methods~\cite{lee2020challenging, kumar2021rma}, which train the terrain encoder only via the policy gradient loss, we leverage a VAE~\cite{kingma2013auto} to learn a structured latent space.
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we leverage a variational auto encoder (VAE)~\cite{kingma2013auto} to learn a structured latent space.
+% Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging beta variational autoencoder ($\beta$-VAE)~\cite{kingma2013auto}.
+% By leveraging $\beta-$VAE, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder. 
+% Unlike previous methods~\cite{lee2020challenging, kumar2021rma}, which train the terrain encoder only via the policy gradient loss, we leverage a VAE~\cite{kingma2013auto} to learn a structured latent space.
 We design the VAE decoder $\vaedecoder(\latent)$ to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
 This focuses the latent representation on the information most relevant to terrain estimation.
 % old multi-line form (kept for reference):
@@ -89,13 +90,13 @@ The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint
 \textbf{Reward Functions:}
 Our reward design is summarized in our project page. %Table.~\ref{tab:reward}.
 We leverage existing reward functions implemented in IsaacLab for bipedal locomotion tasks, which include velocity command tracking, center of mass height tracking, and others.
-Reward functions specific to our problem include penalties on the foot orientation, joint energy, and contact impact, where $\mathbf{g_f}$ denotes the projected gravity in the foot frame.
+Reward functions specific to our problem include penalties on the foot orientation, joint power, and contact impact.
 
 \textbf{Implementation Detail:}
 We employ PPO~\cite{schulman2017proximal}, an on-policy model-free RL algorithm, to train the teacher policy.
 Both the actor and critic networks are separate three-layer MLPs with hidden sizes of ($512$, $256$, $128$) and ELU activations.
 The teacher terrain encoder is a three-layer MLP with hidden sizes of ($256$, $128$, $64$) and ELU activations.
-The VAE decoder is a three-layer MLP with hidden sizes of ($64$, $128$, $256$) and ELU activations.
+The decoder is a three-layer MLP with hidden sizes of ($64$, $128$, $256$) and ELU activations.
 The student terrain encoder is implemented as a temporal convolutional network (TCN) with three-layer one-dimensional convolution and a single MLP, and receives an $H$-step history of proprioceptive states.
 The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by the actor MLP.
 
