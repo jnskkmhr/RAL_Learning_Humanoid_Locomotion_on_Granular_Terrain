@@ -88,7 +88,7 @@ As with the teacher actor, the student actor also receives the proprioceptive ob
 The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint position offsets from a nominal pose $\jointposinit$, i.e., $\action = \jointpos^\text{des} - \jointposinit$.
 
 \textbf{Reward Functions:}
-Our reward design is summarized in our project page. %Table.~\ref{tab:reward}.
+Our reward design is summarized on our project page. %Table.~\ref{tab:reward}.
 We leverage existing reward functions implemented in IsaacLab for bipedal locomotion tasks, which include velocity command tracking, center of mass height tracking, and others.
 Reward functions specific to our problem include penalties on the foot orientation, joint power, and contact impact.
 
@@ -112,7 +112,7 @@ Both algorithms are implemented by extending \texttt{rsl-rl}~\cite{schwarke2025r
 The hyperparameters used during training are provided in the open-source code.
 During both training and inference, RL runs at $50$\,Hz, while low-level PD control and physics simulation run at $200$\,Hz.
 
-To handle real-world uncertainties associated with granular terrain and robot dynamics, we employ domain randomization with parameters listed in our project page. %Table.~\ref{tab:DR}.
+To handle real-world uncertainties associated with granular terrain and robot dynamics, we employ domain randomization with parameters listed on our project page. %Table.~\ref{tab:DR}.
 Furthermore, we introduce a training curriculum to facilitate stable policy learning.
 An iteration-based curriculum gradually increases command velocity and tracking reward weight to introduce progressively challenging commands.
 We also gradually lower the hard contact ground in the $-z$ direction so that only the soft contact model is active as training progresses to more challenging terrains.
