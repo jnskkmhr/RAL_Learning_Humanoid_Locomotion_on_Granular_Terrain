@@ -16,8 +16,8 @@
 \end{figure}
 
 % clean version
-We utilize 3D RFT~\cite{agarwal2023mechanistic} to model the contact forces between the foot and the granular terrain.
-RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\mathbf{F} = \int_S \resforce |z| \mathds{1}_{z<0} \mathrm{d} S$ where $z$ is the foot height relative to the terrain surface (negative when penetrating) and $S$ is the surface area.
+We utilize 3D RFT~\cite{agarwal2023mechanistic} to model the contact forces between the humanoid foot and the granular terrain.
+RFT assumes that the contact force on an intruding body is the sum of forces per area per depth $\resforce$ acting on infinitesimal elements: $\mathbf{F} = \int_S \resforce |z| \mathds{1}_{z<0} \mathrm{d} S$ where $z$ is the foot height relative to the terrain surface (negative when penetrating) and $S$ is the surface area. \ye{refer to the figure here.}
 % Hence, we compute contact forces on each finite element and derive the total contact force and moment acting on the intruding body.
 Thus, we first derive the contact force and moment acting on each finite element.
 Force per area per depth $\resforce$ (or resistive force) on a finite element is computed as follows:
@@ -52,6 +52,8 @@ By taking the dot product of $\vecforcesimple$ and each basis vector, we can exp
     \zvecforce(\beta, \gamma, \psi) &= -c_1\cos\beta - c_2\sin\gamma - c_3
 \end{align}
 where the characteristic angles $( \beta, \gamma, \psi )$ are computed from the orientation and velocity direction of the finite element, and the scalar functions $( c_1, c_2, c_3 )$ that depend on the characteristic angles are obtained by a $4$th-order polynomial function fitted to data from granular intrusion experiments.
+
+\ye{I feel that we discussed a lot of math above. However, the succeeding sections do not leverage any of these maths nor the result shows any analysis about this. I feel this section is largely isolated from the paper.}
 
 We now derive the total contact force and moment applied to a humanoid robot's foot and integrate them into the robot's whole-body dynamics.
 The humanoid robot is a floating-base system that is described by whole-body dynamics (WBD):
