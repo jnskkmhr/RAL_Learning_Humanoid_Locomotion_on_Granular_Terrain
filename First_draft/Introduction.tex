@@ -117,7 +117,7 @@ Their reliance on deterministic dynamics, predefined contact sequences, and limi
 
 Learning-based approaches, particularly reinforcement learning (RL), have shown strong potential for robust locomotion. 
 A representative line of work achieves robust locomotion through domain randomization and privileged learning without explicitly modeling terrain dynamics~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
-These approaches rely on heavy domain randomization with rigid contact dynamics, and thus do not solve the actual terrain dynamics in a principled fashion.
+These approaches rely on exhaustive domain randomization with rigid contact dynamics, and thus do not solve the actual terrain dynamics in a principled fashion.
 To address this problem, recent work has incorporated granular contact models directly into the RL training environment~\cite{choi2023learning, luo2025mild}.
 These works still rely on a simplified granular force model for the normal direction and separate heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
 In contrast, our approach employs a full three-dimensional contact model derived entirely from 3D RFT without heuristic components.
