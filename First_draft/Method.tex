@@ -7,18 +7,30 @@ Sec.~\ref{sec:rl} details the terrain-adaptive RL, and Sec.~\ref{sec:environment
 \subsection{Terrain-Adaptive Reinforcement Learning}
 \label{sec:rl}
 
-\begin{figure*}[t]
+% \begin{figure*}[t]
+%     \centering
+%     \includegraphics[width=1.0\linewidth]{Figures_draft/Method/overview.pdf}
+%     \caption{
+%     System diagram of our proposed terrain-adaptive humanoid locomotion.
+%     It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
+%     Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
+%     \junnosuke{Edit WIP}
+%     }
+%     \label{fig:system-overview}
+%     % \vspace{-5mm}
+% \end{figure*}
+
+\begin{figure}[t]
     \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Method/overview.pdf}
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Method/system_diagram.pdf}
     \caption{
     System diagram of our proposed terrain-adaptive humanoid locomotion.
     It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
     Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
-    \junnosuke{Edit WIP}
     }
     \label{fig:system-overview}
-    % \vspace{-5mm}
-\end{figure*}
+    \vspace{-5mm}
+\end{figure}
 
 % The object of the RL policy is to find whole-body joint command to track given command velocity. 
 % This problem can be formulated as a Markov Decision Process (MDP).
