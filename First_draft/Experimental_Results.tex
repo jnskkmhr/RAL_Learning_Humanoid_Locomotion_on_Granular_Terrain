@@ -430,6 +430,7 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
                 - colors in the plots
         }
         \junnosukereply{Added clear separation, edited color of plot. Ground color = are you talking about color contrast or simply aesthetic??}
+        \junnosuke{a, b, c labels are small}
     }   
     \label{fig:adaptation}
     \vspace{-5mm}
@@ -534,9 +535,12 @@ In contrast, \modelthreedrft does not show such adaptation, which may explain it
     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/fig9.pdf}
     \caption{
         Online terrain stiffness estimation and adapted swing foot clearance (left foot) on hardware.
-        Top: \modelthreedrft fails to traverse the soft sand patch (shaded red) and requires manual operator support, while \ours crosses the same patch unassisted.
-        Bottom: predicted terrain stiffness (left) and left foot clearance (right) for both policies. The shaded region marks the interval during which the foot is on the soft sand patch.
-        \junnosuke{Edit WIP}
+        % Top: \modelthreedrft fails to traverse the soft sand patch (shaded red) and requires manual operator support, while \ours crosses the same patch unassisted.
+        % Bottom: predicted terrain stiffness (left) and left foot clearance (right) for both policies. The shaded region marks the interval during which the foot is on the soft sand patch.
+        \junnosuke{
+            Edit WIP. 
+            Add check/cross mark for both hardware snapshots about foot drag. 
+        }
     }
     \label{fig:adaptation-hw}
 \end{figure}
