@@ -113,7 +113,7 @@ The decoder is a three-layer MLP with hidden sizes of ($64$, $128$, $256$) and E
 The student terrain encoder is implemented as a temporal convolutional network (TCN) with three-layer one-dimensional convolution and a single MLP, and receives an $H$-step history of proprioceptive states.
 The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by the actor MLP.
 
-To simulate deformable soft terrain, we implement the soft contact model with NVIDIA Warp~\cite{Macklin_Warp_A_High-performance_2022}, enabling simulation at hundreds of thousands of frames per second on a single RTX 4090 GPU.
+\ye{I feel this paragraph is not related to our RL training pipeline. Shall we merge it to the simulation setup paragraph in the result section?} To simulate deformable soft terrain, we implement the soft contact model with NVIDIA Warp~\cite{Macklin_Warp_A_High-performance_2022}, enabling simulation at hundreds of thousands of frames per second on a single RTX 4090 GPU.
 At each physics step, we compute the contact force by calling our custom Warp kernel and then apply the resulting contact wrench to the target bodies.
 We also build a contact sensor following the rigid contact sensor interface in IsaacLab~\cite{mittal2025isaac} to retrieve contact-related information such as contact state, contact and swing durations, and contact wrench. These are used when computing the privileged state and reward functions.
 
