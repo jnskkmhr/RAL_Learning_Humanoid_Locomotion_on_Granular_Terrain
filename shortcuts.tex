@@ -108,7 +108,7 @@
 \newcommand{\action}{\mathbf{a}_t}
 \newcommand{\prevaction}{\mathbf{a}_{t-1}}
 \newcommand{\obs}{\mathbf{o}_t}
-\newcommand{\obshist}{\mathbf{o}_{t:t+H}}
+\newcommand{\obshist}{\mathbf{o}_{t-N:t}}
 \newcommand{\reward}{r_t}
 \newcommand{\privileged}{\mathbf{s}_t}
 \newcommand{\latent}{\mathbf{z}_t}
@@ -127,7 +127,7 @@
 
 % RL loss components
 \newcommand{\prior}{p(\mathbf{z}_t)}
-\newcommand{\posterior}{p(\mathbf{z}_t | \mathbf{s}_t)}
+\newcommand{\posterior}{p(\mathbf{z}_t | \mathbf{s}_t, \mathbf{o}_{t-N:t})}
 \newcommand{\lossteacher}{L_\text{teacher}}
 \newcommand{\lossppo}{L_\text{PPO}}
 \newcommand{\lossvae}{L_\text{VAE}}
