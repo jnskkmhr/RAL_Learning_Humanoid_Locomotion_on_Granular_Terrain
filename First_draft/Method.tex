@@ -6,7 +6,7 @@ This section details our terrain-adaptive RL framework, which builds on the gran
 \junnosuke{
     Comments to reviewer: 
     \begin{itemize}
-        \item Define all mathes at the beginning of "Teacher-Student RL" and "Terrain Representation" subsubsections and do not introduce observation/action/encoder/decoder variables aftewards. 
+        \item Defined all math notations at the beginning of "Teacher-Student RL" and "Terrain Representation" subsubsections and do not introduce observation/action/encoder/decoder variables aftewards. 
         \item Made a new subsubsection "Loss Function" to improve readability.
     \end{itemize}
 }
@@ -59,19 +59,16 @@ The latent variable $\latent$ is produced by a learned terrain encoder from the 
 \textbf{Terrain Representation:}
 We concurrently train a terrain encoder and decoder alongside the policy and condition the policy on the encoder's latent variable to capture terrain information.
 The teacher encoder and decoder are trained jointly via a variational autoencoder (VAE) framework~\cite{kingma2013auto}, while the student encoder is trained by imitating the teacher encoder's output. The student has no decoder of its own and reuses the teacher's fixed decoder during training.
-
 During teacher policy training, the teacher terrain encoder $\phiteacher(\latent | \privileged, \obshist)$ receives the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input,
 \ye{history time index should be t-N:t.}
-\junnosukereply{Changed notation to this convention.} and outputs the latent variable $\latent$ encoding terrain information.
+\junnosukereply{Changed notation to this convention.} and outputs the latent variable $\latent$ .%encoding terrain information.
 The resulting latent variable is concatenated with the current observation $\obs$ and processed by the actor network.
-
 \revision{Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we leverage a variational auto encoder (VAE)~\cite{kingma2013auto} to learn a structured latent space.}
 \ye{what is the main benefit of using VAE? It looks that you removed some details, but maybe move some of them back.}
 \junnosuke{Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we leverage a variational auto encoder (VAE)~\cite{kingma2013auto} to learn a structured latent space, since its explicit reconstruction objective shapes the latent representation directly.}
 % Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we enforce disentanglement in the latent representation by leveraging beta variational autoencoder ($\beta$-VAE)~\cite{kingma2013auto}.
 % By leveraging $\beta-$VAE, we have explicit objective functions to shape the latent representation, which enables training a more interpretable latent encoder.
 % Unlike previous methods~\cite{lee2020challenging, kumar2021rma}, which train the terrain encoder only via the policy gradient loss, we leverage a VAE~\cite{kingma2013auto} to learn a structured latent space.
-
 The decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
 \revision{This focuses the latent representation on the information most relevant to terrain estimation.}
 \ye{you mean "terrain material estimation"? The sentence needs a bit better context that you'd like to express.}
@@ -82,7 +79,6 @@ The decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalize
 %     \lossteacher &= \lossppo + \lossvae \nonumber \\
 %     \lossvae &= (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
 % \end{align}
-
 During student policy training, the student terrain encoder $\phistudent(\obshist)$ receives the proprioceptive history $\obshist$ and outputs the latent variable $\studentlatent$.
 
 \textbf{Loss Function:}
@@ -94,7 +90,6 @@ The teacher network is jointly optimized by the Proximal Policy Optimization (PP
 \ye{what is the meaning of this $\eta$?}
 \junnosuke{where $\mediascalingest = \vaedecoder(\latent)$ is the decoded estimate of the normalized media-dependent scaling coefficient $\mediascalingnorm$ defined above,} $\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$,
 \ye{should this history $o$ also show up in the $p$?} \junnosukereply{Modified} and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
-
 We train the student network with a combined loss $\lossstudent = \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation$, consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation = \|\action - \studentaction\|^2_2$, and a representation matching term
 \revision{\begin{equation}
     \lossrepresentation = \|\latent - \hat{\latent}\|^2_2 + (\vaedecoder(\latent) - \vaedecoder(\hat{\latent}))^2
@@ -123,11 +118,14 @@ The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previ
 \textbf{Observation and Action Space:}
 \revision{The teacher policy's actor network receives the proprioceptive observation $\obs$ and the latent representation $\latent$ from the terrain encoder.}
 \ye{this first sentence is redundant, already introduced earlier.}
+\junnosukereply{Cut this sentence.}
 Proprioceptive information includes angular velocity $\angvel$, joint positions $\jointpos$, joint velocities $\jointvel$, and command velocity.
 Additionally, we include the projected gravity $\projgrav$ derived from IMU data.
 Finally, the actions from the previous timestep $\prevaction$ are also incorporated into the observation, which has been shown to produce smooth actions~\cite{rudin2022learning}. 
 \revision{The teacher terrain encoder takes the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input.}
-\ye{this sentence is also redundant, already introduced earlier.} The privileged observation $\privileged$ includes base linear velocity $\linvel$, foot height in the global frame $\footpos$, foot contact state $\footcontact$, contact force $\contactforce$, current swing time since lift-off $\mathrm{T_s}$, and normalized media-dependent scaling coefficient $\mediascalingnorm$.
+\ye{this sentence is also redundant, already introduced earlier.}
+\junnosukereply{Cut this sentence.}
+The privileged observation $\privileged$ includes base linear velocity $\linvel$, foot height in the global frame $\footpos$, foot contact state $\footcontact$, contact force $\contactforce$, current swing time since lift-off $\mathrm{T_s}$, and normalized media-dependent scaling coefficient $\mediascalingnorm$.
 As with the teacher actor, the student actor also receives the proprioceptive observation $\obs$ and the latent representation $\studentlatent$ from the student terrain encoder that takes an $N$-step history of proprioceptive states $\obshist$ as input.
 The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint position offsets from a nominal pose $\jointposinit$, i.e., $\action = \jointpos^\text{des} - \jointposinit$.
 
@@ -138,10 +136,10 @@ Reward functions specific to our problem include penalties on the foot orientati
 
 \textbf{Implementation Detail:}
 We employ PPO~\cite{schulman2017proximal}, an on-policy model-free RL algorithm, to train the teacher policy.
-Both the actor and critic networks are separate three-layer MLPs with hidden sizes of ($512$, $256$, $128$) and ELU activations.
+Both the actor and critic networks are implemented as separate three-layer MLPs with hidden sizes of ($512$, $256$, $128$) and ELU activations.
 The teacher terrain encoder is a three-layer MLP with hidden sizes of ($256$, $128$, $64$) and ELU activations.
 The decoder is a three-layer MLP with hidden sizes of ($64$, $128$, $256$) and ELU activations.
-The student terrain encoder is implemented as a temporal convolutional network (TCN) with three-layer one-dimensional convolution and a single MLP, and receives an $N$-step history of proprioceptive states.
+The student terrain encoder is implemented as a temporal convolutional network (TCN) with three one-dimensional convolutional layers followed by a single MLP. It receives an $N$-step history of proprioceptive states.
 The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by the actor MLP.
 
 \ye{I feel this paragraph is not related to our RL training pipeline. Shall we merge it to the simulation setup paragraph in the result section?}
@@ -151,16 +149,29 @@ We also build a contact sensor following the rigid contact sensor interface in I
 
 \textbf{Training:}
 We train the RL policy with $4096$ agents in parallel on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX $4090$ GPU.
-For the teacher, we use PPO jointly with the $\beta$-VAE encoder and train it for $20,000$ iterations.
+For the teacher, we use PPO jointly with VAE and train it for $20,000$ iterations.
 For the student, we use DAgger~\cite{ross2011reduction} with PPO and train it for $20,000$ iterations.
-Both algorithms are implemented by extending \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
-The hyperparameters used during training are provided in the open-source code.
+% Both algorithms are implemented by extending \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
+% The hyperparameters used during training are provided in the open-source code.
 \ye{the two sentences above seems a bit less important. Consider removing them if space is limited.}
+\junnosukereply{Removed.}
 During both training and inference, RL runs at $50$\,Hz, while low-level PD control and physics simulation run at $200$\,Hz.
 
 To handle real-world uncertainties associated with granular terrain and robot dynamics, we employ domain randomization with parameters listed on our project page. %Table.~\ref{tab:DR}.
 Furthermore, we introduce a training curriculum to facilitate stable policy learning.
-An iteration-based curriculum
-\ye{what do you mean by "iteration-based"? Is it simply a curriculum-based method?} gradually increases command velocity and tracking reward weight to introduce progressively challenging commands.
-We also gradually lower the hard contact ground in the $-z$ direction so that only the soft contact model is active as training progresses to more challenging terrains.
-\ye{what do you mean by "more challenging"? more soft terrain?}
+\revision{
+    An iteration-based curriculum
+    \ye{what do you mean by "iteration-based"? Is it simply a curriculum-based method?}
+    gradually increases command velocity and tracking reward weight to introduce progressively challenging commands.
+}
+\junnosuke{
+    We linearly ramp up the command velocity and tracking reward weight over the first $15,000$ iterations to introduce progressively challenging commands.
+}
+\revision{
+    We also gradually lower the hard contact ground in the $-z$ direction so that only the soft contact model is active as training progresses to more challenging terrains.
+    \ye{what do you mean by "more challenging"? more soft terrain?}
+}
+\junnosuke{
+    We also gradually lower the hard contact ground in the $-z$ direction as the robot successfully traverses terrain. 
+    This terrain curriculum ensures the robot first learns locomotion behaviors on hard terrain before transitioning to soft terrain.
+}
