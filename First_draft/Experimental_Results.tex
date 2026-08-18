@@ -398,7 +398,7 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
         \bottomrule
         \end{tabular}
     \end{minipage}
-    \vspace{-3mm}
+    % \vspace{-3mm}
     \label{tab:mpm-evaluation}
 \end{table}
 
@@ -521,7 +521,7 @@ This finding aligns with the observation in the supplementary video that our con
 
 \textbf{Locomotion under Terrain Transition: }
 Lastly, we analyze the policy's adaptive behavior while walking ($v = 1.0$\,m/s) on terrain with varying stiffness.
-For this purpose, we build a pile of sand across a $3$\,m $\times$ $4$\,m field to create a loosely packed sand layer.
+For this purpose, we build a pile of sand to create a loosely packed sand layer.
 Fig.~\ref{fig:adaptation-hw} illustrates that the predicted terrain stiffness (normalized media-dependent scaling coefficient) drops sharply when the robot steps onto this loosely packed sand layer.
 Accordingly, foot clearance increases from a nominal value of $9$\,cm to approximately $12$\,cm to clear the foot from the ground.
 This coordinated change in foot clearance and predicted terrain stiffness demonstrates the policy's ability to adapt its locomotion strategy in response to varying ground conditions.
