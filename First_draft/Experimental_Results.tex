@@ -12,9 +12,12 @@ Finally, we analyze the policy's ability to perceive and adapt its behavior duri
 
 \textbf{Simulation Setup: }
 We test on high-fidelity granular terrain simulated with the MPM solver~\cite{daviet2016semi} from NVIDIA Newton physics~\cite{newton_physics}.
-The evaluation uses two contact solvers: MuJoCo Warp~\cite{todorov2012mujoco} \ye{this reference is Todorov 2012 Mujoco paper, not related to Warp. Make sure you cite the right one. Also, earlier, you cite [35] for Warp. Be consistent.} handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on deformable sand.
-Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
-Furthermore, we assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight. \ye{The two sentences above are a bit too detailed. We can remove them if we need to save space.}
+The evaluation uses two contact solvers: MuJoCo Warp~\cite{todorov2012mujoco} 
+\ye{this reference is Todorov 2012 Mujoco paper, not related to Warp. Make sure you cite the right one. Also, earlier, you cite [35] for Warp. Be consistent.} \junnosukereply{Warp[35] is the programming framework like PyTorch. Mujoco warp is the replication of mujoco in warp, so I thought citing mujoco is appropriate.} handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on deformable sand.
+% Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
+% Furthermore, we assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight. 
+\ye{The two sentences above are a bit too detailed. We can remove them if we need to save space.}
+\junnosukereply{Removed 2 senences.}
 We use success rate (SR), velocity tracking error $\velerror$, and yaw tracking error $\yawerror$ as metrics.
 The success rate is measured by running $100$ episodes and computing the proportion of episodes that complete the entire course of terrain.
 An episode is considered a failure if the robot violates the base height constraint ($p_z < 0.2\,\text{m}$), the orientation constraint ($|\theta_x| > \tfrac{\pi}{4}$ or $|\theta_y| > \tfrac{\pi}{4}$\,rad), or fails to complete the terrain within $10$\,s.
@@ -77,7 +80,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
     % Right: GRF components over time on basalt terrain for \modeltwodrft, \modelthreedrft, and \modelmpm.
     }
     \label{fig:sim-contact-ablation}
-    \vspace{-5mm}
+    \vspace{-2mm}
 \end{figure}
 
 % \begin{figure}[t]
@@ -141,7 +144,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
 
 \textbf{Policy Performance per Contact Model: }
 We also evaluate the contribution of each contact model to the final policy performance.
-For this purpose, we train PPO policies with the contact models mentioned above except \textbf{\modelconesingle} as it does not provide simulation stable enough to reliably train a policy.
+For this purpose, we train PPO policies with the contact models mentioned above except \textbf{\modelconesingle} as it cannot provide stable simulation results to reliably train a policy.
 We then evaluate each policy with MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
 We finalize three evaluation scenarios, circular walking on flat terrain and rough terrain, and straight walking on deep sand with a $30$\,cm depth and a low internal friction angle of $20^\circ$.
 These scenarios are chosen to highlight the performance difference among \modeltwodrft, \modelconemulti, and \modelthreedrft policies, especially when the terrain involves complex tangential-direction intrusion dynamics.
@@ -420,7 +423,7 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/fig4-1.pdf}
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/sim_terrain_transition.pdf}
     \caption{
         Online terrain estimation and adapted left foot clearance in MPM simulation.
         When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
@@ -429,8 +432,7 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
                 - conitunity of three frames, or use a clear separation
                 - colors in the plots
         }
-        \junnosukereply{Added clear separation, edited color of plot. Ground color = are you talking about color contrast or simply aesthetic??}
-        \junnosuke{a, b, c labels are small}
+        \junnosukereply{Added clear separation and edited plot color and styles.}
     }   
     \label{fig:adaptation}
     \vspace{-5mm}
@@ -532,15 +534,10 @@ In contrast, \modelthreedrft does not show such adaptation, which may explain it
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/fig9.pdf}
+    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/hw_terrain_transition.pdf}
     \caption{
         Online terrain stiffness estimation and adapted swing foot clearance (left foot) on hardware.
-        % Top: \modelthreedrft fails to traverse the soft sand patch (shaded red) and requires manual operator support, while \ours crosses the same patch unassisted.
-        % Bottom: predicted terrain stiffness (left) and left foot clearance (right) for both policies. The shaded region marks the interval during which the foot is on the soft sand patch.
-        \junnosuke{
-            Edit WIP. 
-            Add check/cross mark for both hardware snapshots about foot drag. 
-        }
+        The shaded region marks the interval during which the foot is on the soft sand patch.
     }
     \label{fig:adaptation-hw}
 \end{figure}
