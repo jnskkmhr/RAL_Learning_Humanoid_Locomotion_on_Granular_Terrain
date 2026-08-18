@@ -16,8 +16,8 @@ The evaluation uses two contact solvers: MuJoCo Warp~\cite{todorov2012mujoco}
 \ye{this reference is Todorov 2012 Mujoco paper, not related to Warp. Make sure you cite the right one. Also, earlier, you cite [35] for Warp. Be consistent.} \junnosukereply{Warp[35] is the programming framework like PyTorch. Mujoco warp is the replication of mujoco in warp, so I thought citing mujoco is appropriate.} handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on deformable sand.
 % Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
 % Furthermore, we assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight. 
-\ye{The two sentences above are a bit too detailed. We can remove them if we need to save space.}
-\junnosukereply{Removed 2 senences.}
+%\ye{The two sentences above are a bit too detailed. We can remove them if we need to save space.}
+%\junnosukereply{Removed 2 senences.}
 We use success rate (SR), velocity tracking error $\velerror$, and yaw tracking error $\yawerror$ as metrics.
 The success rate is measured by running $100$ episodes and computing the proportion of episodes that complete the entire course of terrain.
 An episode is considered a failure if the robot violates the base height constraint ($p_z < 0.2\,\text{m}$), the orientation constraint ($|\theta_x| > \tfrac{\pi}{4}$ or $|\theta_y| > \tfrac{\pi}{4}$\,rad), or fails to complete the terrain within $10$\,s.

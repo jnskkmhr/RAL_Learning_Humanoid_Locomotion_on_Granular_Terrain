@@ -77,11 +77,7 @@ The teacher network is jointly optimized by the Proximal Policy Optimization (PP
 \end{equation}
 where $\mediascalingest = \vaedecoder(\studentlatent)$ %is the decoded estimate of the normalized media-dependent scaling coefficient $\mediascalingnorm$ defined above,
 ,
-\ye{you mean $\mediascalingest = \vaedecoder(\hat{\latent})$. Correct it.} 
-\junnosukereply{Corrected.}
-$\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$,
-%\ye{should this history $o$ also show up in the $p$?} \junnosukereply{Modified} 
-and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
+$\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
 We train the student network with a combined loss $\lossstudent = \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation$, consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation = \|\action - \studentaction\|^2_2$, and a representation matching term.
 \begin{equation}
     \lossrepresentation = \|\latent - \studentlatent\|^2_2 + (\vaedecoder(\latent) - \vaedecoder(\studentlatent))^2
