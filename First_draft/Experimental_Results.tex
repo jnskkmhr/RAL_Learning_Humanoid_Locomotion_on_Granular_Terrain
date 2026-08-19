@@ -427,12 +427,6 @@ The terrain stiffness prediction drops sharply when the robot steps onto softer 
     \caption{
         Online terrain estimation and adapted left foot clearance in MPM simulation.
         When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
-        \feiyang{aesthetic can be better. 
-                - color of the ground, 
-                - conitunity of three frames, or use a clear separation
-                - colors in the plots
-        }
-        \junnosukereply{Added clear separation and edited plot color and styles.}
     }   
     \label{fig:adaptation}
     \vspace{-5mm}
@@ -486,8 +480,6 @@ To this end, we pay attention to the ankle pitch torque estimated from the measu
 Fig.~\ref{fig:hardware-energy} shows the estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s).
 Our policy shows a lower peak ankle pitch torque than \modelrigid and \modelthreedrft on both legs, indicating compliant ankle control that minimizes terrain disturbance.
 This finding aligns with the observation in the supplementary video that our controller exhibits the least stamping motion and kicks up the least sand among the three controllers.
-\feiyang{somehow I can only see left ankle pitch having a siginificant different. others, not so much. should we skip this part or only keep left ankle pitch? why right ankle pitch not having the same effect?}
-\junnosukereply{Removed dofs other than ankle pitch.}
 % Furthermore, we analyze the cost of transport~\cite{CoTestimation2018} $\text{CoT} = \tfrac{\langle \sum_j |\dot{\mathrm{q}}_j \tau_j| \rangle}{m g \langle v \rangle}$ where $\langle \cdot \rangle$ denotes the time average, to measure locomotion efficiency across different commanded velocities.
 % Fig.~\ref{fig:hardware-energy} demonstrates that our controller achieves consistently lower CoT than the baseline policies, indicating superior energy efficiency.
 % We attribute the compliant ankle control and superior energy efficiency to the terrain encoder and teacher-student pipeline.
@@ -526,11 +518,9 @@ Fig.~\ref{fig:adaptation-hw} illustrates that the predicted terrain stiffness (n
 Accordingly, foot clearance increases from a nominal value of $9$\,cm to approximately $12$\,cm to clear the foot from the ground.
 This coordinated change in foot clearance and predicted terrain stiffness demonstrates the policy's ability to adapt its locomotion strategy in response to varying ground conditions.
 In contrast, \modelthreedrft does not show such adaptation, which may explain its inferior performance on soft sand (see supplementary video).
-\feiyang{is there recorded data we can show? like velocity tracking error plots. want to back up this statement.}
-\junnosuke{
-    Fig.~\ref{fig:adaptation-hw-vel} compares the forward velocity of \modelthreedrft and \ours over the same soft-sand traversal.
-    \modelthreedrft exhibits a large velocity spike, reaching up to $1.6$\,m/s against a $1.0$\,m/s command, whereas \ours stays within a substantially tighter band around the command.
-}
+Fig.~\ref{fig:adaptation-hw-vel} compares the forward velocity of \modelthreedrft and \ours over the same soft-sand traversal.
+\modelthreedrft exhibits a large velocity spike, reaching up to $1.6$\,m/s against a $1.0$\,m/s command, whereas \ours stays within a substantially tighter band around the command.
+
 
 \begin{figure}[t]
     \centering
