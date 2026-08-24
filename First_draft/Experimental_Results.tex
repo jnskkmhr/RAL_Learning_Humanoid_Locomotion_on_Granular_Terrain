@@ -144,7 +144,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
 
 \textbf{Policy Performance per Contact Model: }
 We also evaluate the contribution of each contact model to the RL policy performance of bipedal locomotion.
-For this purpose, we train PPO policies with the contact models mentioned above except \modelconesingle \ye{why bold?} \junnosukereply{removed} as it cannot provide stable simulation results to reliably train a policy.
+For this purpose, we train PPO policies with the contact models mentioned above except \modelconesingle  as it cannot provide stable simulation results to reliably train a policy.
 We then evaluate each policy with MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
 We select three evaluation scenarios, circular walking on flat terrain and rough terrain, \ye{it looks we don't have a picture of rough terrain, maybe briefly describe how the rough terrain looks like.} and straight walking on deep sand with a $30$\,cm depth and a low internal friction angle of $20^\circ$.
 These scenarios are chosen to highlight the performance difference among \modeltwodrft, \modelconemulti, and \modelthreedrft policies, especially when the terrain involves complex tangential-direction intrusion dynamics.
