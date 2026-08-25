@@ -34,7 +34,8 @@ This section details our terrain-adaptive RL framework, which builds on the gran
     System diagram of our proposed terrain-adaptive humanoid locomotion.
     It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
     Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
-    \junnosuke{Version 3.0} \ye{Looks much better. why do you have dashed lines for observations. They should be solid lines, when they cross other lines, use a semicircle jump. Make the legend "trainable" and "freeze" the larger size a bit.}
+    \ye{Looks much better. why do you have dashed lines for observations. They should be solid lines, when they cross other lines, use a semicircle jump. Make the legend "trainable" and "freeze" the larger size a bit.}
+    \junnosukereply{Fixed figure.}
     }
     \label{fig:system-overview}
     \vspace{-5mm}
@@ -119,11 +120,11 @@ The teacher terrain encoder is a three-layer MLP with hidden sizes of ($256$, $1
 The decoder is a three-layer MLP with hidden sizes of ($64$, $128$, $256$) and ELU activations.
 The student terrain encoder is implemented as a temporal convolutional network (TCN) with three one-dimensional convolutional layers followed by a single MLP. It receives an $N$-step history of proprioceptive states.
 The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by the actor MLP.
-
 \ye{I feel this paragraph is not related to our RL training pipeline. Shall we merge it to the simulation setup paragraph in the result section?}
+\junnosukereply{This is implementation detail of 3D RFT integrated to IsaacLab, and it is part of RL environment. I removed the last sentence to make information more compact.}
 To simulate deformable soft terrain, we implement the soft contact model with NVIDIA Warp~\cite{Macklin_Warp_A_High-performance_2022}, enabling simulation at hundreds of thousands of frames per second on a single RTX 4090 GPU.
-At each physics step, we compute the contact force by calling our custom Warp kernel and then apply the resulting contact wrench to the target bodies.
-We also build a contact sensor following the rigid contact sensor interface in IsaacLab~\cite{mittal2025isaac} to retrieve contact-related information such as contact state, contact and swing durations, and contact wrench. These are used when computing the privileged state and reward functions.
+% At each physics step, we compute the contact force by calling implemented Warp kernel and apply the resulting contact wrench to foot bodies.
+% We also build a contact sensor following the rigid contact sensor interface in IsaacLab~\cite{mittal2025isaac} to retrieve contact-related information such as contact state, contact and swing durations, and contact wrench. These are used when computing the privileged state and reward functions.
 
 \textbf{Training:}
 We train the RL policy with $4096$ agents in parallel on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX $4090$ GPU.
