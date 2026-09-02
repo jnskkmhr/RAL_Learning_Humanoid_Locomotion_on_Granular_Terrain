@@ -8,9 +8,7 @@
     \end{minipage}
     \caption{
     Granular terrain contact model definition. 
-    The terrain model predicts contact force $\contactforce$ and moment $\contactmoment$ based on the intruder's penetration depth, velocity angle, and orientation.
-    \ye{looks much better. Make the large F and M in the left figure smaller and the same size as those in the eqs.}
-    \junnosukereply{Fixed figure.}
+    The terrain model predicts contact force $\mathbf{F}$ and moment $\mathbf{M}$ based on the intruder's penetration depth, velocity angle, and orientation.
     }
     \label{fig:rft-overview}
     \vspace{-3mm}
@@ -25,7 +23,7 @@ Force per area per depth $\resforce$ (or resistive force) on a finite element is
     \resforce = \density g \scalingmu \vecforce
     \label{eq:1}
 \end{equation}
-where $\density$ is the effective material density, $\gravity$ is the gravitational constant, $\intfric$ is the internal coefficient of friction, \ye{I did not see where $\surffric$ shows up in the eq 1. } \junnosukereply{dropped mu definition in this sentence and define it later.} $\nvector$ is the surface normal vector, $\vvector$ is the local velocity direction vector, and $\gvector$ is the gravity vector.
+where $\density$ is the effective material density, $\gravity$ is the gravitational constant, $\intfric$ is the internal coefficient of friction, $\nvector$ is the surface normal vector, $\vvector$ is the local velocity direction vector, and $\gvector$ is the gravity vector.
 $\mediascaling=\density g \scalingmu$ represents the media-dependent scaling coefficient reflecting the intrusive strength of the medium, $\scalingmu$ is a scaling coefficient depending on the internal coefficient of friction $\intfric$, and $\vecforce$ is the generic RFT function expressed as $\vecforcesimple = c_1 \nvector + c_2 \vvector + c_3 \gvector$.
 We use $\scalingmu = 894\intfric^3 - 386\intfric^2 + 89\intfric$ from the literature~\cite{agarwal2023mechanistic}.
 Eq.~\ref{eq:1} is further modified to incorporate the friction cone as follows:
@@ -33,7 +31,7 @@ Eq.~\ref{eq:1} is further modified to incorporate the friction cone as follows:
     \resforce = \density g \scalingmu \left[\nvecforce+\min\left(1, \frac{\surffric \| \nvecforce \|_2}{\| \tvecforce\|_2}\right)\tvecforce\right]
     % \label{eq:2}
 \end{equation}
-where $\nvecforce$ and $\tvecforce$ are the normal and tangential components of the generic RFT function $\vecforcesimple$, \junnosuke{and $\surffric$ is the coefficient of surface friction}.
+where $\nvecforce$ and $\tvecforce$ are the normal and tangential components of the generic RFT function $\vecforcesimple$, and $\surffric$ is the coefficient of surface friction.
 Therefore, the resistive force per area per depth $\resforce$ on each infinitesimal surface element is fully determined by $\vecforcesimple$.
 
 We now re-express $\vecforcesimple$ in terms of an orthogonal basis and angles measured from these directions to align our formulation with the well-known 2D RFT~\cite{li2013terradynamics}.

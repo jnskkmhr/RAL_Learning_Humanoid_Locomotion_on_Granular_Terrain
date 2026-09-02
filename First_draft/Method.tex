@@ -34,8 +34,6 @@ This section details our terrain-adaptive RL framework, which builds on the gran
     System diagram of our proposed terrain-adaptive humanoid locomotion.
     It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
     Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
-    \ye{Looks much better. why do you have dashed lines for observations. They should be solid lines, when they cross other lines, use a semicircle jump. Make the legend "trainable" and "freeze" the larger size a bit.}
-    \junnosukereply{Fixed figure.}
     }
     \label{fig:system-overview}
     \vspace{-5mm}
@@ -92,8 +90,8 @@ We train the student network with a combined loss $\lossstudent = \weightppo \lo
 % \junnosuke{where $\action$ and $\latent$ are the teacher's action and latent embedding, $\studentaction$ and $\studentlatent$ are the student's action and latent embedding, and $\vaedecoder(\latent)$ is the VAE decoder fixed from teacher training.}
 The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history.
 The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previous work~\cite{radosavovic2024real}.
-\ye{I feel there should be several ablations to validate how each term in the loss function helps the training, although not sure if we have space for that result.}
-\junnosukereply{Come back later.}
+% \ye{I feel there should be several ablations to validate how each term in the loss function helps the training, although not sure if we have space for that result.}
+% \junnosukereply{Come back later.}
 
 
 %%% Environment design section
@@ -120,8 +118,8 @@ The teacher terrain encoder is a three-layer MLP with hidden sizes of ($256$, $1
 The decoder is a three-layer MLP with hidden sizes of ($64$, $128$, $256$) and ELU activations.
 The student terrain encoder is implemented as a temporal convolutional network (TCN) with three one-dimensional convolutional layers followed by a single MLP. It receives an $N$-step history of proprioceptive states.
 The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by the actor MLP.
-\ye{I feel this paragraph is not related to our RL training pipeline. Shall we merge it to the simulation setup paragraph in the result section?}
-\junnosukereply{This is implementation detail of 3D RFT integrated to IsaacLab, and it is part of RL environment. I removed the last sentence to make information more compact.}
+%\ye{I feel this paragraph is not related to our RL training pipeline. Shall we merge it to the simulation setup paragraph in the result section?}
+%\junnosukereply{This is implementation detail of 3D RFT integrated to IsaacLab, and it is part of RL environment. I removed the last sentence to make information more compact.}
 To simulate deformable soft terrain, we implement the soft contact model with NVIDIA Warp~\cite{Macklin_Warp_A_High-performance_2022}, enabling simulation at hundreds of thousands of frames per second on a single RTX 4090 GPU.
 % At each physics step, we compute the contact force by calling implemented Warp kernel and apply the resulting contact wrench to foot bodies.
 % We also build a contact sensor following the rigid contact sensor interface in IsaacLab~\cite{mittal2025isaac} to retrieve contact-related information such as contact state, contact and swing durations, and contact wrench. These are used when computing the privileged state and reward functions.

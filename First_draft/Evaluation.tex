@@ -4,7 +4,7 @@
 % During policy training, we use both rigid terrain simulated by IsaacLab's default physics engine and soft terrain simulated by our soft contact model.
 % We employ extensive terrain parameter randomization and curriculum to train a robust policy.
 For simulation evaluation, we test on high-fidelity granular terrain simulated with the material point method (MPM) solver~\cite{daviet2016semi} from NVIDIA Newton physics~\cite{newton_physics}.
-The evaluation uses two contact solvers: MuJoCo Warp~\cite{todorov2012mujoco} handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on the deformable sand.
+The evaluation uses two contact solvers: MuJoCo Warp~\cite{mujoco_warp} handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on the deformable sand.
 Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
 Furthermore, we assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight.
 

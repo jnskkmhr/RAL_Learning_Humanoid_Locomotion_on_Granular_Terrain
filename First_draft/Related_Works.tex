@@ -2,7 +2,7 @@
 
 \subsection{Granular Contact Modeling}
 Accurately modeling robot-foot-terrain interaction on granular media remains an open problem.
-Mainstream rigid-body simulators~\cite{todorov2012mujoco, mittal2025isaac} assume non-penetrating contact, which fails to capture severe sinkage and slippage caused by granular terrain.
+Mainstream rigid-body simulators~\cite{mujoco_warp, mittal2025isaac} assume non-penetrating contact, which fails to capture severe sinkage and slippage caused by granular terrain.
 Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly model inter-grain interactions and offer high simulation fidelity.
 However, their computational cost prohibits use in online control or policy training, restricting them to small-scale offline analysis.
 Continuum-based methods such as the material point method (MPM)~\cite{daviet2016semi} offer improved efficiency by discretizing the material on a spatial grid. 
