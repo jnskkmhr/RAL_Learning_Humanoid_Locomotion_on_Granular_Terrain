@@ -69,33 +69,33 @@
 \begin{document}
 \title{Learning Terrain-Adaptive Humanoid Locomotion on Granular Terrain}
 
-% \author{anonymous author(s)}
-\author{Junnosuke Kamohara$^{1}$, 
-        Andy Ningan Zong$^{1}$,
-        Feiyang Wu$^{1}$, \\
-        Daniel I. Goldman$^{2}$, 
-        Yashwanth Nakka$^{1}$, 
-        Seth Hutchinson$^{3}$, 
-        Ye Zhao$^{1}$%
-% \author{Anonymous Author(s)%
-% \thanks{This work was supported by NSF IIS-1924978, Georgia Tech Research Institute IRAD Grant.}
-% \thanks{Manuscript received: Jun, 15, 2025; Revised Oct, 23, 2025; Accepted Nov, 19, 2025.}%
-% \thanks{This paper was recommended for publication by
-% Editor Abderrahmane Kheddar upon evaluation of the Associate Editor and
-% Reviewers’ comments. This work was supported in part by the Office of Naval Research under Grant N000142312223; in part by the National Science Foundation (NSF) under Grant CMMI-2144309, and Grant FRR-2328254; and in part by United States Department of Agriculture (USDA) under Grant 2023-67021-41397.}%
-% \vspace{-0.5\baselineskip}
-\thanks{$^{1}$Institute for Robotics and Intelligent Machines, Georgia Institute of Technology, Atlanta, GA 30332, USA 
-        {\tt\footnotesize \{jkamohara3, nzong8, feiyangwu, cli895, ynakka3, yezhao\}@gatech.edu}
-        }%\
-\thanks{$^{2}$School of Physics, Georgia Institute of Technology, Atlanta, GA 30332, USA 
-        {\tt\footnotesize daniel.goldman@physics.gatech.edu}
-        }%
-\thanks{$^{3}$Northeastern University, 360 Huntington Ave, Boston, MA 02115, USA 
-        {\tt\footnotesize s.hutchinson@northeastern.edu}
-        }%
+\author{anonymous author(s)}
+% \author{Junnosuke Kamohara$^{1}$, 
+%         Feiyang Wu$^{1}$,
+%         Andy Ningan Zong$^{1}$, \\
+%         Daniel I. Goldman$^{2}$, 
+%         Yashwanth Nakka$^{1}$, 
+%         Seth Hutchinson$^{3}$, 
+%         Ye Zhao$^{1}$%
+% % \author{Anonymous Author(s)%
+% % \thanks{This work was supported by NSF IIS-1924978, Georgia Tech Research Institute IRAD Grant.}
+% % \thanks{Manuscript received: Jun, 15, 2025; Revised Oct, 23, 2025; Accepted Nov, 19, 2025.}%
+% % \thanks{This paper was recommended for publication by
+% % Editor Abderrahmane Kheddar upon evaluation of the Associate Editor and
+% % Reviewers’ comments. This work was supported in part by the Office of Naval Research under Grant N000142312223; in part by the National Science Foundation (NSF) under Grant CMMI-2144309, and Grant FRR-2328254; and in part by United States Department of Agriculture (USDA) under Grant 2023-67021-41397.}%
+% % \vspace{-0.5\baselineskip}
+% \thanks{$^{1}$Institute for Robotics and Intelligent Machines, Georgia Institute of Technology, Atlanta, GA 30332, USA 
+%         {\tt\footnotesize \{jkamohara3, nzong8, feiyangwu, cli895, ynakka3, yezhao\}@gatech.edu}
+%         }%\
+% \thanks{$^{2}$School of Physics, Georgia Institute of Technology, Atlanta, GA 30332, USA 
+%         {\tt\footnotesize daniel.goldman@physics.gatech.edu}
+%         }%
+% \thanks{$^{3}$Northeastern University, 360 Huntington Ave, Boston, MA 02115, USA 
+%         {\tt\footnotesize s.hutchinson@northeastern.edu}
+%         }%
 
-\thanks{Digital Object Identifier (DOI): see top of this page.}
-}
+% \thanks{Digital Object Identifier (DOI): see top of this page.}
+% }
 
 
 % \markboth{IEEE Robotics and Automation Letters. Preprint Version.}
@@ -106,8 +106,8 @@
 
 
 
-\IEEEaftertitletext{\vspace{-9\baselineskip}}
-% \IEEEaftertitletext{\vspace{-6\baselineskip}}
+% \IEEEaftertitletext{\vspace{-9\baselineskip}}
+\IEEEaftertitletext{\vspace{-6\baselineskip}}
 \maketitle
 
 \begin{strip}
@@ -131,7 +131,7 @@ It captures realistic penetration and tangential drag during training, enabling 
 To adapt to varying terrain conditions, we train a terrain-adaptive locomotion controller via teacher-student RL, using a variational autoencoder to encode terrain information into a compact latent representation.
 Simulation studies using material point method (MPM) with NVIDIA Newton demonstrate that our method generalizes to unseen granular terrains, achieves a significantly higher success rate than baselines, and demonstrates zero-shot terrain identification and adaptation.
 We further validate our approach through extensive hardware experiments across diverse real-world granular terrains including basalt, dry sand, and beach sand.
-To the best of our knowledge, this is the first demonstration of agile humanoid locomotion, including running and jumping on real-world granular terrain.
+To the best of our knowledge, this is the first demonstration of agile humanoid locomotion, including running and jumping on real-world granular terrain. Project page: \url{https://humanoid-gm-locomotion.github.io/HUMANOID-GM/}
 \end{abstract}
 
 

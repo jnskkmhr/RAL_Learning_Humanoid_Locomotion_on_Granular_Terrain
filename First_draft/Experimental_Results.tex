@@ -29,7 +29,7 @@ The tracking error is measured as the mean absolute error between the commanded 
 Next, we analyze the accuracy of our proposed contact model and its contribution to policy learning.
 We first compare the horizontal travel distance and sinkage of a $35$\,kg object, whose mass matches the Unitree G1 robot's, under different contact models.
 The object is initialized at a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s.
-The compared models are (1) IsaacLab's default rigid contact model (\modelrigid), (2) RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), (3) the jammed granular cone models~\cite{choi2023learning, luo2025mild} (\modelconesingle and \modelconemulti), (4) \modelthreedrft~\cite{agarwal2023mechanistic}, and (5) the material point method (\modelmpm)~\cite{daviet2016semi}.
+The compared models are (1) IsaacLab's default rigid contact model (\modelrigid), (2) 2D RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), (3) the jammed granular cone models~\cite{choi2023learning, luo2025mild} (\modelconesingle and \modelconemulti), (4) \modelthreedrft~\cite{agarwal2023mechanistic}, and (5) the material point method (\modelmpm)~\cite{daviet2016semi}.
 We randomize the grain density $\density$ and the internal and surface friction coefficients $\intfric, \surffric$ across trials, and compare the resulting distributions of horizontal travel distance and sinkage.
 Simulation results are shown in Fig.~\ref{fig:sim-contact-comparison}.
 We treat Newton's MPM simulation as a continuum reference for granular intrusion.
@@ -42,9 +42,9 @@ It is therefore omitted from the main results.
 The GRF in the $x$ and $z$ directions produced by our model also match the MPM simulation more closely than those of \modeltwodrft.
 In the lateral direction, \modeltwodrft produces no force response, as its Coulomb-type tangential component acts only along the slip direction within the sagittal plane.
 In contrast, the lateral force response of our model emerges naturally from the 3D RFT formulation rather than from a heuristically designed tangential model. 
-\ye{instead of showing the result of 2D-RFT, does it make better sense to show the 3D RFT with heuristics for comparison?}
+% \ye{instead of showing the result of 2D-RFT, does it make better sense to show the 3D RFT with heuristics for comparison?}
 % \junnosukereply{2D RFT and 3D RFT compute z force in the same way. I guess 3D RFT with heuristic means computing z force with 3D RFT and xy force with heuristics? I still think 2D/3D RFT is confusing and wondering what's the good way to avoid confusion.}
-\junnosukereply{Renamed 2D RFT to Heuristic RFT}
+% \junnosukereply{Renamed 2D RFT to Heuristic RFT}
 % Nonetheless, one discrepancy from MPM remains: both \modelthreedrft and \modeltwodrft exhibit oscillations in the GRF, since the quasi-static assumption makes the contact force respond instantaneously to changes in the intrusion velocity, without the transient damping of the granular media captured by MPM.
 % Notably, the oscillation of \modelthreedrft decays as the object settles, while that of \modeltwodrft persists throughout the episode.
 % \junnosuke{Check sentence.}
@@ -59,6 +59,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
     \caption{
     Snapshots of a $35$\,kg box projected at $1.0$\,m/s under different contact models.
     From left to right : \modelthreedrft, \modeltwodrft~\cite{li2013terradynamics}, \modelconesingle~\cite{choi2023learning}, \modelconemulti~\cite{luo2025mild}, and \modelmpm~\cite{daviet2016semi}.
+    \junnosuke{2D RFT to Heuristic RFT}
     }
     \label{fig:sim-contact-comparison}
     \vspace{-2mm}
@@ -396,18 +397,34 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
         \bottomrule
         \end{tabular}
     \end{minipage}
-    % \vspace{-3mm}
+    \vspace{-3mm}
     \label{tab:mpm-evaluation}
 \end{table}
 
 \textbf{3D RFT enables dynamic jumping on sand.}
-\junnosuke{
-    Beyond pedal walking, our method is applicable to dynamic jumping motion.
-    To this end, we train jumping controller based on BeyondMimic~\cite{liao2026beyondmimic} with \modelthreedrft contact model.
-    Policy is trained to imitate kinematic joint trajectory retargeted from motion capture data.
-    Policy successfully achieves jumping on MPM sand. 
-    Further details are written in project page.
-}
+Beyond pedal walking, our method is applicable to dynamic jumping motion.
+To this end, we train jumping controller based on imitation RL and assistive wrench from ZEST~\cite{sleiman2026zest} with \modelthreedrft contact model.
+Policy is trained to imitate kinematic joint trajectory retargeted from motion capture data.
+As demonstrated in Fig.~\ref{fig:jumping}, policy successfully achieves jumping on simulated granular terrain. 
+Further implementation details are written in our project page.
+
+\begin{figure}[t]
+    \centering
+    \begin{minipage}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures_draft/Results/simulation/jump/rigid_policy.pdf}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{Figures_draft/Results/simulation/jump/rft_policy.pdf}
+    \end{minipage}
+    \caption{
+    Jumping motion achieved by PPO-Rigid (left) and PPO-3D-RFT (right). 
+    PPO-Rigid fails to compensate ground slippage before flight phase, whereas PPO-3D-RFT succssfully achieve jump.
+    }
+    \label{fig:jumping}
+    \vspace{-3mm}
+\end{figure}
 
 %%% Hardware experiments
 \subsection{Hardware Experiments}
@@ -462,8 +479,7 @@ Next, we analyze the resulting behavior of our teacher-student policy on hardwar
 To this end, we pay attention to the ankle pitch torque estimated from the measured motor currents, since it directly reflects how each controller absorbs terrain disturbance during stance.
 Fig.~\ref{fig:hardware-energy} shows the estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s).
 Our policy shows a lower peak ankle pitch torque than \modelrigid and \modelthreedrft on both legs, indicating compliant ankle control that minimizes terrain disturbance.
-\ye{The result is good, but we probably need to better justify a bit why this happens.}
-\junnosukereply{We conjecture that this is induced by terrain encoder that estiamtes terrain stiffness and baseline PPO without terrain estimation learns energy consuming gait that works for any terrain condition.}
+We conjecture that this is induced by the terrain encoder that estiamtes terrain stiffness, and baseline PPO without terrain estimation learns energy consuming gait that works for any terrain condition.
 This finding aligns with the observation in the supplementary video that our controller exhibits the least stamping motion and kicks up the least sand among the three controllers.
 % Furthermore, we analyze the cost of transport~\cite{CoTestimation2018} $\text{CoT} = \tfrac{\langle \sum_j |\dot{\mathrm{q}}_j \tau_j| \rangle}{m g \langle v \rangle}$ where $\langle \cdot \rangle$ denotes the time average, to measure locomotion efficiency across different commanded velocities.
 % Fig.~\ref{fig:hardware-energy} demonstrates that our controller achieves consistently lower CoT than the baseline policies, indicating superior energy efficiency.
@@ -533,7 +549,8 @@ This finding aligns with the observation in the supplementary video that our con
 % \junnosukereply{Add later}
 
 \subsection{Locomotion under Terrain Transition}
-To evaluate terrain stiffness estimation and adaptation, we test our teacher-student policy in simulation on three consecutive sand layers of increasing softness (basalt, dry sand, and poppy seed) simulated with the MPM solver, and on hardware while walking over a manually built pile of loosely packed sand.
+To evaluate terrain stiffness estimation and adaptation, we test our teacher-student policy in simulation on three consecutive sand layers of increasing softness (basalt, dry sand, and poppy seed) simulated with the MPM solver. 
+On hardare, we achieve this terrain variation by building a pile of lossely packed sand.
 In simulation, swing foot clearance stays near its nominal value of $9$\,cm on stiff terrain and rises up to $16$\,cm on softer terrain to avoid dragging the foot into the ground, as shown in Fig.~\ref{fig:adaptation}.
 This adaptation tracks the decoded terrain stiffness $\mediascalingnorm$, which drops sharply as the robot enters softer sand layers, showing that the policy perceives terrain conditions and adjusts its behavior accordingly.
 
@@ -541,9 +558,10 @@ This adaptation tracks the decoded terrain stiffness $\mediascalingnorm$, which 
 % Predicted terrain stiffness drops and foot clearance increases from $9$\,cm to about $12$\,cm as the robot steps onto the sand pile, while \modelthreedrft shows no such adaptation and performs worse on soft sand, as seen in the supplementary video.
 % As shown in Fig.~\ref{fig:adaptation-hw-vel}, this lack of adaptation causes \modelthreedrft's forward velocity to spike up to $1.6$\,m/s against the $1.0$\,m/s command, whereas \ours remains tightly tracked around it.
 
+% We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown in Fig.~\ref{fig:adaptation-hw}.
+% \ours maintains consistent periodic stepping motion, while the PPO policy loses balance, as demonstrated by the non-periodic foot clearance and joint torque data. The predicted ground stiffness also follows the ground condition, indicating that our terrain-aware policy correctly identifies the terrain.
 We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown in Fig.~\ref{fig:adaptation-hw}.
-\ours maintains consistent periodic stepping motion while PPO policy loses balance as demonstrated in foot clearance and joint torque data. 
-Predicted ground stiffness also follows ground condition, thus our terrain-aware policy understands terrain condition.
+\ours maintains positive foot clearance throughout the transition, while the PPO policy's foot clearance repeatedly drops below the ground reference, indicating that the foot drags into the sand rather than clearing it. This is corroborated by the recorded joint torques, where PPO exhibits large, reactive torque spikes indicative of repeated balance recovery, consistent with the foot-dragging observed in the hardware video, whereas \ours maintains a comparatively bounded torque profile. The predicted ground stiffness also tracks the terrain condition, indicating that our terrain-aware policy correctly identifies the terrain.
 
 \begin{figure}[t]
     \centering
@@ -559,12 +577,15 @@ Predicted ground stiffness also follows ground condition, thus our terrain-aware
 \begin{figure}[t]
     \centering
     \includegraphics[width=1.0\linewidth]
-    {Figures_draft/Results/hardware/terrain_transition.pdf}
+    {Figures_draft/Results/hardware/terrain_transition_v2.pdf}
+    % {Figures_draft/Results/hardware/hw_terrain_transition.pdf}
     \caption{
-        Online terrain stiffness estimation and adapted swing foot clearance (left foot) on hardware.
+        Online terrain stiffness estimation, swing foot clearance (left foot), and total joint torque (leg+waist) from hardware experiment.
+        Our method maintains consistent walking behavior while baseline PPO loses balance during terrain transition.
         The shaded region marks the interval during which the foot is on the soft sand patch.
     }
     \label{fig:adaptation-hw}
+    \vspace{-3mm}
 \end{figure}
 
 % \begin{figure}[t]
