@@ -399,25 +399,25 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
 \end{table}
 
 \textbf{3D RFT enables dynamic jumping on sand.}
-Beyond pedal walking, our method is applicable to dynamic jumping motion.
-To this end, we train jumping controller based on imitation RL and assistive wrench from ZEST~\cite{sleiman2026zest} with \modelthreedrft contact model.
-Policy is trained to imitate kinematic joint trajectory retargeted from human motion capture data.
-As demonstrated in Fig.~\ref{fig:jumping}, policy successfully achieves jumping on simulated granular terrain. 
-Further implementation details are written in our project page.
+Beyond bipedal walking, our method is applicable to dynamic jumping motion.
+To this end, we train a jumping controller based on imitation RL and assistive wrench from ZEST~\cite{sleiman2026zest} using the \modelthreedrft contact model.
+The policy is trained to imitate a kinematic joint trajectory retargeted from human motion capture data.
+As demonstrated in Fig.~\ref{fig:jumping}, the policy successfully achieves jumping on simulated granular terrain.
+Further implementation details are available on our project page.
 
 \begin{figure}[t]
     \centering
     \begin{minipage}[t]{0.49\linewidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures_draft/Results/simulation/jump/rigid_policy.pdf}
+        \includegraphics[width=\linewidth]{Figures_draft/Results/simulation/jump/jump_rigid.pdf}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.49\linewidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures_draft/Results/simulation/jump/rft_policy.pdf}
+        \includegraphics[width=\linewidth]{Figures_draft/Results/simulation/jump/jump_rft.pdf}
     \end{minipage}
     \caption{
     Jumping motion achieved by PPO-Rigid (left) and PPO-3D-RFT (right). 
-    PPO-Rigid fails to compensate ground slippage before flight phase, whereas PPO-3D-RFT succssfully achieve jump.
+    PPO-Rigid fails to compensate ground slippage before flight phase, whereas PPO-3D-RFT successfully achieves the jump.
     }
     \label{fig:jumping}
     \vspace{-3mm}
@@ -547,7 +547,7 @@ This finding aligns with the observation in the supplementary video that our con
 
 \subsection{Locomotion under Terrain Transition}
 To evaluate terrain stiffness estimation and adaptation, we test our teacher-student policy in simulation on three consecutive sand layers of increasing softness (basalt, dry sand, and poppy seed) simulated with the MPM solver. 
-On hardare, we achieve this terrain variation by building a pile of lossely packed sand.
+On hardware, we achieve this terrain variation by building a pile of loosely packed sand.
 In simulation, swing foot clearance stays near its nominal value of $9$\,cm on stiff terrain and rises up to $16$\,cm on softer terrain to avoid dragging the foot into the ground, as shown in Fig.~\ref{fig:adaptation}.
 This adaptation tracks the decoded terrain stiffness $\mediascalingnorm$, which drops sharply as the robot enters softer sand layers, showing that the policy perceives terrain conditions and adjusts its behavior accordingly.
 
