@@ -131,8 +131,6 @@
 Humanoid locomotion on granular terrain remains a significant challenge due to its complex foot-terrain interaction dynamics that are difficult to model.
 Existing approaches either ignore granular contact dynamics or incorporate simplified normal force models with heuristic tangential components.
 In this work, we present a physics-grounded granular contact model based on three-dimensional resistive force theory (3D RFT) and efficiently simulate granular terrain for reinforcement learning (RL) training.
-% Unlike traditional rigid contact models and simplified granular contact models with ad-hoc heuristics, our contact solver produces physically accurate granular intrusion dynamics without resorting to heuristics.
-% It captures realistic penetration and tangential drag during training, enabling the policy to learn behaviors that transfer reliably to real-world granular terrain where rigid contact models fail.
 Our contact solver produces physically accurate granular intrusion dynamics without resorting to heuristics, enabling the policy to learn behaviors that transfer reliably to real-world granular terrain where rigid contact models fail.
 To adapt to varying terrain conditions, we train a terrain-adaptive locomotion controller via teacher-student RL, using a variational autoencoder to encode terrain information into a compact latent representation.
 Simulation studies using material point method (MPM) with NVIDIA Newton demonstrate that our method generalizes to unseen granular terrains and demonstrates zero-shot terrain identification and adaptation.
@@ -143,7 +141,8 @@ To the best of our knowledge, this is the first demonstration of agile humanoid 
 
 
 \begin{IEEEkeywords}
-Humanoid robots, granular terrain, terrain estimation, reinforcement learning
+% Humanoid robots, granular terrain, reinforcement learning, terrain estimation
+Field robots, humanoids and bipedal locomotion, reinforcement learning
 \end{IEEEkeywords}
 \vspace{-0.1in}
 
