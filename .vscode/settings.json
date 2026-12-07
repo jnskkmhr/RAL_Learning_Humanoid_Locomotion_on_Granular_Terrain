@@ -1,85 +1,56 @@
 {
+    // Build outputs never go to the repository root (same mapping as .latexmkrc):
+    //   main.tex                       -> build/
+    //   main_revised.tex, response.tex -> build_revised/
+    // Each root file picks its recipe with a "% !LW recipe=..." line at the top.
+    //
+    // outDir is left at "%DIR%" on purpose: with that value LaTeX Workshop takes the
+    // output directory from the -outdir argument of the recipe it just ran, which is
+    // what lets the two documents use different directories.
+    "latex-workshop.latex.outDir": "%DIR%",
+    "latex-workshop.latex.auxDir": "%OUTDIR%",
     "latex-workshop.latex.tools": [
-	{
-		"name": "latexmk",
-		"command": "latexmk",
-		"args": [
-			"-synctex=1",
-			"-interaction=nonstopmode",
-			"-file-line-error",
-			"-pdf",
-			"-outdir=%OUTDIR%",
-			"%DOC%"
-		],
-		"env": {}
-	},
-	{
-		"name": "xelatex",
-		"command": "xelatex",
-		"args": [
-			"-synctex=1",
-			"-interaction=nonstopmode",
-			"-file-line-error",
-			"%DOC%"
-		],
-		"env": {}
-	},
-	{
-		"name": "pdflatex",
-		"command": "pdflatex",
-		"args": [
-			"-synctex=1",
-			"-interaction=nonstopmode",
-			"-file-line-error",
-			"%DOC%"
-		],
-		"env": {}
-	},
-	{
-		"name": "bibtex",
-		"command": "bibtex",
-		"args": [
-			"%DOCFILE%"
-		],
-		"env": {}
-	}
-],
-"latex-workshop.latex.recipes": [
-	{
-		"name": "pdfLaTeX",
-		"tools": [
-			"pdflatex"
-		]
-	},
-	{
-		"name": "latexmk 🔃",
-		"tools": [
-			"latexmk"
-		]
-	},
-	{
-		"name": "xelatex",
-		"tools": [
-			"xelatex"
-		]
-	},
-	{
-		"name": "pdflatex ➞ bibtex ➞ pdflatex`×2",
-		"tools": [
-			"pdflatex",
-			"bibtex",
-			"pdflatex",
-			"pdflatex"
-		]
-	},
-	{
-		"name": "xelatex ➞ bibtex ➞ xelatex`×2",
-		"tools": [
-			"xelatex",
-			"bibtex",
-			"xelatex",
-			"xelatex"
-		]
-	}
-]
+        {
+            "name": "latexmk -> build",
+            "command": "latexmk",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-pdf",
+                "-outdir=build",
+                "-auxdir=build",
+                "%DOC%"
+            ],
+            "env": {}
+        },
+        {
+            "name": "latexmk -> build_revised",
+            "command": "latexmk",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-pdf",
+                "-outdir=build_revised",
+                "-auxdir=build_revised",
+                "%DOC%"
+            ],
+            "env": {}
+        }
+    ],
+    "latex-workshop.latex.recipes": [
+        {
+            "name": "build",
+            "tools": [
+                "latexmk -> build"
+            ]
+        },
+        {
+            "name": "build_revised",
+            "tools": [
+                "latexmk -> build_revised"
+            ]
+        }
+    ]
 }

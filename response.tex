@@ -1,0 +1,427 @@
+% !LW recipe=build_revised
+\documentclass[letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{subcaption}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath, amsthm, amsfonts, amssymb}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage[framemethod=default]{mdframed}
+\usepackage{etoolbox}
+% Packages the manuscript relies on, so that revised text, equations, and
+% tables can be pasted from sections_rebuttal/ into this letter unchanged.
+\usepackage{bm}
+\usepackage{dsfont}
+\usepackage{mathrsfs}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xspace}
+
+\definecolor{GTNavy}{HTML}{003057}
+\global\mdfdefinestyle{reviewdefault}{
+  linecolor=gray!15,
+  linewidth=3pt,
+  leftline=true,
+  rightline=true,
+  topline=false,
+  bottomline=false,
+  backgroundcolor=white,
+  innertopmargin=6pt,
+  innerbottommargin=6pt,
+  innerleftmargin=12pt,
+  innerrightmargin=12pt,
+  skipabove=12pt,
+  skipbelow=12pt,
+  roundcorner=0pt,
+  frametitleaboveskip=0pt,
+  frametitlebelowskip=4pt,
+  frametitlebackgroundcolor=white,
+  frametitlefont=\bfseries\small,
+  frametitlerule=false,
+  nobreak=true
+}
+
+% Manuscript macros (notation, model names, ...), shared with main_revised.tex.
+\input{shortcuts}
+
+% Revised text is shown in blue, same as in main_revised.tex.
+\renewcommand{\revision}[1]{\textcolor{blue}{#1}}
+% Placeholder marker. Search for \todo before submitting; nothing should remain.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+% Reviewer comment counter and command
+%   \review[short title for the table of contents]{reviewer comment}{our response}
+\newcounter{reviewcounter}
+\renewcommand{\thereviewcounter}{\arabic{reviewcounter}}
+
+\newcommand{\review}[3][]{%
+  \refstepcounter{reviewcounter}%
+  \ifstrempty{#1}
+    {\addcontentsline{toc}{subsection}{Comment~\thereviewcounter}}
+    {\addcontentsline{toc}{subsection}{Comment~\thereviewcounter: #1}}%
+  \vspace{1em}
+  \noindent \rule{16.5cm}{1pt}
+  \begin{mdframed}[style=reviewdefault, frametitle={\strut Comment~\thereviewcounter}]
+  #2
+  \end{mdframed}
+  \noindent\textcolor{GTNavy}{\textbf{Response:}}\\[0.5em]
+  #3 %
+  \vspace{1em}
+}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{Reviewer \thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries}{\thesubsection.}{1em}{}
+
+\newcommand{\reviewercomment}[1]{%
+  \noindent\paragraph{Comment:} \emph{#1}
+}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\LARGE Response to the Reviews and Decision \par}
+\vspace{1.5cm}
+
+{\large \bfseries Title: GM-Loco: Terrain-Adaptive Humanoid Locomotion \\ on Granular Media \par}
+\vspace{1.5cm}
+
+    {\large \bfseries Manuscript Reference Number: \par
+    IEEE RA-L \todo{manuscript number, e.g. 26-XXXX}}
+\vspace{1.5cm}
+
+\begin{table}[h!]
+\renewcommand{\arraystretch}{1}
+\centering
+\begin{tabular}{cr}
+\multicolumn{1}{c}{\large \bfseries Authors:} \\ [0.3em]
+\large Junnosuke Kamohara \\
+\large Feiyang Wu \\
+\large Andy Ningan Zong \\
+\large Daniel I. Goldman \\
+\large Yashwanth Nakka \\
+\large Seth Hutchinson \\
+\large Ye Zhao \\
+\end{tabular}
+\end{table}
+
+% Bottom of the page
+\vfill
+
+\today
+
+\end{titlepage}
+
+
+\section*{Review Response Summary}
+Dear Editors and Reviewers,
+\vspace{1cm}
+
+We thank the editor and all reviewers for the time they spent reviewing our paper and for their constructive feedback. We have carefully revised the manuscript to address the reviewers' concerns. Changes are marked in \textcolor{blue}{blue} in the revised manuscript. In particular, we have made major revisions in the following aspects:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{\todo{headline of major change 1}:}
+    \todo{two or three sentences: what was added or changed, where it is in the revised manuscript, and what it shows.}
+  \item \textbf{\todo{headline of major change 2}:}
+    \todo{summary.}
+  \item \textbf{\todo{headline of major change 3}:}
+    \todo{summary.}
+\end{enumerate}
+
+In the following response, we address each comment from the reviewers and the editor. The original review comments are contained in a quote block, and our responses are detailed underneath. For convenience, we also attach the revised phrases, sentences, and paragraphs in blue \textit{italic} text. Unless otherwise noted, references to sections, figures, tables, and citations in our responses are based on the revised manuscript. References in the reviewers' comments remain intact and refer to the original manuscript. We hope we have adequately addressed all your concerns and look forward to hearing back from you.
+
+\vspace{1cm}
+\noindent Sincerely,
+
+\noindent Junnosuke Kamohara,
+Feiyang Wu,
+Andy Ningan Zong,
+Daniel I. Goldman,
+Yashwanth Nakka,
+Seth Hutchinson,
+Ye Zhao
+\newpage
+
+\tableofcontents
+\newpage
+
+% ===========================================================================
+% How to write an entry
+% ---------------------------------------------------------------------------
+% 1) Paste the reviewer's comment verbatim into the second argument of \review
+%    and write the response in the third. The optional first argument is the
+%    short title shown in the table of contents.
+%
+% 2) To quote revised manuscript text, put it after the \review in \textit{},
+%    with the new or changed part wrapped in \revision{}:
+%
+%      \textit{
+%      Unchanged sentence copied from the manuscript for context.
+%      \revision{New or modified sentence, copied from sections_rebuttal/.}
+%      }
+%
+% 3) To show a new or updated figure, reset the figure counter so that it
+%    carries the same number as in the revised manuscript (number - 1):
+%
+%      {
+%      \setcounter{figure}{2}   % next figure is printed as Fig. 3
+%      \begin{figure}[!h]
+%          \centering
+%          \includegraphics[width=0.95\linewidth]{figures_rebuttal/<name>.pdf}
+%          \caption{Caption as in the revised manuscript. \revision{New part of the caption.}}
+%          \label{fig:<name>}
+%      \end{figure}
+%      }
+%
+%    The same works for tables with \setcounter{table}{...}.
+% ===========================================================================
+
+\section*{Editor comments}
+\addcontentsline{toc}{section}{Editor comments}
+
+\review[Editor comments 1]{
+The manuscript has been evaluated by three expert reviewers, who recognize the significance of the problem, the quality of the presentation, and the promising hardware demonstrations. However, several concerns have been raised regarding the novelty, modeling assumptions, and experimental validation, as summarized below.
+}
+{
+\todo{response}
+}
+
+\review[Editor comments 2: summary of Reviewer 5]{
+Reviewer 5: The reviewer is concerned about the validity of the quasistatic assumptions of 3D-RFT during running and jumping. The reviewer also asks the authors to clarify how contact forces are computed when the foot velocity approaches zero, provide more details on the implementation of the RFT and MPM models, and discuss the limitations of using MPM as ground truth.
+}
+{
+\todo{response}
+}
+
+\review[Editor comments 3: summary of Reviewer 6]{
+Reviewer 6: The reviewer's main concerns are the lack of validation of the 3D-RFT model against real-world force measurements and the limited hardware comparisons with other contact models. The reviewer also questions the accuracy of the predicted contact forces, the validity of the quasistatic assumption during running and jumping, and the lack of independent validation of the estimated terrain stiffness. More quantitative hardware results are requested to support the claims regarding gait adaptation, ankle compliance, and energy consumption.
+}
+{
+\todo{response}
+}
+
+\review[Editor comments 4: summary of Reviewer 14]{
+Reviewer 14: The reviewer finds the novelty of the paper unclear and asks the authors to better distinguish their contributions from existing 3D-RFT implementations and teacher--student learning approaches. The reviewer is also concerned that the RFT model is fitted to MPM data and subsequently validated against MPM simulations. Additional hardware comparisons with other RFT-based policies, experimental statistics, and an ablation study of the VAE-based encoder are requested.
+
+Please see the detailed comments of the reviewers.
+}
+{
+\todo{response}
+}
+
+% ===========================================================================
+% Reviewer 5   (review/reviewer_1.txt)
+% ===========================================================================
+\newpage
+\section*{Reviewer 5}
+\addcontentsline{toc}{section}{Reviewer 5}
+
+\review[General assessment]{
+This paper presents the development of a granular locomotion technique that combines 3D RFT with an RL training pipeline for humanoid locomotion, which is a meaningful step forward. The overall performance is verified using real-world experiments and MPM-based computational modeling. The illustrative video is useful. The results clearly demonstrate the advantages of physics-grounded granular contact modeling. The paper is well written, and the illustrations are great. All the presented work is supported by clear demonstrations. I recommend this work for publication with minor revisions.
+}
+{
+\todo{response}
+}
+
+\review[Quasistatic assumption during running and jumping]{
+1) 3D RFT [13] is derived under ``quasistatic intrusion conditions,'' where inertial effects of the granular medium are negligible. The authors demonstrate running and jumping at speeds of up to 2.5 m/s, which may introduce significant loading rates beyond the quasistatic regime.
+\begin{itemize}[leftmargin=*]
+  \item The authors should explicitly state the conditions under which their method is expected to hold or break down. For completeness, they could take inspiration from Ref. [12], which suggests that dynamic effects may not play a major role since the robot's legs do not interact with a disturbed granular medium. They could also potentially use the granular inertial number (I) to quantify this. Addressing this point is important to support the physics-grounding argument central to the paper's contribution. I am also curious whether the authors believe that the RL component already captures these dynamic effects.
+  \item Lastly, jumping involves impulsive loading and high intrusion rates, arguably making it the most dynamic scenario. Added-mass effects, as discussed in [3] and using MPM in Agarwal et al. (Efficacy of Simple Continuum Models for Diverse Granular Intrusions, 2021) [Suggested Ref. 1], may also be relevant. The comparison in Fig. 6 is currently qualitative. A quantitative comparison of GRF predictions between 3D RFT and MPM during jumping would substantially strengthen the validation, if the data are available.
+\end{itemize}
+}
+{
+\todo{response}
+}
+
+\review[Velocity direction $e_v$ near zero foot velocity]{
+2. The 3D RFT force alpha depends on the local velocity direction vector $e_v$. During heel strike, toe-off, or slow-velocity phases, the foot velocity may approach zero.
+\begin{itemize}[leftmargin=*]
+  \item The authors should clarify how $e_v$ is defined when the foot velocity approaches zero, particularly during the stance phase. In the original 3D RFT framework, the force model is defined for active intrusion; a numerically ill-conditioned $e_v$ could produce physically spurious forces. Is a minimum velocity threshold enforced?
+\end{itemize}
+}
+{
+\todo{response}
+}
+
+\review[MPM and RFT implementation details]{
+3. Could the authors provide more details about the MPM implementation, including grid resolution, material points per grid cell, and material properties such as internal friction and density for the different granular materials? This is particularly important because the authors randomize the material parameters across diverse materials, including basalt, sand, and poppy seeds. Providing technical details and model parameters as done in [Suggested Ref. 1, 12, 13], would make reproducing the results easier. Similarly, could the authors specify the RFT element size used?
+}
+{
+\todo{response}
+}
+
+\review[Limitations of MPM as ground truth]{
+4. MPM is used throughout the paper as the reference ``ground truth.'' However, MPM itself has known limitations, including numerical diffusion, free-surface boundary treatment, and sensitivity to grid resolution. A brief discussion of these limitations and how they may affect the conclusions of Sec. V-A would make the paper more complete.
+}
+{
+\todo{response}
+}
+
+% ===========================================================================
+% Reviewer 6   (review/reviewer_2.txt)
+% ===========================================================================
+\newpage
+\section*{Reviewer 6}
+\addcontentsline{toc}{section}{Reviewer 6}
+
+\subsection*{Regarding 3D-RFT implementation}
+
+\review[Validation against real force measurements]{
+1) Why did the authors choose to evaluate the performance of reduced-order models including 3D-RFT by reproducing the results of MPM simulations, instead of conducting hardware experiments and comparing with the real measurements from either loading cells or force sensors (it should be)? I believe this is more convincing that the 3D-RFT can produce realistic force calculations.
+}
+{
+\todo{response}
+}
+
+\review[Cone-RFT-Multi results in Fig. 5]{
+2) For comparisons shown in Fig. 5, can the authors explain the reason why Cone-RFT-Multi provide such a pattern, which does not make sense since it considers more elements and should be more accurate in the sense of the resistance moment. Additionally, the results of Cone-RFT-Multi were missing in the right subfigure of Fig. 5. Add them back and explain more. This may help readers understand the pros and cons of existing works.
+}
+{
+\todo{response}
+}
+
+\review[GRF overestimation relative to MPM]{
+3) From the results of Fig. 5., why the proposed 3D-RFT model overestimates the ground reaction forces compared with MPM, for instance, in the vertical direction, the overestimation was probably over 40\%. Do the authors consider this large relative error?
+}
+{
+\todo{response}
+}
+
+\review[Elastic deformation and floating in the Fig. 4 animations]{
+4) From the public project homepage, I noticed that the animations represented by Fig. 4 showed ``elastic deformation and floating'' during contact and sliding of the object. Why did this happen, as the sand should possess the plastic and yielding condition? Did this always exist for all humanoid walking simulations?
+}
+{
+\todo{response}
+}
+
+\review[Quasistatic validity for jumping and running]{
+5) As the author showed the case of jumping and running, I would be cautious that the 3D-RFT may validated in quasi-static conditions as mentioned in [13] where the macro-inertial number is smaller than 0.15 as a threshold. Can the authors provide details of validations of RFT implementation so that it tells readers that the jumping and running are also in the quasi-static scenarios? But I do concern that the impact induced by the high-speed intrusion. If not in the case, how to refine the model for that locomotion of humanoid maneuvers? Can the authors provide any suggestions regarding this aspect?
+}
+{
+\todo{response}
+}
+
+\subsection*{Regarding the learning approach}
+
+\review[Link between terrain estimation and policy behavior]{
+1) The paper may miss the part which explained the connection between the terrain modeling/estimation and learning policy styling. More explicitly, I looked at the reward functions from the project homepage, where was the discussion of the desired foot position $p_f^{des}$? Did it relate to soft/stiff terrain and foot clearance?
+}
+{
+\todo{response}
+}
+
+\review[Walking style]{
+2) The trained policy may not be similar to real human walking with ankle actuation and rolling. From what I saw from the video clips, it was more like dragging. This walking style came from which part. Can the author provide more details and explanations.
+}
+{
+\todo{response}
+}
+
+\subsection*{Regarding the experiments}
+
+\review[Hardware comparison across contact models]{
+1) The hardware experiments seem to be not very comprehensive. Although the authors demonstrate successful humanoid locomotion on several granular terrains, the hardware experiments are not to substantiate the advantages of the proposed 3D-RFT contact model. I would suggest extending the comparisons in Table I to hardware experiments, particularly for turning and lateral locomotion. Furthermore, quantitative comparisons of foot--terrain interaction characteristics, such as foot sinkage, slippage, and rotation during the stance phase, would help readers understand how the improved contact modeling during policy training contributes to enhanced locomotion performance.
+}
+{
+\todo{response}
+}
+
+\review[Independent validation of estimated terrain stiffness]{
+2) Regarding terrain estimation in Fig. 10, the estimated terrain stiffness varies with terrain conditions, but no independent measurements are provided to validate the estimation accuracy. Since the estimated parameter has a clear physical meaning in the 3D-RFT formulation, can the authors independently characterize the intrusive strength of different granular materials and compare it with the estimated values? This would provide more convincing evidence that the policy identifies physical terrain properties rather than merely responding to changes in locomotion states.
+}
+{
+\todo{response}
+}
+
+\review[Gait adaptation, ankle compliance, and energy]{
+3) One of the major contributions claimed by the authors is the adaptation of swing foot clearance and gait frequency to varying terrain conditions. However, the current hardware results mainly demonstrate foot clearance adaptation during terrain transition. I would expect more systematic comparisons of gait characteristics across different granular terrains under identical velocity commands. Additionally, in Fig. 8, the reduction in peak ankle torque alone is insufficient to justify the claims of compliant ankle control and reduced energy consumption. More quantitative analysis of ankle motion and joint mechanical power is needed.
+}
+{
+\todo{response}
+}
+
+\review[Quantitative running results and hardware jumping]{
+4) Moreover, considering that agile multi-gait locomotion is claimed as a major contribution, I would expect more quantitative experimental characterization of running behaviors and, if feasible, hardware validation of jumping on granular terrain.
+}
+{
+\todo{response}
+}
+
+\subsection*{Minor comments}
+
+\review[Caption format]{
+Minor comments: captions of figures and tables are not in the appropriate form of the template given.
+}
+{
+\todo{response}
+}
+
+% ===========================================================================
+% Reviewer 14   (review/reviewer_3.txt)
+% ===========================================================================
+\newpage
+\section*{Reviewer 14}
+\addcontentsline{toc}{section}{Reviewer 14}
+
+\review[Summary and strengths]{
+The paper's contribution includes integrating a 3D version contact model based on Resistive Force Theory (RFT) which is applied on discretized contact points on the rigid body surfaces in a simulation pipeline. Another contribution is a teacher-student approach taken to train a deployable policy which is able to locomote in actual or simulated granular media (sand, poppy seeds, basalt) of variable packing. The policy takes in the surface interaction information in a structurally learned latent space which is learned in a VAE framework and the learned decoder is used in with the student policy to learn a deployable encoder which learns in the same latent space using only the proprioceptive history. The manuscript validates the 3D-RFT model compared to other variants of RFT based contact models and Newton's MPM granular contact model and the learned policy is validated in simulation and real terrain with different variations in the terrain for different velocities.
+
+The paper is well written in a structured manner with setting the significance of the problem, preliminary concepts to setup the background information of the contact model, followed by methods and results in a logical flow.
+
+Strengths of the paper:
+\begin{enumerate}[leftmargin=*]
+  \item Hardware results show that a humanoid of 35kg is able to run at up to 2.5 m/s on different granular media which is an upgrade from earlier small robots tested with other variants of granular contact model.
+  \item Granular modelling has a significant effect on the stability and robust of the humanoid in simulation and real hardware across walking/running speeds and surface packings which is not achievable with only randomization with rigid contacts. The deep sand result especially indicated with more loosely packed media requires specific modelling to learn to maintain stability.
+  \item The paper compares the 3D-RFT model with various other RFT models as well as a different simulator's granular contact model indicating that the used model physics is comparable to a richer model.
+\end{enumerate}
+}
+{
+\todo{response}
+}
+
+\subsection*{Points which need more work}
+
+\review[Novelty]{
+1. The novelty in the manuscript is not clearly evident here. The claims:
+\begin{enumerate}[leftmargin=*, label=\alph*.]
+  \item Integration of a 3D-RFT granular contact model in a simulation: Brown et al. [1] seem to have integrated a 3D-RFT model in Mujoco prior to the submission of the paper already. Differentiation from and citation of the mentioned paper should help.
+  \item The student-teacher training and the terrain-representative latent is standard approach to terrain aware locomotion. Clarification on what differentiates the proposed methods to the standard approach helps strengthen the paper.
+\end{enumerate}
+
+References:
+
+[1] Brown, Ryan Walker, Laura K. Treers, and Kathryn A. Daltorio. ``Simulating Robotic Locomotion in Sand: Resistive Force Theory in an Open-Source Physics Engine.'' arXiv preprint arXiv:2606.19504 (2026).
+}
+{
+\todo{response}
+}
+
+\review[RFT fitted to MPM and validated against MPM]{
+2. The 3D-RFT model as mentioned in the paper is fitted on MPM data and then validated against simulated MPM model of the Newton physics. The match of response of the model to MPM response could be attributed to this point. Also, the comparison should have also compared to real world data which is what corroborates the sim2real aspect of the contact model.
+}
+{
+\todo{response}
+}
+
+\review[Hardware statistics and comparison with other RFT models]{
+3. The hardware experiments statistics and comparison. The hardware comparisons include only the rigid PPO, PPO trained with the 3D-RFT and the ``ours'' policy which shows that the RFT based modelling beats rigid contact which earlier variants of 3D-RFT have already shown. Comparison on the hardware with other RFT models based policies would make the point of the paper much stronger. Also, minor but adding the number of hardware trials, metrics mentioned to be used to judge success and success rates would be helpful to judge the validity of the hardware experiments.
+}
+{
+\todo{response}
+}
+
+\review[Ablation of the VAE encoder]{
+4. A minor point but ablation to measure the effect of VAE style encoder training would be helpful to the claims of the paper since much stress in methods have been given to the VAE parts.
+}
+{
+\todo{response}
+}
+
+\end{document}

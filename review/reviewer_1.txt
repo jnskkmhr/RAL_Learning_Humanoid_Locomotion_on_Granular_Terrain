@@ -1,0 +1,57 @@
+This paper presents the development of a granular locomotion technique
+that combines 3D RFT with an RL training pipeline for humanoid
+locomotion, which is a meaningful step forward. The overall performance
+is verified using real-world experiments and MPM-based computational
+modeling. The illustrative video is useful. The results clearly
+demonstrate the advantages of physics-grounded granular contact
+modeling. The paper is well written, and the illustrations are great.
+All the presented work is supported by clear demonstrations. I
+recommend this work for publication with minor revisions.
+
+1) 3D RFT [13] is derived under "quasistatic intrusion conditions,"
+where inertial effects of the granular medium are negligible. The
+authors demonstrate running and jumping at speeds of up to 2.5 m/s,
+which may introduce significant loading rates beyond the quasistatic
+regime.
+- The authors should explicitly state the conditions under which their
+method is expected to hold or break down. For completeness, they could
+take inspiration from Ref. [12], which suggests that dynamic effects
+may not play a major role since the robot's legs do not interact with a
+disturbed granular medium. They could also potentially use the granular
+inertial number (I) to quantify this. Addressing this point is
+important to support the physics-grounding argument central to the
+paper's contribution. I am also curious whether the authors believe
+that the RL component already captures these dynamic effects.
+- Lastly, jumping involves impulsive loading and high intrusion rates,
+arguably making it the most dynamic scenario. Added-mass effects, as
+discussed in [3] and using MPM in Agarwal et al.(Efficacy of Simple
+Continuum Models for Diverse Granular Intrusions, 2021) [Suggested Ref.
+1], may also be relevant. The comparison in Fig. 6 is currently
+qualitative. A quantitative comparison of GRF predictions between 3D
+RFT and MPM during jumping would substantially strengthen the
+validation, if the data are available.
+
+2. The 3D RFT force alpha depends on the local velocity direction
+vector e_v. During heel strike, toe-off, or slow-velocity phases, the
+foot velocity may approach zero.
+- The authors should clarify how e_v is defined when the foot velocity
+approaches zero, particularly during the stance phase. In the original
+3D RFT framework, the force model is defined for active intrusion; a
+numerically ill-conditioned e_v could produce physically spurious
+forces. Is a minimum velocity threshold enforced?
+
+3. Could the authors provide more details about the MPM implementation,
+including grid resolution, material points per grid cell, and material
+properties such as internal friction and density for the different
+granular materials? This is particularly important because the authors
+randomize the material parameters across diverse materials, including
+basalt, sand, and poppy seeds.
+Providing technical details and model parameters as done in [Suggested
+Ref. 1, 12, 13], would make reproducing the results easier. Similarly,
+could the authors specify the RFT element size used?
+
+4. MPM is used throughout the paper as the reference "ground truth."
+However, MPM itself has known limitations, including numerical
+diffusion, free-surface boundary treatment, and sensitivity to grid
+resolution. A brief discussion of these limitations and how they may
+affect the conclusions of Sec. V-A would make the paper more complete.

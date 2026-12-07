@@ -1,0 +1,86 @@
+Main concerns:
+Regarding 3D-RFT implementation
+1) Why did the authors choose to evaluate the performance of
+reduced-order models including 3D-RFT by reproducing the results of MPM
+simulations, instead of conducting hardware experiments and comparing
+with the real measurements from either loading cells or force sensors
+(it should be)? I believe this is more convincing that the 3D-RFT can
+produce realistic force calculations.
+2) For comparisons shown in Fig. 5, can the authors explain the reason
+why Cone-RFT-Multi provide such a pattern, which does not make sense
+since it considers more elements and should be more accurate in the
+sense of the resistance moment. Additionally, the results of
+Cone-RFT-Multi were missing in the right subfigure of Fig.5. Add them
+back and explain more. This may help readers understand the pros and
+cons of existing works.
+3) From the results of Fig. 5., why the proposed 3D-RFT model
+overestimates the ground reaction forces compared with MPM, for
+instance, in the vertical direction, the overestimation was probably
+over 40%. Do the authors consider this large relative error? 
+4) From the public project homepage, I noticed that the animations
+represented by Fig. 4 showed "elastic deformation and floating" during
+contact and sliding of the object. Why did this happen, as the sand
+should possess the plastic and yielding condition? Did this always
+exist for all humanoid walking simulations?
+5) As the author showed the case of jumping and running, I would be
+cautious that the 3D-RFT may validated in quasi-static conditions as
+mentioned in [13] where the macro-inertial number is smaller than 0.15
+as a threshold. Can the authors provide details of validations of RFT
+implementation so that it tells readers that the jumping and running
+are also in the quasi-static scenarios? But I do concern that the
+impact induced by the high-speed intrusion. If not in the case, how to
+refine the model for that locomotion of humanoid maneuvers? Can the
+authors provide any suggestions regarding this aspect?
+
+Regarding the learning approach
+1) The paper may miss the part which explained the connection between
+the terrain modeling/estimation and learning policy styling. More
+explicitly, I looked at the reward functions from the project homepage,
+where was the discussion of the desired foot position p_f^{des}? Did it
+relate to soft/stiff terrain and foot clearance?
+2) The trained policy may not be similar to real human walking with
+ankle actuation and rolling. From what I saw from the video clips, it
+was more like dragging. This walking style came from which part. Can
+the author provide more details and explanations.
+
+Regarding the experiments
+1) The hardware experiments seem to be not very comprehensive. Although
+the authors demonstrate successful humanoid locomotion on several
+granular terrains, the hardware experiments are not to substantiate the
+advantages of the proposed 3D-RFT contact model. I would suggest
+extending the comparisons in Table I to hardware experiments,
+particularly for turning and lateral locomotion. Furthermore,
+quantitative comparisons of footñterrain interaction characteristics,
+such as foot sinkage, slippage, and rotation during the stance phase,
+would help readers understand how the improved contact modeling during
+policy training contributes to enhanced locomotion performance.
+
+2) Regarding terrain estimation in Fig. 10, the estimated terrain
+stiffness varies with terrain conditions, but no independent
+measurements are provided to validate the estimation accuracy. Since
+the estimated parameter has a clear physical meaning in the 3D-RFT
+formulation, can the authors independently characterize the intrusive
+strength of different granular materials and compare it with the
+estimated values? This would provide more convincing evidence that the
+policy identifies physical terrain properties rather than merely
+responding to changes in locomotion states.
+
+3) One of the major contributions claimed by the authors is the
+adaptation of swing foot clearance and gait frequency to varying
+terrain conditions. However, the current hardware results mainly
+demonstrate foot clearance adaptation during terrain transition. I
+would expect more systematic comparisons of gait characteristics across
+different granular terrains under identical velocity commands.
+Additionally, in Fig. 8, the reduction in peak ankle torque alone is
+insufficient to justify the claims of compliant ankle control and
+reduced energy consumption. More quantitative analysis of ankle motion
+and joint mechanical power is needed. 
+
+4) Moreover, considering that agile multi-gait locomotion is claimed as
+a major contribution, I would expect more quantitative experimental
+characterization of running behaviors and, if feasible, hardware
+validation of jumping on granular terrain.
+
+
+Minor comments: captions of figures and tables are not in the
+appropriate form of the template given.

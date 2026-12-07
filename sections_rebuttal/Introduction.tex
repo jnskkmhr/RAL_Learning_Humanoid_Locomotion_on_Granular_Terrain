@@ -1,0 +1,140 @@
+\section{Introduction}\label{sec:introduction}
+
+% \IEEEPARstart{R}{obust} and versatile locomotion is essential for legged systems to operate reliably across diverse real-world environments.
+% Among the most challenging settings for field deployment is deformable granular terrain, including sand, gravel, and loose soil that are common in outdoor, unstructured environments.
+% \junnosukereply{Check following}
+% \junnosuke{
+% Unlike rigid ground, granular media exhibit complex multi-phase behavior, acting as both a solid and a fluid depending on loading conditions. 
+% This produces large, highly nonlinear contact forces that are difficult to model, making balancing control substantially harder. 
+% Locomotion on granular terrain therefore remains a significant open problem for legged robots.
+% }
+
+% \junnosuke{Existing approaches fall into two broad categories: model-based methods that incorporate terradynamics into stable gait planning or constraints in trajectory optimization, and learning-based methods that train policies in simulation with domain randomization or explicit granular contact models.
+% }
+
+% \begin{figure}[t]
+%     \centering
+%     \setlength{\tabcolsep}{0pt}%
+%     \hspace{0pt}%
+%     % First minipage
+%     \begin{minipage}[t]{0.333\linewidth}
+%         \includegraphics[width=\linewidth]{figures/Results/basalt_walk_09_15_crop.pdf}
+%         % \label{fig:grass}
+%     \end{minipage}%  <-- % after first
+%     \begin{minipage}[t]{0.333\linewidth}
+%         \includegraphics[width=\linewidth]{figures/Results/sand_run_01_83_crop.pdf}
+%         % \label{fig:basalt}
+%     \end{minipage}%  <-- % after second (YOU WERE MISSING THIS)
+%     \begin{minipage}[t]{0.333\linewidth}
+%         \includegraphics[width=\linewidth]{figures/Results/beach_05_63_crop.pdf}
+%         % \label{fig:beach}
+%     \end{minipage}
+%     \vspace{-3mm}
+%     \caption{
+%     The figure illustrates deployment of our policy on real-world granular terrains.
+%     Terrain corresponds to basalt (left), dry sand (center), and beach sand (right).
+%     }
+%     \label{fig:hardware-results}
+%     \vspace{-6mm}
+% \end{figure}
+
+% Model-based approaches address granular terrain locomotion by incorporating terradynamics models either as gait and contact force constraints or as system dynamics in trajectory optimization~\cite{xiong2017stability, gosyne2018bipedial, hubicki2016tractable, chang2020learning}.
+% However, these methods have primarily been validated on small-scale robots in simplified laboratory settings.
+% Their reliance on deterministic dynamics, predefined contact sequences, and limited modeling fidelity reduces robustness against the large perturbations typical of granular terrain, such as unexpected sinkage and foot slip.
+
+% Learning-based approaches, particularly reinforcement learning (RL), have shown strong potential for robust locomotion. 
+% A representative line of work achieves robust locomotion through domain randomization and privileged learning without explicitly modeling terrain dynamics~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
+% \junnosukereply{Check following}
+% \junnosuke{These approaches rely on heuristics and approximation of granular media in simulation, but do not solve the actual problem in a principled fashion.} 
+% To address this problem, recent work has incorporated granular contact models directly into the RL training environment~\cite{choi2023learning, luo2025mild}.
+% These works still rely on a simplified one-dimensional granular force model for the normal direction and separate heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
+% \junnosukereply{Check following}
+% \junnosuke{Unlike prior work that addresses simplified granular contact models under a specific locomotion problem, our approach employs a full three-dimensional contact model applicable across diverse real-world granular materials and agile multi-gait locomotion including walking, running, and jumping.}
+
+
+% % \junnosuke{terrain adaptation hook, but not sure if I should include it...}
+% % \junnosuke{Terrain adaptation introduces a further difficulty: real-world granular materials vary widely in mechanical properties, and a locomotion policy without an explicit adaptation mechanism may succeed on one terrain but fail on another.
+% % Because terrain parameters such as internal friction and grain density are not observable in advance, the controller must identify the current terrain from proprioceptive data and adjust gait parameters, such as swing foot clearance and step frequency, to maintain stability.}
+
+% In this paper, we introduce a granular media simulation pipeline and a terrain-adaptive RL framework for humanoid locomotion on granular terrain.
+% To the best of our knowledge, this is the first demonstration of dynamic multi-gait humanoid locomotion, including running and jumping, on granular terrain.
+% Our key contributions are:
+% \begin{itemize}
+% \item Integration of a three-dimensional granular contact model into the the simulation pipeline
+% \item A terrain-adaptive locomotion policy that produces adaptive swing foot clearance and gait frequency under changing terrain stiffness
+% \item Demonstration of dynamic multi-gait humanoid locomotion, including circular walking, running, and jumping over simulation and real-world granular terrain.
+% \end{itemize}
+
+
+%%%% no comment verion to see spacing 
+
+\IEEEPARstart{R}{obust} and versatile locomotion 
+% \Yez{shall we highlight "energy-efficient" here?} \junnosukereply{Energy efficiency is not the core paper contribution, so I would not mention that.}
+is essential for legged systems to operate reliably across diverse real-world environments.
+Among the most challenging settings for field deployment is deformable granular terrain, including sand, gravel, and loose soil, which are common in outdoor, unstructured environments.
+Unlike rigid ground, granular media exhibit complex multi-phase behavior, acting as either a solid or a fluid depending on loading conditions.
+This produces large, highly nonlinear contact forces that are difficult to model, making balancing and walking control substantially harder. 
+Locomotion on granular terrain therefore remains a significant open problem for legged robots.
+% \nakka{I have mainly seen terramechanics being used, not really terra dynamics. You might want to add a reference.}
+Existing approaches fall into two broad categories. Model-based methods incorporate terradynamics into stable gait planning~\cite{xiong2017stability, gosyne2018bipedial} or constraints in trajectory optimization~\cite{hubicki2016tractable, chang2020learning}, while learning-based methods train policies in simulation with domain randomization~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real} or explicit granular contact models~\cite{choi2023learning, luo2025mild}.
+
+
+\begin{figure}[t]
+    \centering
+    \setlength{\tabcolsep}{0pt}%
+    \hspace{0pt}%
+    % First minipage
+    \begin{minipage}[t]{0.333\linewidth}
+        \includegraphics[width=\linewidth]{figures/Results/basalt_walk_09_15_crop_blurred.pdf}
+        % \label{fig:grass}
+    \end{minipage}%  <-- % after first
+    \begin{minipage}[t]{0.333\linewidth}
+        \includegraphics[width=\linewidth]{figures/Results/sand_run_01_83_crop_blurred.pdf}
+        % \label{fig:basalt}
+    \end{minipage}%  <-- % after second (YOU WERE MISSING THIS)
+    \begin{minipage}[t]{0.333\linewidth}
+        \includegraphics[width=\linewidth]{figures/Results/beach_05_63_crop.pdf}
+        % \label{fig:beach}
+    \end{minipage}
+    \vspace{-3mm}
+    \caption{
+    The figure illustrates deployment of our policy on real-world granular terrains.
+    Terrain corresponds to basalt (left), dry sand (center), and beach sand (right).
+    }
+    \label{fig:hardware-results}
+    \vspace{-6mm}
+\end{figure}
+
+Model-based approaches tackle granular terrain through terradynamics, most notably resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, agarwal2023mechanistic} and its variants~\cite{chen2025sand}, which provide physically grounded models of leg and wheel intrusion in granular media.
+These models have been embedded into the control of 1-D hoppers~\cite{hubicki2016tractable, chang2020learning} and bipedal robots~\cite{xiong2017stability, gosyne2018bipedial, chen2026bipedal}.
+For hoppers, RFT has been integrated into trajectory optimization for impulsive jumping~\cite{hubicki2016tractable} and used to estimate ground reaction forces online~\cite{chang2020learning}.
+For bipedal walkers, RFT provides stability criteria in hybrid zero dynamics~\cite{xiong2017stability} and zero-moment-point methods~\cite{gosyne2018bipedial}.
+Chen \textit{et al.} estimate cost of transport from intrusion dynamics to evaluate the energy efficiency of bipedal locomotion~\cite{chen2026bipedal}.
+However, these methods have primarily been validated on small-scale robots in simplified laboratory settings.
+Their reliance on deterministic dynamics, predefined contact sequences, and limited modeling fidelity reduces robustness against the large perturbations typical of outdoor granular terrain, such as unexpected sinkage and foot slip.
+% Scaling explicit granular force models to full three-dimensional locomotion on natural terrain remains an open challenge.
+
+
+Learning-based approaches, particularly reinforcement learning (RL), have shown strong potential for robust locomotion. 
+A representative line of work achieves robust locomotion through domain randomization and privileged learning without explicitly modeling terrain dynamics~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
+% These approaches rely on exhaustive domain randomization with rigid contact dynamics, and thus do not solve the actual terrain dynamics in a principled fashion. \textcolor{red}{do not capture granular contact behavior, relying instead on exhaustive randomization over rigid-contact dynamics}
+These approaches do not capture granular contact behavior, relying instead on exhaustive domain randomization over rigid-contact dynamics.
+To address this problem, recent work has incorporated granular contact models directly into the RL training environment~\cite{choi2023learning, luo2025mild}.
+% These works still rely on a simplified granular force model for the normal direction and separate heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
+% In contrast, our approach employs a full three-dimensional contact model derived entirely from 3D RFT without heuristic components. \textcolor{red}{prior work stitches together separate normal-direction and tangential heuristics, whereas ours uses a single, experimentally validated 3D contact model with consistent physical grounding}
+Prior work stitches together separate force model for normal-direction and tangential heuristics, whereas ours uses a single, experimentally validated 3D contact model with consistent physical grounding.
+This yields a more physically grounded contact model that remains applicable across diverse real-world granular materials.
+
+Real-world granular materials vary widely in mechanical properties, so a policy must adapt its motion to the terrain to remain robust.
+Since terrain properties such as stiffness are not directly observable, we train the policy via teacher-student reinforcement learning with a learned terrain encoder.
+The teacher policy has access to the ground-truth terrain stiffness, which the encoder compresses into a compact latent that conditions the policy.
+The teacher is then distilled into a deployable student policy that infers the terrain latent from proprioceptive history alone, enabling the policy to adapt its motion to the inferred terrain conditions at deployment time.
+
+% In this paper, we introduce a granular media simulation pipeline and a terrain-adaptive RL framework for humanoid locomotion on granular terrain.
+% To the best of our knowledge, this is the first study of dynamic multi-gait humanoid locomotion, including running and jumping, on granular terrain.
+In summary, our key contributions are:
+\begin{itemize}
+\item Integration of a three-dimensional granular contact model based on 3D RFT into the simulation pipeline.
+\item A terrain-adaptive locomotion policy that produces adaptive swing foot clearance and gait frequency under changing terrain stiffness.
+\item Demonstration of dynamic multi-gait humanoid locomotion, including circular walking, running, and jumping over simulation and real-world granular terrain.
+\end{itemize}

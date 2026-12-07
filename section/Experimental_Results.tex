@@ -54,7 +54,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
     % Left figure
     \begin{minipage}{1.0\linewidth}
         \centering
-        \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_ablation_box.pdf}
+        \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_ablation_box.pdf}
     \end{minipage}
     \caption{
     Snapshots of a $35$\,kg box projected at $1.0$\,m/s under different contact models.
@@ -66,7 +66,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_comparison_v2.pdf}
+    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_comparison_v2.pdf}
     \caption{
     Horizontal travel distance and sinkage (left) and ground reaction force (GRF) profiles (right).
     On the left, each point corresponds to one trial with randomized material density, surface friction, and internal friction coefficients.
@@ -81,7 +81,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
 %     \begin{minipage}{0.32\linewidth}
 %         \centering
 %         \caption*{Box}
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_drift_sinkage_35kg_box.pdf}
+%         \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_drift_sinkage_35kg_box.pdf}
 %     \end{minipage}
 %     \hfill
 %     % Right figure
@@ -89,13 +89,13 @@ In contrast, the lateral force response of our model emerges naturally from the 
 %         % \vspace{-4mm}
 %         \centering
 %         \caption*{Sphere}
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_drift_sinkage_35kg_sphere.pdf}
+%         \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_drift_sinkage_35kg_sphere.pdf}
 %     \end{minipage}
 %     \begin{minipage}{0.32\linewidth}
 %         % \vspace{-4mm}
 %         \centering
 %         \caption*{Cylinder}
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_drift_sinkage_35kg_cylinder.pdf}
+%         \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_drift_sinkage_35kg_cylinder.pdf}
 %     \end{minipage}
 %     \caption{
 %     Horizontal travel distance and sinkage of a $35$\,kg object projected at $1.0$\,m/s in the sagittal direction.
@@ -281,7 +281,7 @@ While domain randomization helps improve the performance of \modeltwodrft and \m
 % \begin{figure}[t]
 %     % \vspace{-5mm}
 %     \centering
-%     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/g1_lateral_walk_poppy.pdf}
+%     \includegraphics[width=1.0\linewidth]{figures/Results/simulation/g1_lateral_walk_poppy.pdf}
 %     \caption{
 %     The figure illustrates resulting drift and sinkage of a box projected at $1.0$ m/s on sand with randomized material parameters. 
 %     }
@@ -300,14 +300,14 @@ While domain randomization helps improve the performance of \modeltwodrft and \m
 %     % Left figure
 %     \begin{minipage}{0.49\linewidth}
 %         \centering
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_policy_comparison_12kg_payload_data.pdf}
+%         \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_policy_comparison_12kg_payload_data.pdf}
 %     \end{minipage}
 %     \hfill
 %     % Right figure
 %     \begin{minipage}{0.49\linewidth}
 %         % \vspace{-4mm}
 %         \centering
-%         \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_policy_comparison_12kg_payload.pdf}
+%         \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_policy_comparison_12kg_payload.pdf}
 %     \end{minipage}
 %     \caption{
 %     Torso roll angle, pitch angle, and $L_2$ norm of the roll/pitch angular velocity over time (left) and simulation snapshots (right) for \modeltwodrft, \modelconemulti, and \modelthreedrft during circular walking with a $12$\,kg torso payload.
@@ -409,11 +409,11 @@ Further implementation details are available on our project page.
     \centering
     \begin{minipage}[t]{0.49\linewidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures_draft/Results/simulation/jump/jump_rigid_policy.pdf}
+        \includegraphics[width=\linewidth]{figures/Results/simulation/jump/jump_rigid_policy.pdf}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.49\linewidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures_draft/Results/simulation/jump/jump_rft_policy.pdf}
+        \includegraphics[width=\linewidth]{figures/Results/simulation/jump/jump_rft_policy.pdf}
     \end{minipage}
     \caption{
     Jumping motion achieved by PPO-Rigid (left) and PPO-3D-RFT (right). 
@@ -453,11 +453,11 @@ This highlights the advantage of our approach under varying terrain conditions.
     \centering
     \begin{minipage}[t]{0.49\linewidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures_draft/Results/hardware/beach_volleyball_vel_tracking.pdf}
+        \includegraphics[width=\linewidth]{figures/Results/hardware/beach_volleyball_vel_tracking.pdf}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.49\linewidth}
         \centering
-        \includegraphics[width=\linewidth]{Figures_draft/Results/hardware/basalt_vel_tracking.pdf}
+        \includegraphics[width=\linewidth]{figures/Results/hardware/basalt_vel_tracking.pdf}
     \end{minipage}
     \caption{
     Command velocity tracking of \modelrigid, \modelthreedrft, and \ours on dry sand (left) and basalt (right).
@@ -481,7 +481,7 @@ This finding aligns with the observation in the supplementary video that our con
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/ankle_torque.pdf}
+    \includegraphics[width=1.0\linewidth]{figures/Results/hardware/ankle_torque.pdf}
     \caption{
     Estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s), comparing \modelrigid, \modelthreedrft, and \ours.
     }
@@ -491,7 +491,7 @@ This finding aligns with the observation in the supplementary video that our con
 
 % \begin{figure}[t]
 %     \centering
-%     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/left_torque_rigid.pdf}
+%     \includegraphics[width=1.0\linewidth]{figures/Results/hardware/left_torque_rigid.pdf}
 %     \caption{
 %     Energy consumption of \ours and \baselineGM at $v = 1.5$\,m/s on rigid terrain. 
 %     Different from the dry sand experiment, our controller and \baselineGM show similar peak ankle pitch torques ($50$ Nm).
@@ -514,7 +514,7 @@ This finding aligns with the observation in the supplementary video that our con
 
 % \begin{figure}[t]
 %     \centering
-%     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/hw_terrain_transition.pdf}
+%     \includegraphics[width=1.0\linewidth]{figures/Results/hardware/hw_terrain_transition.pdf}
 %     \caption{
 %         Online terrain stiffness estimation and adapted swing foot clearance (left foot) on hardware.
 %         The shaded region marks the interval during which the foot is on the soft sand patch.
@@ -524,7 +524,7 @@ This finding aligns with the observation in the supplementary video that our con
 
 % \begin{figure}[t]
 %     \centering
-%     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/vel_terrain_transition.pdf}
+%     \includegraphics[width=1.0\linewidth]{figures/Results/hardware/vel_terrain_transition.pdf}
 %     \caption{
 %         Forward velocity tracking of \modelthreedrft and \ours ($v_{\text{cmd}} = 1.0$\,m/s) while traversing the same loosely packed soft sand layer as Fig.~\ref{fig:adaptation-hw}.
 %         The dashed lines denote the commanded velocity. \ye{It looks like Ours wins minimally. If we have time, I would suggest running another experiment to collect new data and see if better results can be achieved.}
@@ -553,7 +553,7 @@ We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown 
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/sim_terrain_transition.pdf}
+    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/sim_terrain_transition.pdf}
     \caption{
         Online terrain estimation and adapted left foot clearance in MPM simulation.
         When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
@@ -565,8 +565,8 @@ We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown 
 \begin{figure}[t]
     \centering
     \includegraphics[width=1.0\linewidth]
-    {Figures_draft/Results/hardware/terrain_transition_v2.pdf}
-    % {Figures_draft/Results/hardware/hw_terrain_transition.pdf}
+    {figures/Results/hardware/terrain_transition_v2.pdf}
+    % {figures/Results/hardware/hw_terrain_transition.pdf}
     \caption{
         Online terrain stiffness estimation, swing foot clearance (left foot), and total joint torque (leg+waist) from hardware experiment.
         Our method maintains consistent walking behavior while baseline PPO loses balance during terrain transition.
@@ -578,7 +578,7 @@ We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown 
 
 % \begin{figure}[t]
 %     \centering
-%     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/hardware/vel_terrain_transition.pdf}
+%     \includegraphics[width=1.0\linewidth]{figures/Results/hardware/vel_terrain_transition.pdf}
 %     \caption{
 %         Forward velocity tracking of \modelthreedrft and \ours ($v_{\text{cmd}} = 1.0$\,m/s) while traversing the same loosely packed soft sand layer as Fig.~\ref{fig:adaptation-hw}.
 %         The dashed lines denote the commanded velocity. 

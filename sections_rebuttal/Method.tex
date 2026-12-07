@@ -1,0 +1,139 @@
+\section{Method}
+
+This section details our terrain-adaptive RL framework, which builds on the granular contact model introduced above.
+%Sec.~\ref{sec:rl} details the terrain-adaptive RL, and Sec.~\ref{sec:environment} describes the environment design including observation and action spaces, reward functions and training details.
+
+% \junnosuke{
+%     Comments to reviewer: 
+%     \begin{itemize}
+%         \item Defined all math notations at the beginning of "Teacher-Student RL" and "Terrain Representation" subsubsections and do not introduce observation/action/encoder/decoder variables aftewards. 
+%         \item Made a new subsubsection "Loss Function" to improve readability.
+%     \end{itemize}
+% }
+%%%% RL section
+\subsection{Terrain-Adaptive Reinforcement Learning}
+\label{sec:rl}
+
+% \begin{figure*}[t]
+%     \centering
+%     \includegraphics[width=1.0\linewidth]{figures/Method/overview.pdf}
+%     \caption{
+%     System diagram of our proposed terrain-adaptive humanoid locomotion.
+%     It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
+%     Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
+%     \junnosuke{Edit WIP}
+%     }
+%     \label{fig:system-overview}
+%     % \vspace{-5mm}
+% \end{figure*}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]{figures/Method/system_diagram.pdf}
+    \caption{
+    System diagram of our proposed terrain-adaptive humanoid locomotion.
+    It has two-stage training where privileged teacher network is first trained with VAE terrain encoder and MLP policy.
+    Then, this teacher policy is distilled to deployable student policy by teacher-student RL. 
+    }
+    \label{fig:system-overview}
+    \vspace{-3mm}
+\end{figure}
+
+% The object of the RL policy is to find whole-body joint command to track given command velocity. 
+% This problem can be formulated as a Markov Decision Process (MDP).
+We formulate the velocity-tracking task for humanoid locomotion as a Markov Decision Process (MDP).
+At each timestep $t$, the agent receives the observation $\mathbf{o}_t$, performs an action $\mathbf{a}_t$ according to its current policy $\pi(\cdot|\mathbf{o}_t)$, and obtains a scalar reward $R_t$. 
+The goal of the agent is to maximize the discounted sum of rewards $\mathbb{E}_\pi [\sum_{t=0}^\infty \gamma^t R_t]$, where $\gamma\in [0,1)$ is the discount factor. 
+Our control architecture leverages a terrain encoder as an adaptation module, trained via teacher-student RL.
+Fig.~\ref{fig:system-overview} illustrates the overall architecture. 
+
+\textbf{Teacher-Student RL:}
+We leverage teacher-student RL~\cite{chen2020learning} where we first train the teacher policy $\piteacher(\action | \obs, \latent)$, which outputs the teacher action $\action$, using an asymmetric actor-critic method~\cite{pinto2017asymmetric} along with the terrain encoder.
+In the asymmetric actor-critic setup, the teacher encoder and critic have access to privileged information that is not accessible on hardware, including ground truth robot states and terrain material properties. The teacher policy itself receives only the proprioceptive observation $\obs$ and the latent $\latent$.
+The latent variable $\latent$ is produced by a learned terrain encoder from the privileged observation and proprioceptive history, encoding terrain information as detailed in the next paragraph.
+We then distill the teacher policy and terrain encoder into a deployable student policy $\pistudent(\studentaction | \obs, \studentlatent)$, which outputs the student action $\studentaction$, and student encoder via behavior cloning of the teacher's policy actions and latent embeddings.
+
+\textbf{Terrain Representation:}
+We concurrently train a terrain encoder and decoder alongside the policy and condition the policy on the encoder's latent variable to capture terrain information.
+The teacher encoder and decoder are trained jointly via a variational autoencoder (VAE) framework~\cite{kingma2013auto}, while the student encoder is trained by imitating the teacher encoder's output. The student has no decoder of its own and reuses the teacher's fixed decoder during training.
+During teacher policy training, the teacher terrain encoder $\phiteacher(\latent | \privileged, \obshist)$ receives the privileged observation $\privileged$ and proprioceptive history $\obshist$ as input, and outputs the latent variable $\latent$ .%encoding terrain information.
+The resulting latent variable is concatenated with the current observation $\obs$ and processed by the actor network.
+Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we leverage a variational auto encoder (VAE)~\cite{kingma2013auto} to learn a structured latent space, since its explicit reconstruction objective shapes the latent representation directly.
+The decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \vaedecoder(\latent) = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
+Reconstructing only $\mediascalingnorm$, rather than the full privileged state, steers the latent representation specifically toward terrain material properties.
+% old multi-line form (kept for reference):
+% The teacher network is jointly optimized by the VAE loss and the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
+% \begin{align}
+%     \lossteacher &= \lossppo + \lossvae \nonumber \\
+%     \lossvae &= (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
+% \end{align}
+During student policy training, the student terrain encoder $\phistudent(\obshist)$ receives the proprioceptive history $\obshist$ and outputs the latent variable $\studentlatent$.
+
+\textbf{Loss Function:}
+The teacher network is jointly optimized by the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss and the VAE loss, $\lossteacher = \lossppo + \lossvae$, with
+\begin{equation}
+    \lossvae = (\mediascalingnorm - \mediascalingest)^2 + \beta D_\text{KL}(\posterior \| \prior)
+\end{equation}
+where $\mediascalingest = \vaedecoder(\studentlatent)$ %is the decoded estimate of the normalized media-dependent scaling coefficient $\mediascalingnorm$ defined above,
+,
+$\posterior$ is the posterior distribution of $\latent$ given the privileged observation $\privileged$ and proprioceptive history $\obshist$, and $\prior$ is the prior distribution of $\latent$ assumed to be $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
+We train the student network with a combined loss $\lossstudent = \weightppo \lossppo + \weightdist \lossdistillation + \lossrepresentation$, consisting of a PPO term $\lossppo$, an action distillation term $\lossdistillation = \|\action - \studentaction\|^2_2$, and a representation matching term.
+\begin{equation}
+    \lossrepresentation = \|\latent - \studentlatent\|^2_2 + (\vaedecoder(\latent) - \vaedecoder(\studentlatent))^2
+\end{equation}
+
+% \revision{where $\action \sim \piteacher(\cdot | \obs, \latent)$ and $\latent \sim \phiteacher(\cdot | \privileged, \obshist)$}
+% \ye{these terms are defined way earlier, should we define them at the first place they showed up?}
+% \revision{are the action and latent embedding from the teacher network, $\studentaction \sim \pistudent(\cdot | \obs, \hat{\latent})$ and $\hat{\latent} = \phistudent(\obshist)$ are the action and latent embedding from the student network, and $\vaedecoder(\latent)$ is the VAE decoder,}
+% \ye{why not using $\eta$ defined earlier? If not, maybe no need to define $\eta$ earlier since it is never used.}
+% \revision{fixed from teacher training.}
+% \junnosuke{where $\action$ and $\latent$ are the teacher's action and latent embedding, $\studentaction$ and $\studentlatent$ are the student's action and latent embedding, and $\vaedecoder(\latent)$ is the VAE decoder fixed from teacher training.}
+The distillation loss $\lossdistillation$ encourages the student to reproduce teacher actions, while the representation loss $\lossrepresentation$ enforces alignment between teacher and student encoders both in latent space and in decoded scaling coefficient space, encouraging the student encoder to identify terrain stiffness from proprioceptive history.
+The weights $\weightppo$ and $\weightdist$ follow a curriculum inspired by previous work~\cite{radosavovic2024real}.
+% \ye{I feel there should be several ablations to validate how each term in the loss function helps the training, although not sure if we have space for that result.}
+% \junnosukereply{Come back later.}
+
+
+%%% Environment design section
+\subsection{Environment Design}
+\label{sec:environment}
+
+\textbf{Observation and Action Space:}
+Proprioceptive information includes angular velocity $\angvel$, joint positions $\jointpos$, joint velocities $\jointvel$, and command velocity.
+Additionally, we include the projected gravity $\projgrav$ derived from IMU data.
+Finally, the actions from the previous timestep $\prevaction$ are also incorporated into the observation, which has been shown to produce smooth actions~\cite{rudin2022learning}. 
+The privileged observation $\privileged$ includes base linear velocity $\linvel$, foot height in the global frame $\footpos$, foot contact state $\footcontact$, contact force $\contactforce$, current swing time since lift-off $\mathrm{T_s}$, and normalized media-dependent scaling coefficient $\mediascalingnorm$.
+As with the teacher actor, the student actor also receives the proprioceptive observation $\obs$ and the latent representation $\studentlatent$ from the student terrain encoder that takes an $N$-step history of proprioceptive states $\obshist$ as input.
+The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint position offsets from a nominal pose $\jointposinit$, i.e., $\action = \jointpos^\text{des} - \jointposinit$.
+
+\textbf{Reward Functions:}
+Our reward design is summarized on our project page. %Table.~\ref{tab:reward}.
+We leverage existing reward functions implemented in IsaacLab for bipedal locomotion tasks, which include velocity command tracking, center of mass height tracking, and others.
+Reward functions specific to our problem include penalties on the foot orientation, joint power, and contact impact.
+
+\textbf{Implementation Detail:}
+We employ PPO~\cite{schulman2017proximal}, an on-policy model-free RL algorithm, to train the teacher policy.
+Both the actor and critic networks are implemented as separate three-layer MLPs with hidden sizes of ($512$, $256$, $128$) and ELU activations.
+The teacher terrain encoder is a three-layer MLP with hidden sizes of ($256$, $128$, $64$) and ELU activations.
+The decoder is a three-layer MLP with hidden sizes of ($64$, $128$, $256$) and ELU activations.
+The student terrain encoder is implemented as a temporal convolutional network (TCN) with three one-dimensional convolutional layers followed by a single MLP. It receives an $N$-step history of proprioceptive states.
+The policy is parameterized as a Gaussian distribution during training, with the mean and standard deviation predicted by the actor MLP.
+%\ye{I feel this paragraph is not related to our RL training pipeline. Shall we merge it to the simulation setup paragraph in the result section?}
+%\junnosukereply{This is implementation detail of 3D RFT integrated to IsaacLab, and it is part of RL environment. I removed the last sentence to make information more compact.}
+To simulate deformable soft terrain, we implement the soft contact model with NVIDIA Warp~\cite{Macklin_Warp_A_High-performance_2022}, enabling simulation at hundreds of thousands of frames per second on a single RTX 4090 GPU.
+% At each physics step, we compute the contact force by calling implemented Warp kernel and apply the resulting contact wrench to foot bodies.
+% We also build a contact sensor following the rigid contact sensor interface in IsaacLab~\cite{mittal2025isaac} to retrieve contact-related information such as contact state, contact and swing durations, and contact wrench. These are used when computing the privileged state and reward functions.
+
+\textbf{Training:}
+We train the RL policy with $4096$ agents in parallel on IsaacLab~\cite{mittal2025isaac} using a single NVIDIA RTX $4090$ GPU.
+For the teacher, we use PPO jointly with VAE and train it for $20,000$ iterations.
+For the student, we use DAgger~\cite{ross2011reduction} with PPO and train it for $20,000$ iterations.
+% Both algorithms are implemented by extending \texttt{rsl-rl}~\cite{schwarke2025rslrl}, a GPU-accelerated RL library.
+% The hyperparameters used during training are provided in the open-source code.
+During both training and inference, RL runs at $50$\,Hz, while low-level PD control and physics simulation run at $200$\,Hz.
+
+To handle real-world uncertainties associated with granular terrain and robot dynamics, we employ domain randomization with parameters listed on our project page. %Table.~\ref{tab:DR}.
+Furthermore, we introduce a training curriculum to facilitate stable policy learning.
+We linearly ramp up the command velocity and tracking reward weight over the first $15,000$ iterations to introduce progressively challenging commands.
+We also gradually lower the hard contact ground in the $-z$ direction as the robot successfully traverses terrain. 
+This terrain curriculum ensures the robot first learns locomotion behaviors on hard terrain before transitioning to soft terrain.

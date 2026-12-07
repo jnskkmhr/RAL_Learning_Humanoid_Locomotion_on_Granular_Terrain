@@ -1,0 +1,205 @@
+% !LW recipe=build_revised
+\documentclass[letterpaper, 10 pt, journal, twoside]{IEEEtran}
+
+
+%\usepackage{graphics} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+%\usepackage{amsmath} % assumes amsmath package installed
+%\usepackage{amssymb}  % assumes amsmath package installed
+%original usepackage
+\usepackage{cite}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{graphicx}
+% \usepackage{subfloat}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{algorithm}
+% \usepackage{verbatim}
+\usepackage{mathrsfs}
+% \usepackage{subfigure}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{empheq}
+% \usepackage{lipsum}
+\usepackage{comment}
+\usepackage{mathtools, cuted}
+\usepackage{bm}
+\usepackage{dsfont}
+\usepackage{xspace}
+\let\proof\relax
+\let\endproof\relax
+\usepackage{amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=black,bookmarks=false,hypertexnames=true]{hyperref} 
+% \usepackage[textsize=tiny]{todonotes}
+\usepackage[font=footnotesize,skip=4pt]{caption}
+\usepackage{etoolbox}
+\usepackage{soul}
+\apptocmd{\thebibliography}{\scriptsize}{}{}
+
+\usepackage{xcolor}
+\definecolor{new_teal}{RGB}{0,110,120}      % dark teal
+
+\IEEEoverridecommandlockouts
+% \overrideIEEEmargins
+
+\setlength {\marginparwidth }{2cm} 
+
+\newtheorem{theorem}{Theorem}
+\newtheorem*{definition*}{Definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\makeatletter
+% \newenvironment{formulation}[1][htb]{%
+%     \renewcommand{\ALG@name}{Formulation}% Update algorithm name
+%    \begin{algorithm}[#1]%
+%   }{\end{algorithm}}
+\makeatother
+
+
+
+\newtheorem{rem}{Remark}
+
+
+\begin{document}
+\title{GM-Loco: Terrain-Adaptive Humanoid Locomotion on Granular Media}
+
+\author{anonymous author(s)}
+% \author{Junnosuke Kamohara$^{1}$, 
+%         Feiyang Wu$^{1}$,
+%         Andy Ningan Zong$^{1}$, \\
+%         Daniel I. Goldman$^{2}$, 
+%         Yashwanth Nakka$^{1}$, 
+%         Seth Hutchinson$^{3}$, 
+%         Ye Zhao$^{1}$%
+% % \author{Anonymous Author(s)%
+% % \thanks{This work was supported by NSF IIS-1924978, Georgia Tech Research Institute IRAD Grant.}
+% % \thanks{Manuscript received: Jun, 15, 2025; Revised Oct, 23, 2025; Accepted Nov, 19, 2025.}%
+% % \thanks{This paper was recommended for publication by
+% % Editor Abderrahmane Kheddar upon evaluation of the Associate Editor and
+% % Reviewers’ comments. This work was supported in part by the Office of Naval Research under Grant N000142312223; in part by the National Science Foundation (NSF) under Grant CMMI-2144309, and Grant FRR-2328254; and in part by United States Department of Agriculture (USDA) under Grant 2023-67021-41397.}%
+% % \vspace{-0.5\baselineskip}
+% \thanks{$^{1}$Institute for Robotics and Intelligent Machines, Georgia Institute of Technology, Atlanta, GA 30332, USA 
+%         {\tt\footnotesize \{jkamohara3, nzong8, feiyangwu, cli895, ynakka3, yezhao\}@gatech.edu}
+%         }%\
+% \thanks{$^{2}$School of Physics, Georgia Institute of Technology, Atlanta, GA 30332, USA 
+%         {\tt\footnotesize daniel.goldman@physics.gatech.edu}
+%         }%
+% \thanks{$^{3}$Northeastern University, 360 Huntington Ave, Boston, MA 02115, USA 
+%         {\tt\footnotesize s.hutchinson@northeastern.edu}
+%         }%
+
+% \thanks{Digital Object Identifier (DOI): see top of this page.}
+% }
+
+
+% \markboth{IEEE Robotics and Automation Letters. Preprint Version.}
+% {Kamohara \MakeLowercase{\textit{et al.}}: GM-Loco: Terrain-Adaptive Humanoid Locomotion on Granular Media} 
+
+
+
+
+
+\IEEEaftertitletext{\vspace{-6\baselineskip}}
+% \IEEEaftertitletext{\vspace{-9\baselineskip}}
+\maketitle
+
+\begin{strip}
+  \centering
+  \IEEEaftertitletext{\vspace{-5.2\baselineskip}}
+\end{strip}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{shortcuts}
+% ---------------------------------------------------------------------------
+% Revised manuscript (RA-L rebuttal).
+%  - Text lives in sections_rebuttal/ (section/ stays frozen as the submitted version).
+%  - New or updated figures go in figures_rebuttal/; unchanged ones stay in figures/.
+%  - Wrap every change in \revision{...} so it shows up in blue.
+%    For the camera-ready, switch to the second definition to turn the color off.
+% ---------------------------------------------------------------------------
+\renewcommand{\revision}[1]{\textcolor{blue}{#1}}
+% \renewcommand{\revision}[1]{#1}
+
+\begin{abstract}
+% Humanoid locomotion on granular terrain remains a significant challenge due to its complex foot-terrain interaction dynamics that are difficult to model.
+% Existing approaches either ignore granular contact dynamics or incorporate simplified normal force models with heuristic tangential components.
+% In this work, we present a physics-grounded granular contact model based on three-dimensional resistive force theory (3D RFT) and efficiently simulate granular terrain for reinforcement learning (RL) training.
+% Unlike traditional rigid contact models and simplified granular contact models with ad-hoc heuristics, our contact solver produces physically accurate granular intrusion dynamics without resorting to heuristics.
+% It captures realistic penetration and tangential drag during training, enabling the policy to learn behaviors that transfer reliably to real-world granular terrain where rigid contact models fail.
+% To adapt to varying terrain conditions, we train a terrain-adaptive locomotion controller via teacher-student RL, using a variational autoencoder to encode terrain information into a compact latent representation.
+% Simulation studies using material point method (MPM) with NVIDIA Newton demonstrate that our method generalizes to unseen granular terrains, achieves a significantly higher success rate than baselines, and demonstrates zero-shot terrain identification and adaptation.
+% We further validate our approach through extensive hardware experiments across diverse real-world granular terrains including basalt, dry sand, and beach sand.
+% To the best of our knowledge, this is the first demonstration of agile humanoid locomotion on real-world granular terrain. Project page: \url{https://humanoid-gm-locomotion.github.io/HUMANOID-GM/}
+Humanoid locomotion on granular terrain remains a significant challenge due to its complex foot-terrain interaction dynamics that are difficult to model.
+Existing approaches either ignore granular contact dynamics or incorporate simplified normal force models with heuristic tangential components.
+In this work, we present a physics-grounded granular contact model based on three-dimensional resistive force theory (3D RFT) and efficiently simulate granular terrain for reinforcement learning (RL) training.
+Our contact solver produces physically accurate granular intrusion dynamics without resorting to heuristics, enabling the policy to learn behaviors that transfer reliably to real-world granular terrain where rigid contact models fail.
+To adapt to varying terrain conditions, we train a terrain-adaptive locomotion controller via teacher-student RL, using a variational autoencoder to encode terrain information into a compact latent representation.
+Simulation studies using material point method (MPM) with NVIDIA Newton demonstrate that our method generalizes to unseen granular terrains and demonstrates zero-shot terrain identification and adaptation.
+In particular, policies trained with our contact model achieve an 85\% success rate on deep, low-friction sand where heuristic granular models reach at most 8\%, and 100\% success across basalt, sand, and poppy seed terrains where rigid-contact policies fail entirely.
+We further validate our approach through extensive hardware experiments across diverse real-world granular terrains including basalt, dry sand, and beach sand, where the robot walks and runs up to 2.5~m/s on basalt and dry sand while adapting swing foot clearance to online-estimated terrain stiffness.
+To the best of our knowledge, this is the first demonstration of agile humanoid locomotion on real-world granular terrain. Project page: \url{https://humanoid-gm-locomotion.github.io/HUMANOID-GM/}
+\end{abstract}
+
+
+\begin{IEEEkeywords}
+% Humanoid robots, granular terrain, reinforcement learning, terrain estimation
+Field robots, humanoids and bipedal locomotion, reinforcement learning
+\end{IEEEkeywords}
+\vspace{-0.1in}
+
+\input{sections_rebuttal/Introduction}
+\input{sections_rebuttal/Related_Works}
+\input{sections_rebuttal/Preliminary}
+\input{sections_rebuttal/Method}
+\input{sections_rebuttal/Experimental_Results}
+\input{sections_rebuttal/Conclusion_and_Future_Works}
+% \input{sections_rebuttal/Acknowledgement.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \section*{APPENDIX}
+
+% \subsection{Equimomental Ellipsoids}
+% Add partial derivatives computed by MATLAB if we have enough space.
+
+% \subsection{Linear Time Varying MPC Dense QP Formulation}
+
+
+%\section*{ACKNOWLEDGMENT}
+
+%The preferred spelling of the word ÒacknowledgmentÓ in America is without an ÒeÓ after the ÒgÓ. Avoid the stilted expression, ÒOne of us (R. B. G.) thanks . . .Ó  Instead, try ÒR. B. G. thanksÓ. Put sponsor acknowledgments in the unnumbered footnote on the first page.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%put external references inside 
+
+\let\secfnt\undefined
+\newfont{\secfnt}{ptmb8t at 10pt}
+
+\bibliographystyle{IEEEtran}
+% \bibliographystyle{./bibliography/IEEEtran}
+\bibliography{./bibliography/reference}
+
+% \input{sections_rebuttal/Appendix.tex}
+
+
+
+\end{document}

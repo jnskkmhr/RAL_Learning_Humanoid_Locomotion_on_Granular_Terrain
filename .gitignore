@@ -1,4 +1,6 @@
 main.pdf
+build/
+build_revised/
 *.aux
 *.bbl
 *.blg

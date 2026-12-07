@@ -1,0 +1,32 @@
+The manuscript has been evaluated by three expert reviewers, who
+recognize the significance of the problem, the quality of the
+presentation, and the promising hardware demonstrations. However,
+several concerns have been raised regarding the novelty, modeling
+assumptions, and experimental validation, as summarized below.
+
+Reviewer 5: The reviewer is concerned about the validity of the
+quasistatic assumptions of 3D-RFT during running and jumping. The
+reviewer also asks the authors to clarify how contact forces are
+computed when the foot velocity approaches zero, provide more details
+on the implementation of the RFT and MPM models, and discuss the
+limitations of using MPM as ground truth.
+
+Reviewer 6: The reviewer's main concerns are the lack of validation of
+the 3D-RFT model against real-world force measurements and the limited
+hardware comparisons with other contact models. The reviewer also
+questions the accuracy of the predicted contact forces, the validity of
+the quasistatic assumption during running and jumping, and the lack of
+independent validation of the estimated terrain stiffness. More
+quantitative hardware results are requested to support the claims
+regarding gait adaptation, ankle compliance, and energy consumption.
+
+Reviewer 14: The reviewer finds the novelty of the paper unclear and
+asks the authors to better distinguish their contributions from
+existing 3D-RFT implementations and teacherñstudent learning
+approaches. The reviewer is also concerned that the RFT model is fitted
+to MPM data and subsequently validated against MPM simulations.
+Additional hardware comparisons with other RFT-based policies,
+experimental statistics, and an ablation study of the VAE-based encoder
+are requested.
+
+Please see the detailed comments of the reviewers. 

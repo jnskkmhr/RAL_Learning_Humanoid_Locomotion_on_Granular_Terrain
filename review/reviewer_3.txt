@@ -1,0 +1,72 @@
+The paper's contribution includes integrating a 3D version contact
+model based on Resistive Force Theory (RFT) which is applied on
+discretized contact points on the rigid body surfaces in a simulation
+pipeline. Another contribution is a teacher-student approach taken to
+train a deployable policy which is able to locomote in actual or
+simulated granular media (sand, poppy seeds, basalt) of variable
+packing. The policy takes in the surface interaction information in a
+structurally learned latent space which is learned in a VAE framework
+and the learned decoder is used in with the student policy to learn a
+deployable encoder which learns in the same latent space using only the
+proprioceptive history. The manuscript validates the 3D-RFT model
+compared to other variants of RFT based contact models and Newton's MPM
+granular contact model and the learned policy is validated in
+simulation and real terrain with different variations in the terrain
+for different velocities.
+
+The paper is well written in a structured manner with setting the
+significance of the problem, preliminary concepts to setup the
+background information of the contact model, followed by methods and
+results in a logical flow.
+
+Strengths of the paper:
+1. Hardware results show that a humanoid of 35kg is able to run at up
+to 2.5 m/s on different granular media which is an upgrade from earlier
+small robots tested with other variants of granular contact model.
+2. Granular modelling has a significant effect on the stability and
+robust of the humanoid in simulation and real hardware across
+walking/running speeds and surface packings which is not achievable
+with only randomization with rigid contacts. The deep sand result
+especially indicated with more loosely packed media requires specific
+modelling to learn to maintain stability.
+3. The paper compares the 3D-RFT model with various other RFT models as
+well as a different simulator's granular contact model indicating that
+the used model physics is comparable to a richer model.
+
+Points which need more work:
+1. The novelty in the manuscript is not clearly evident here. The
+claims:
+	a. Integration of a 3D-RFT granular contact model in a
+simulation: Brown et al. [1] seem to have integrated a 3D-RFT model in
+Mujoco prior to the submission of the paper already. Differentiation
+from and citation of the mentioned paper should help.
+	b. The student-teacher training and the terrain-representative
+latent is standard approach to terrain aware locomotion. Clarification
+on what differentiates the proposed methods to the standard approach
+helps strengthen the paper. 
+
+2. The 3D-RFT model as mentioned in the paper is fitted on MPM data and
+then validated against simulated MPM model of the Newton physics. The
+match of response of the model to MPM response could be attributed to
+this point. Also, the comparison should have also compared to real
+world data which is what corroborates the sim2real aspect of the
+contact model.
+
+3. The hardware experiments statistics and comparison. The hardware
+comparisons include only the rigid PPO, PPO trained with the 3D-RFT and
+the "ours" policy which shows that the RFT based modelling beats rigid
+contact which earlier variants of 3D-RFT have already shown. Comparison
+on the hardware with other RFT models based policies would make the
+point of the paper much stronger. Also, minor but adding the number of
+hardware trials, metrics mentioned to be used to judge success and
+success rates would be helpful to judge the validity of the hardware
+experiments.
+
+4. A minor point but ablation to measure the effect of VAE style
+encoder training would be helpful to the claims of the paper since much
+stress in methods have been given to the VAE parts.
+
+References:
+[1] Brown, Ryan Walker, Laura K. Treers, and Kathryn A. Daltorio.
+"Simulating Robotic Locomotion in Sand: Resistive Force Theory in an
+Open-Source Physics Engine." arXiv preprint arXiv:2606.19504 (2026).
