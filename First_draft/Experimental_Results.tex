@@ -65,6 +65,7 @@ In contrast, the lateral force response of our model emerges naturally from the 
 \end{figure}
 
 \begin{figure}[t]
+    \vspace{1mm}
     \centering
     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/contact_model_comparison_v2.pdf}
     \caption{
@@ -234,6 +235,7 @@ While domain randomization helps improve the performance of \modeltwodrft and \m
 % \end{table}
 
 \begin{table}[t]
+    \vspace{2mm}
     \centering
     \scriptsize
     \caption{
@@ -396,6 +398,7 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
         \end{tabular}
     \end{minipage}
     \label{tab:mpm-evaluation}
+    \vspace{-2mm}
 \end{table}
 
 \textbf{3D RFT enables dynamic jumping on sand.}
@@ -406,6 +409,7 @@ As demonstrated in Fig.~\ref{fig:jumping}, the policy successfully achieves jump
 Further implementation details are available on our project page.
 
 \begin{figure}[t]
+    \vspace{1mm}
     \centering
     \begin{minipage}[t]{0.49\linewidth}
         \centering
@@ -552,6 +556,7 @@ We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown 
 \ours maintains positive foot clearance throughout the transition, while the PPO policy's foot clearance repeatedly drops below the ground reference, indicating that the foot drags into the sand rather than clearing it. This is corroborated by the recorded joint torques, where PPO exhibits large, reactive torque spikes indicative of repeated balance recovery, consistent with the foot-dragging observed in the hardware video, whereas \ours maintains a comparatively bounded torque profile. The predicted ground stiffness also tracks the terrain condition, indicating that our terrain-aware policy correctly identifies the terrain.
 
 \begin{figure}[t]
+    \vspace{1mm}
     \centering
     \includegraphics[width=1.0\linewidth]{Figures_draft/Results/simulation/sim_terrain_transition.pdf}
     \caption{
