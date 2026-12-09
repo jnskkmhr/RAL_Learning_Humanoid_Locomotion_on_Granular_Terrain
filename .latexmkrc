@@ -3,11 +3,15 @@
 #   main.tex                       -> build/
 #   main_revised.tex, response.tex, review_table.tex -> build_revised/
 $pdf_mode = 1;
-$out_dir = 'build';
-$aux_dir = 'build';
-if (grep { m{^(?:.*/)?(?:main_revised|response|review_table)(?:\.tex)?$} } @ARGV) {
-    $out_dir = 'build_revised';
-    $aux_dir = 'build_revised';
+# Only choose the directories when the caller has not: Overleaf and VS Code pass their own
+# -outdir/-auxdir, and Overleaf needs its log and aux files next to the PDF.
+unless (grep { m{^--?(?:outdir|auxdir|output-directory|aux-directory)=} } @ARGV) {
+    $out_dir = 'build';
+    $aux_dir = 'build';
+    if (grep { m{^(?:.*/)?(?:main_revised|response|review_table)(?:\.tex)?$} } @ARGV) {
+        $out_dir = 'build_revised';
+        $aux_dir = 'build_revised';
+    }
 }
 # Run bibtex from the repository root instead of from inside the build directory,
 # so that \bibliography{./bibliography/reference} still resolves.
