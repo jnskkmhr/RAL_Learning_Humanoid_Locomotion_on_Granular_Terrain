@@ -1,4 +1,5 @@
 \section{Results}
+\label{sec:results}
 We evaluate the performance of the proposed control system for robust walking and running on different types of granular terrain in both simulation and real-world experiments.
 % Furthermore, we analyze the policy's corrective behaviors such as swing foot reflex and varying step frequency to illustrate the terrain-adaptive mechanism.
 
@@ -15,6 +16,10 @@ We test on high-fidelity granular terrain simulated with the MPM solver~\cite{da
 The evaluation uses two contact solvers: MuJoCo Warp~\cite{mujoco_warp} 
 % \ye{this reference is Todorov 2012 Mujoco paper, not related to Warp. Make sure you cite the right one. Also, earlier, you cite [35] for Warp. Be consistent.} \junnosukereply{Warp[35] is the programming framework like PyTorch. Mujoco warp is the replication of mujoco in warp, so I thought citing mujoco is appropriate.} 
 handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on deformable sand.
+% NOTE: MPM values are from contrib/velocity_mpm on the IsaacLab branch ral26_gm_loco_3.0 (MPM_VOXEL_SIZE = 0.02,
+% NOTE: MPM_PARTICLES_PER_CELL = 1.25 per axis); confirm that they are the settings behind the reported results.
+\revision{The MPM simulation uses a grid cell size of $2$\,cm, an initial particle spacing of $1.6$\,cm, and a time step of $5$\,ms.
+The granular material is cohesionless and is parameterized by its bulk density and internal friction coefficient; the values for each terrain are listed on the project page.}
 % Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
 % Furthermore, we assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight. 
 %\ye{The two sentences above are a bit too detailed. We can remove them if we need to save space.}
@@ -33,6 +38,9 @@ The compared models are (1) IsaacLab's default rigid contact model (\modelrigid)
 We randomize the grain density $\density$ and the internal and surface friction coefficients $\intfric, \surffric$ across trials, and compare the resulting distributions of horizontal travel distance and sinkage.
 Simulation results are shown in Fig.~\ref{fig:sim-contact-comparison}.
 We treat Newton's MPM simulation as a continuum reference for granular intrusion.
+\revision{We use it as a higher-fidelity, held-out simulation benchmark for the contact models and the trained policies.
+Even with its higher fidelity, MPM has limitations, such as numerical dissipation, an approximate treatment of the free surface, sensitivity to the grid resolution, and the absence of grain-scale effects.
+Therefore, we rely on the hardware experiments in Sec.~\ref{sec:hardware} for our final conclusions.}
 We aim to evaluate which reduced-order models best reproduce the MPM's intrusion result.
 
 Fig.~\ref{fig:sim-contact-ablation} shows the statistics of the object's horizontal travel distance and sinkage (left) and the ground reaction force (GRF) profiles (right) under different contact models.
@@ -429,6 +437,7 @@ Further implementation details are available on our project page.
 
 %%% Hardware experiments
 \subsection{Hardware Experiments}
+\label{sec:hardware}
 We deploy the trained RL policy on a Unitree G1 humanoid robot to validate our approach in real world.
 The policy outputs joint position targets at $50$\,Hz, which are sent to the robot's low-level PD controller.
 We test the policy on three types of granular terrain, namely basalt, a beach volleyball court, and a beach, as illustrated in Fig.~\ref{fig:hardware-results}.

@@ -14,7 +14,7 @@ cd "$(dirname "$0")" || exit 1
 build() {
     case "$1" in
         main)                  dir=build ;;
-        main_revised|response|review_table) dir=build_revised ;;
+        main_revised|response|response_v[0-9]*|review_table) dir=build_revised ;;
         *) echo "Unknown target '$1'. Use: main | main_revised | response | review_table | all" >&2; exit 1 ;;
     esac
     if latexmk -interaction=nonstopmode -file-line-error "${extra[@]}" "$1.tex"; then

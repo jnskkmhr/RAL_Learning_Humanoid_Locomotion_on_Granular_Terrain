@@ -134,7 +134,8 @@ The teacher is then distilled into a deployable student policy that infers the t
 % To the best of our knowledge, this is the first study of dynamic multi-gait humanoid locomotion, including running and jumping, on granular terrain.
 In summary, our key contributions are:
 \begin{itemize}
-\item Integration of a three-dimensional granular contact model based on 3D RFT into the simulation pipeline.
-\item A terrain-adaptive locomotion policy that produces adaptive swing foot clearance and gait frequency under changing terrain stiffness.
-\item Demonstration of dynamic multi-gait humanoid locomotion, including circular walking, running, and jumping over simulation and real-world granular terrain.
+\item \revision{A GPU-parallel implementation of a three-dimensional granular contact model based on 3D RFT that enables RL training of humanoid locomotion at scale, and its evaluation against reduced-order contact models and MPM.}
+% "and gait frequency" removed from the next item (Reviewer 6, experiments comment 3): no result in the paper shows it.
+\item A terrain-adaptive locomotion policy that produces adaptive swing foot clearance under changing terrain stiffness.
+\item Demonstration of \revision{diverse} dynamic humanoid locomotion \revision{behaviors}, including circular walking \revision{and} running over simulation and real-world granular terrain\revision{, and jumping in simulation}.
 \end{itemize}

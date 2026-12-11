@@ -62,6 +62,8 @@ The resulting latent variable is concatenated with the current observation $\obs
 Unlike previous methods~\cite{lee2020challenging, kumar2021rma} which train the terrain encoder only via policy gradient loss, we leverage a variational auto encoder (VAE)~\cite{kingma2013auto} to learn a structured latent space, since its explicit reconstruction objective shapes the latent representation directly.
 The decoder $\vaedecoder(\latent)$ is designed to reconstruct only the normalized media-dependent scaling coefficient $\mediascalingnorm = \vaedecoder(\latent) = \mediascaling / \mediascalingmax$, where $\mediascalingmax = \rho_\text{max} \, g \, \scalingmu|_{\intfric=\intfric_{\max}}$ is the maximum scaling coefficient across all terrain materials.
 Reconstructing only $\mediascalingnorm$, rather than the full privileged state, steers the latent representation specifically toward terrain material properties.
+\revision{We refer to $\mediascalingnorm$ as the terrain stiffness, since it is the single quantity through which the granular material sets the magnitude of the contact force: the density $\density$ and the internal friction coefficient $\intfric$ enter the contact model only through $\mediascaling$, which scales the generic RFT function (Eq.~\ref{eq:1}).
+As a consequence of this reduced-order model, materials with the same $\mediascaling$ are indistinguishable, and separating $\density$ from $\intfric$ is beyond the scope of this work.}
 % old multi-line form (kept for reference):
 % The teacher network is jointly optimized by the VAE loss and the Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} loss:
 % \begin{align}
@@ -111,6 +113,8 @@ The action $\action \in \mathbb{R}^{29}$ represents the desired whole-body joint
 Our reward design is summarized on our project page. %Table.~\ref{tab:reward}.
 We leverage existing reward functions implemented in IsaacLab for bipedal locomotion tasks, which include velocity command tracking, center of mass height tracking, and others.
 Reward functions specific to our problem include penalties on the foot orientation, joint power, and contact impact.
+\revision{The swing-foot clearance reward uses a constant target height of $10$\,cm above the undeformed surface for all terrains.
+No reward term depends on the terrain parameters, so the terrain-dependent behaviors reported in Sec.~\ref{sec:results} emerge from conditioning the policy on the terrain latent.}
 
 \textbf{Implementation Detail:}
 We employ PPO~\cite{schulman2017proximal}, an on-policy model-free RL algorithm, to train the teacher policy.

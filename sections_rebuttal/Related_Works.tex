@@ -37,7 +37,11 @@ To explicitly model granular contact dynamics, recent work incorporates granular
 Previous works utilize quasistatic RFT~\cite{li2013terradynamics} or a jammed granular cone model~\cite{choi2023learning} to describe granular intrusion dynamics in the normal direction for quadrupedal locomotion, and a similar approach applies to bipedal locomotion on a soft mattress~\cite{luo2025mild}.
 However, these methods rely on a normal force model and supplement it with heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics. 
 %\ye{I feel the statements above have already been covered by the last part of the previous paragraph, where you also discussed the reference [10].  So maybe for the previous paragraph, you don't discuss much the legged locomotion work on granular media, and simply end that paragraph with the RFT method is a nice method (don't discuss the 2D or 3D version). Then save your statement here to discuss all these details.}
+% NOTE: Brown et al. (Reviewer 14, comment 1a): that the paper integrates 3D RFT into MuJoCo is taken from the reviewer; that it
+% NOTE: explores neither parallel simulation for learning nor policy evaluation is the authors' statement. Confirm both against arXiv:2606.19504.
+\revision{Recent work~\cite{brown2026simulating} integrates 3D RFT into the MuJoCo physics engine to simulate robotic locomotion in sand, but it neither explores parallel simulation for policy learning nor evaluates learned policies.}
 In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics, integrate it into IsaacLab~\cite{mittal2025isaac} to enable granular media simulation in a mainstream robotics simulator, and evaluate policy in Newton's MPM simulation~\cite{newton_physics,daviet2016semi}.
+\revision{Our GPU-parallel implementation enables RL training across thousands of environments, and we show that the policies trained with it transfer to MPM simulation and to humanoid hardware.}
 Furthermore, with this full 3D contact model, we focus on agile humanoid locomotion on granular terrain, including running and jumping, which remains largely unexplored in prior work.
 
 
@@ -63,5 +67,5 @@ The training pipeline follows a teacher-student RL framework that leverages an e
 In this work, we adopt a terrain parameter estimation approach with teacher-student RL.
 We concurrently train a teacher policy and a terrain encoder with proprioception and privileged information including ground truth robot states and terrain material properties.
 Then, we distill the teacher policy into a student network that takes only proprioceptive history.
-Unlike prior works, our approach recovers terrain stiffness from proprioception.
+Unlike prior works, \revision{in which the latent is shaped only by the policy objective, we train the terrain encoder as a VAE whose decoder reconstructs a physical parameter of the contact model, so that} our approach recovers terrain stiffness from proprioception.
 We demonstrate that this architecture enables terrain-adaptive behaviors including swing foot clearance modulation on soft granular surfaces.
