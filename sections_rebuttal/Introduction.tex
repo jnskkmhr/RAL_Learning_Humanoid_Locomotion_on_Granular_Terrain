@@ -72,11 +72,8 @@
 % \Yez{shall we highlight "energy-efficient" here?} \junnosukereply{Energy efficiency is not the core paper contribution, so I would not mention that.}
 is essential for legged systems to operate reliably across diverse real-world environments.
 Among the most challenging settings for field deployment is deformable granular terrain, including sand, gravel, and loose soil, which are common in outdoor, unstructured environments.
-Unlike rigid ground, granular media exhibit complex multi-phase behavior, acting as either a solid or a fluid depending on loading conditions.
-This produces large, highly nonlinear contact forces that are difficult to model, making balancing and walking control substantially harder. 
+Unlike rigid ground, granular media \revision{act} as either a solid or a fluid depending on loading conditions\revision{, which produces} large, highly nonlinear contact forces that are difficult to model.
 Locomotion on granular terrain therefore remains a significant open problem for legged robots.
-% \nakka{I have mainly seen terramechanics being used, not really terra dynamics. You might want to add a reference.}
-Existing approaches fall into two broad categories. Model-based methods incorporate terradynamics into stable gait planning~\cite{xiong2017stability, gosyne2018bipedial} or constraints in trajectory optimization~\cite{hubicki2016tractable, chang2020learning}, while learning-based methods train policies in simulation with domain randomization~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real} or explicit granular contact models~\cite{choi2023learning, luo2025mild}.
 
 
 \begin{figure}[t]
@@ -105,27 +102,31 @@ Existing approaches fall into two broad categories. Model-based methods incorpor
     \vspace{-6mm}
 \end{figure}
 
-Model-based approaches tackle granular terrain through terradynamics, most notably resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, agarwal2023mechanistic} and its variants~\cite{chen2025sand}, which provide physically grounded models of leg and wheel intrusion in granular media.
-These models have been embedded into the control of 1-D hoppers~\cite{hubicki2016tractable, chang2020learning} and bipedal robots~\cite{xiong2017stability, gosyne2018bipedial, chen2026bipedal}.
-For hoppers, RFT has been integrated into trajectory optimization for impulsive jumping~\cite{hubicki2016tractable} and used to estimate ground reaction forces online~\cite{chang2020learning}.
-For bipedal walkers, RFT provides stability criteria in hybrid zero dynamics~\cite{xiong2017stability} and zero-moment-point methods~\cite{gosyne2018bipedial}.
-Chen \textit{et al.} estimate cost of transport from intrusion dynamics to evaluate the energy efficiency of bipedal locomotion~\cite{chen2026bipedal}.
-However, these methods have primarily been validated on small-scale robots in simplified laboratory settings.
-Their reliance on deterministic dynamics, predefined contact sequences, and limited modeling fidelity reduces robustness against the large perturbations typical of outdoor granular terrain, such as unexpected sinkage and foot slip.
-% Scaling explicit granular force models to full three-dimensional locomotion on natural terrain remains an open challenge.
+\revision{
+GPU-accelerated parallel simulation~\cite{makoviychuk2021isaac, mittal2025isaac} has unlocked the potential of reinforcement learning (RL) for agile and robust locomotion on diverse terrains~\cite{lee2020challenging, miki2022learning, wu2025learn, radosavovic2024real}.
+Yet mainstream robotics simulators do not capture granular contact behavior, and policies rely instead on exhaustive domain randomization over rigid-contact dynamics.
+Which models can simulate granular terrain at the scale that RL demands?
+The discrete element method (DEM)~\cite{zhang2024chrono} represents the grain dynamics most faithfully, but its computational demand makes it impractical for learning.
+Continuum models such as the material point method (MPM)~\cite{daviet2016semi} and the continuous representation model (CRM)~\cite{unjhawala2026physics} reduce this cost by treating the grains as a continuous material, and existing work has used such models for policy training~\cite{werner2026material}.
+Nevertheless, training in thousands of parallel environments and locomotion over unbounded terrain have not been achieved with these models.
+Reduced-order models instead exploit locality, as the contact force depends only on the state of the intruding body and local terrain information such as the penetration depth.
+With no particles or grid to simulate, they remain cheap in thousands of parallel environments and on unbounded terrain, which makes them the most promising approach for learning.
+}
 
+\revision{
+Among reduced-order models, resistive force theory (RFT)~\cite{li2013terradynamics} is the experimentally validated force model for legged locomotion on granular media, and it has been embedded into the control of hoppers and bipedal robots~\cite{hubicki2016tractable, chang2020learning, xiong2017stability, gosyne2018bipedial, chen2025sand, chen2026bipedal}.
+It assumes, however, that the motion is confined to a vertical plane, so applying it to three-dimensional simulation is not trivial.
+Recent works~\cite{choi2023learning, luo2025mild} introduce terrain dynamics into RL by combining a vertical force from a jammed granular cone model with a tangential force from a Coulomb friction model, but such a combination is an ad-hoc design choice that is not grounded in granular contact physics.
+In contrast, three-dimensional RFT (3D RFT)~\cite{treers2021granular, agarwal2023mechanistic} directly provides the three-dimensional contact force on an intruding body without resorting to such heuristics.
+In this work, we implement GPU-accelerated 3D RFT to train humanoid locomotion policies in thousands of parallel environments.
+}
 
-Learning-based approaches, particularly reinforcement learning (RL), have shown strong potential for robust locomotion. 
-A representative line of work achieves robust locomotion through domain randomization and privileged learning without explicitly modeling terrain dynamics~\cite{miki2022learning, lee2020challenging, wu2025learn, radosavovic2024real}.
-% These approaches rely on exhaustive domain randomization with rigid contact dynamics, and thus do not solve the actual terrain dynamics in a principled fashion. \textcolor{red}{do not capture granular contact behavior, relying instead on exhaustive randomization over rigid-contact dynamics}
-These approaches do not capture granular contact behavior, relying instead on exhaustive domain randomization over rigid-contact dynamics.
-To address this problem, recent work has incorporated granular contact models directly into the RL training environment~\cite{choi2023learning, luo2025mild}.
-% These works still rely on a simplified granular force model for the normal direction and separate heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics.
-% In contrast, our approach employs a full three-dimensional contact model derived entirely from 3D RFT without heuristic components. \textcolor{red}{prior work stitches together separate normal-direction and tangential heuristics, whereas ours uses a single, experimentally validated 3D contact model with consistent physical grounding}
-Prior work stitches together separate force model for normal-direction and tangential heuristics, whereas ours uses a single, experimentally validated 3D contact model with consistent physical grounding.
-This yields a more physically grounded contact model that remains applicable across diverse real-world granular materials.
+\revision{However, 3D RFT comes with its own limitations.
+It assumes quasistatic, low-speed intrusion and neglects velocity-dependent and added-mass effects (Sec.~\ref{sec:contact}).
+Whether a policy trained under these assumptions can still achieve agile locomotion on real granular terrain remains largely unexplored.
+The focus of this work is therefore not to evaluate the physical accuracy of the contact model, but to take a first step toward incorporating a physics-grounded granular contact model into agile humanoid locomotion.}
 
-Real-world granular materials vary widely in mechanical properties, so a policy must adapt its motion to the terrain to remain robust.
+\revision{Beyond agility, the adaptivity of the policy to changes in terrain material is essential for reliable autonomy, as real-world granular materials vary widely in mechanical properties.}
 Since terrain properties such as stiffness are not directly observable, we train the policy via teacher-student reinforcement learning with a learned terrain encoder.
 The teacher policy has access to the ground-truth terrain stiffness, which the encoder compresses into a compact latent that conditions the policy.
 The teacher is then distilled into a deployable student policy that infers the terrain latent from proprioceptive history alone, enabling the policy to adapt its motion to the inferred terrain conditions at deployment time.

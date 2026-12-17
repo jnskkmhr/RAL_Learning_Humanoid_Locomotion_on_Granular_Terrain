@@ -49,11 +49,11 @@
 % same page as the row that follows it.
 \newcommand{\reviewergroup}[1]{%
   \midrule
-  \multicolumn{6}{@{}l}{\textbf{#1}} \\*[2pt]
+  \multicolumn{7}{@{}l}{\textbf{#1}} \\*[2pt]
 }
 % Sub-heading row inside a reviewer group
 \newcommand{\subgroup}[1]{%
-  \multicolumn{6}{@{}l}{\quad\textit{#1}} \\*[2pt]
+  \multicolumn{7}{@{}l}{\quad\textit{#1}} \\*[2pt]
 }
 
 \setlength{\parindent}{0pt}
@@ -79,7 +79,8 @@ analysis and plotting scripts are not marked.
 \yes{}~means needed; \maybe{}~means only if needed, or optional (see the comment).
 Whether an ``only if needed'' case applies depends on what was logged in the original experiments, which this table does not know.
 Every package also needs its response text and usually an edit to the manuscript, which is already at the 8-page limit.
-Items are written as reviewer and item number (R6 Exp-1a = Reviewer~6, item Exp-1a); figure, table, and reference numbers are those of the submitted manuscript.
+Items are written as reviewer and comment number as in \texttt{response.tex} (R6 Comment~17 = Comment~17, by Reviewer~6); part~1 and part~2 are the two rows of a comment that Section~2 lists in two rows.
+Figure, table, and reference numbers are those of the submitted manuscript.
 }
 
 \small
@@ -109,89 +110,89 @@ H1 &
 Hardware comparison of policies trained with each contact model (3D-RFT, Heuristic-RFT, Cone-RFT-Multi), including turning and lateral walking.
 Record the number of trials and the success rate per condition. &
 \maybe & & \yes &
-R6 Exp-1a; R14 3a, 3b &
+R6 Comment~17 (part~1); R14 Comment~25 &
 Asked for by two reviewers. Training only if the Table~I policies cannot be deployed as they are.
 Table~I's path-tracking error needs the executed path, so a position measurement on hardware. \\ \addlinespace[3pt]
 
 H2 &
 Real-world force validation of 3D-RFT: an intrusion test with a force sensor, compared with the model's prediction for the same motion. &
 & \maybe & \yes &
-R6 RFT-1; R14 2b &
+R6 Comment~10; R14 Comment~24 (part~2) &
 Can be answered in text only, but the editor's letter names the missing real-world force validation as a main concern of Reviewer~6. \\ \addlinespace[3pt]
 
 H3 &
 Independent measurement of the intrusive strength of each terrain (for example a penetration test), compared with the stiffness estimated in Fig.~10. &
 & & \yes &
-R6 Exp-2 &
-Could share a test setup with H2. Simulation-only fallback: plot the true value against the estimate in Fig.~9 (no new experiment). \\ \addlinespace[3pt]
+R6 Comment~18 &
+Dropped by the authors (2026-12-14): answered by argument and by a simulation test of the terrain estimate. \\ \addlinespace[3pt]
 
 H4 &
 Hardware jumping on granular terrain. &
 \maybe & \maybe & \yes &
-R6 Exp-4 &
+R6 Comment~20 &
 \textbf{Not pursued} (decided 2026-12-11): hardware jumping is stated as future work in the response and in Sec.~VI. \\ \addlinespace[5pt]
 
 \multicolumn{7}{@{}l}{\textit{New simulation runs, no hardware}} \\*[2pt]
 S1 &
 Quasistatic check: foot intrusion speed and inertial number during walking, running at 2.5\,m/s, and jumping, taken from simulation rollouts of the existing policies. &
 & \yes & &
-R5 1a; R6 RFT-5 &
+R5 Comment~6 (part~1); R6 Comment~14 &
 Asked for by two reviewers. Reviewer~6 cites a threshold of 0.15 from Ref.~[13]. \\ \addlinespace[3pt]
 
 S2 &
 Jumping: quantitative GRF comparison between 3D-RFT and MPM. &
 & \yes & &
-R5 1b &
+R5 Comment~6 (part~2) &
 Reviewer says ``if the data are available.'' \\ \addlinespace[3pt]
 
 S3 &
 Fig.~5: add the missing Cone-RFT-Multi GRF curves, and report the GRF error of 3D-RFT against MPM as a number. &
 & \maybe & &
-R6 RFT-2, RFT-3 &
+R6 Comments~11 and~12 &
 Re-run only if the forces were not saved. The new figure goes in figures\_rebuttal/. \\ \addlinespace[3pt]
 
 S4 &
-Foot--terrain interaction during stance (sinkage, slippage, rotation) for the policies of Table~I, measured in MPM. &
+Foot--terrain interaction during the stance phase (sinkage, slippage, rotation) for the policies of Table~I, measured in MPM. &
 & \yes & &
-R6 Exp-1b &
+R6 Comment~17 (part~2) &
 Measured in simulation; on hardware it would need external foot tracking. \\ \addlinespace[3pt]
 
 S5 &
 VAE ablation: train the teacher--student policy without the VAE reconstruction loss and evaluate it as in Table~II and Fig.~9. &
 \yes & \yes & &
-R14 4 &
-Reviewer calls it minor. Would also back up the answer to R14 1b. \\ \addlinespace[3pt]
+R14 Comment~26 &
+Reviewer calls it minor. Would also back up the answer to R14 Comment~23 (part~2). \\ \addlinespace[3pt]
 
 S6 &
 Check the ``elastic deformation and floating'' in the Fig.~4 animations on the project page; re-run or re-render if it turns out to be a parameter or rendering artifact. &
 & \maybe & &
-R6 RFT-4 &
-May end as a text-only explanation. \\ \addlinespace[5pt]
+R6 Comment~13 &
+Not needed (2026-12-14): answered as a text-only explanation. \\ \addlinespace[5pt]
 
 \multicolumn{7}{@{}l}{\textit{Analysis of the existing hardware logs}} \\*[2pt]
 L1 &
 Gait characteristics (swing foot clearance, gait frequency) on each terrain at identical velocity commands. &
 & & \maybe &
-R6 Exp-3a &
+R6 Comment~19 (part~1) &
 New hardware runs only if the basalt and dry-sand logs behind Fig.~7 do not contain what is needed. \\ \addlinespace[3pt]
 
 L2 &
 Ankle motion and joint mechanical power, to support the claims made with Fig.~8. &
 & & \maybe &
-R6 Exp-3b &
+R6 Comment~19 (part~2) &
 A comment in the \LaTeX{} source of Sec.~V-B says the earlier cost-of-transport calculation was wrong, so the energy claim may have to be softened. \\ \addlinespace[3pt]
 
 L3 &
 Quantitative characterization of running (for example stride frequency, flight phase, tracking error at 2.0--2.5\,m/s). &
 & \maybe & \maybe &
-R6 Exp-4 &
+R6 Comment~20 &
 \textbf{Not pursued} (decided 2026-12-11): the response points to the existing Fig.~7 and Table~II. \\
 \end{longtable}
 
 \begin{longtable}{@{}
-    >{\raggedright\arraybackslash}p{1.1in}
-    >{\raggedright\arraybackslash}p{4.6in}
-    >{\raggedright\arraybackslash}p{3.3in}
+    >{\raggedright\arraybackslash}p{1.5in}
+    >{\raggedright\arraybackslash}p{4.4in}
+    >{\raggedright\arraybackslash}p{3.1in}
     @{}}
 \multicolumn{3}{@{}l}{\textbf{Table B: items that only need writing}} \\[2pt]
 \toprule
@@ -204,21 +205,21 @@ R6 Exp-4 &
 \endhead
 \bottomrule
 \endlastfoot
-R5 2 & How $\mathbf{e}_v$ is defined when the foot velocity approaches zero, and whether a minimum velocity threshold is used. & A look at how the contact-model code handles it. \\
-R5 3 & MPM grid resolution, material points per cell, internal friction and density per material; RFT element size. & The values from the simulation configuration. \\
-R5 4 & Limitations of MPM as the reference and how they affect the conclusions of Sec.~V-A. & Writing only. \\
-R6 RFT-3 & Why 3D-RFT overestimates the GRF against MPM in Fig.~5, and whether we consider the error large. & Writing; S3 can supply the number. \\
-R6 Learn-1 & How the terrain estimate shapes the behavior; what $p_f^{\mathrm{des}}$ in the reward is. & The reward definitions, now only on the project page. \\
-R6 Learn-2 & Where the dragging-like walking style comes from. & Writing only. \\
-R6 Minor & Caption format of figures and tables. & The RA-L template. \\
-R14 1a & Cite and differentiate from Brown et al.\ (3D-RFT in MuJoCo). & Reading that paper; a new bibliography entry. \\
-R14 1b & What differs from the standard teacher--student approach to terrain-aware locomotion. & Writing; S5 would back it with data. \\
-R14 2a & The concern that 3D-RFT is fitted on MPM data and then validated against MPM. & Writing; check in Ref.~[13] how the coefficients were fitted and validated. \\
-R6 Exp-4 & What ``multi-gait'' meant; running results; hardware jumping as future work. & Writing only (H4 and L3 are not pursued). \\
+R5 Comment~7 & How $\mathbf{e}_v$ is defined when the foot velocity approaches zero, and whether a minimum velocity threshold is used. & A look at how the contact-model code handles it. \\
+R5 Comment~8 & MPM grid resolution, material points per cell, internal friction and density per material; RFT element size. & The values from the simulation configuration. \\
+R5 Comment~9 & Limitations of MPM as the reference and how they affect the conclusions of Sec.~V-A. & Writing only. \\
+R6 Comment~12 & Why 3D-RFT overestimates the GRF against MPM in Fig.~5, and whether we consider the error large. & Writing; S3 can supply the number. \\
+R6 Comment~15 & How the terrain estimate shapes the behavior; what $p_f^{\mathrm{des}}$ in the reward is. & The reward definitions, now only on the project page. \\
+R6 Comment~16 & Where the dragging-like walking style comes from. & Writing only. \\
+R6 Comment~21 & Caption format of figures and tables. & The RA-L template. \\
+R14 Comment~23 (part~1) & Cite and differentiate from Brown et al.\ (3D-RFT in MuJoCo). & Reading that paper; a new bibliography entry. \\
+R14 Comment~23 (part~2) & What differs from the standard teacher--student approach to terrain-aware locomotion. & Writing; S5 would back it with data. \\
+R14 Comment~24 (part~1) & The concern that 3D-RFT is fitted on MPM data and then validated against MPM. & Writing; check in Ref.~[13] how the coefficients were fitted and validated. \\
+R6 Comment~20 & What ``multi-gait'' meant; running results; hardware jumping as future work. & Writing only (H4 and L3 are not pursued). \\
 \midrule
 \multicolumn{3}{@{}l}{\textit{Writing only, unless the experiment is done}} \\*[2pt]
-R6 RFT-1; R14 2b & Why the contact model is validated against MPM and not against real force measurements. & Writing only if H2 is not done. \\
-R14 3b & Number of hardware trials, success criteria, and success rates. & The experiment records. More hardware trials (with H1) only if there are too few to report a rate. \\
+R6 Comment~10; R14 Comment~24 (part~2) & Why the contact model is validated against MPM and not against real force measurements. & Writing only if H2 is not done. \\
+R14 Comment~25 (part~2) & Number of hardware trials, success criteria, and success rates. & The experiment records. More hardware trials (with H1) only if there are too few to report a rate. \\
 \end{longtable}
 \normalsize
 
@@ -229,7 +230,8 @@ R14 3b & Number of hardware trials, success criteria, and success rates. & The e
 {\small
 \textbf{Rev.}\ is the RA-L reviewer number; the files in \texttt{review/} map as
 \texttt{reviewer\_1.txt} = Reviewer 5, \texttt{reviewer\_2.txt} = Reviewer 6, \texttt{reviewer\_3.txt} = Reviewer 14.
-\textbf{Ref.} gives the reviewer's own item number and, in parentheses, the comment number in \texttt{response.tex} (C6 = Comment 6).
+\textbf{Comment} is the comment number in \texttt{response.tex}; a comment that asks for two separate things is listed in two rows, part~1 and part~2.
+\textbf{Cat.}\ is the topic of the comment: RFT (the contact model and its validation), MPM (the reference simulation), Learning, Exp (experiments), Novelty, or Minor; for Reviewer~6 it is the reviewer's own heading, and for Reviewers~5 and~14 it is assigned by topic.
 Figure, table, and section numbers are those of the submitted manuscript.
 In the third column, the gray text is the reviewer's original wording, copied verbatim from \texttt{review/}
 (only line breaks are reflowed, list markers such as ``1)'' or ``-'' are removed, and two mis-encoded dashes are restored); the black text below it is our summary of the points to address.
@@ -238,22 +240,23 @@ In the third column, the gray text is the reviewer's original wording, copied ve
 
 \small
 \begin{longtable}{@{}
-    >{\centering\arraybackslash}p{0.45in}
-    >{\raggedright\arraybackslash}p{0.8in}
-    >{\raggedright\arraybackslash}p{4.15in}
+    >{\raggedright\arraybackslash}p{0.3in}
+    >{\raggedright\arraybackslash}p{0.75in}
+    >{\raggedright\arraybackslash}p{0.55in}
+    >{\raggedright\arraybackslash}p{3.8in}
     >{\raggedright\arraybackslash}p{0.9in}
-    >{\raggedright\arraybackslash}p{0.78in}
-    >{\raggedright\arraybackslash}p{1.75in}
+    >{\raggedright\arraybackslash}p{0.72in}
+    >{\raggedright\arraybackslash}p{1.6in}
     @{}}
 \toprule
-\textbf{Rev.} & \textbf{Ref.} & \textbf{Original comments and points to address} & \textbf{Work} & \textbf{Status} & \textbf{Note} \\
+\textbf{Rev.} & \textbf{Comment} & \textbf{Cat.} & \textbf{Original comments and points to address} & \textbf{Work} & \textbf{Status} & \textbf{Note} \\
 \endfirsthead
 \toprule
-\textbf{Rev.} & \textbf{Ref.} & \textbf{Original comments and points to address} & \textbf{Work} & \textbf{Status} & \textbf{Note} \\
+\textbf{Rev.} & \textbf{Comment} & \textbf{Cat.} & \textbf{Original comments and points to address} & \textbf{Work} & \textbf{Status} & \textbf{Note} \\
 \midrule
 \endhead
 \midrule
-\multicolumn{6}{r@{}}{\textit{continued on next page}} \\
+\multicolumn{7}{r@{}}{\textit{continued on next page}} \\
 \endfoot
 \bottomrule
 \endlastfoot
@@ -261,16 +264,16 @@ In the third column, the gray text is the reviewer's original wording, copied ve
 % ---------------------------------------------------------------------------
 \reviewergroup{Reviewer 5 \quad (review/reviewer\_1.txt; recommends publication with minor revisions)}
 % ---------------------------------------------------------------------------
-5 & 1a (C6) &
+R5 & Comment~6, part~1 & RFT &
 \orig{3D RFT [13] is derived under ``quasistatic intrusion conditions,'' where inertial effects of the granular medium are negligible. The authors demonstrate running and jumping at speeds of up to 2.5 m/s, which may introduce significant loading rates beyond the quasistatic regime. The authors should explicitly state the conditions under which their method is expected to hold or break down. For completeness, they could take inspiration from Ref. [12], which suggests that dynamic effects may not play a major role since the robot's legs do not interact with a disturbed granular medium. They could also potentially use the granular inertial number (I) to quantify this. Addressing this point is important to support the physics-grounding argument central to the paper's contribution. I am also curious whether the authors believe that the RL component already captures these dynamic effects.}
 State the conditions under which quasistatic 3D-RFT holds or breaks down, given running at up to 2.5\,m/s.
 Quantify with the granular inertial number $I$; consider the argument of Ref.~[12] that the legs do not interact with already disturbed media.
 Say whether the RL component is believed to capture the dynamic effects. &
 \wnew{S1}: sim &
 \pending &
-Same concern as Reviewer 6, RFT-5. \\ \addlinespace[3pt]
+Same concern as R6 Comment~14. \\ \addlinespace[3pt]
 
-5 & 1b (C6) &
+R5 & Comment~6, part~2 & RFT &
 \orig{Lastly, jumping involves impulsive loading and high intrusion rates, arguably making it the most dynamic scenario. Added-mass effects, as discussed in [3] and using MPM in Agarwal et al.(Efficacy of Simple Continuum Models for Diverse Granular Intrusions, 2021) [Suggested Ref. 1], may also be relevant. The comparison in Fig. 6 is currently qualitative. A quantitative comparison of GRF predictions between 3D RFT and MPM during jumping would substantially strengthen the validation, if the data are available.}
 Jumping is the most dynamic case: discuss added-mass effects (Ref.~[3]; Agarwal et al., ``Efficacy of Simple Continuum Models for Diverse Granular Intrusions,'' 2021).
 Add a quantitative GRF comparison between 3D-RFT and MPM during jumping; Fig.~6 is only qualitative. &
@@ -278,7 +281,7 @@ Add a quantitative GRF comparison between 3D-RFT and MPM during jumping; Fig.~6 
 \pending &
 Reviewer says ``if the data are available.'' Suggested reference is not yet in the bibliography. \\ \addlinespace[3pt]
 
-5 & 2 (C7) &
+R5 & Comment~7 & RFT &
 \orig{The 3D RFT force alpha depends on the local velocity direction vector e\_v. During heel strike, toe-off, or slow-velocity phases, the foot velocity may approach zero. The authors should clarify how e\_v is defined when the foot velocity approaches zero, particularly during the stance phase. In the original 3D RFT framework, the force model is defined for active intrusion; a numerically ill-conditioned e\_v could produce physically spurious forces. Is a minimum velocity threshold enforced?}
 Clarify how the velocity direction $\mathbf{e}_v$ is defined when the foot velocity approaches zero (stance, heel strike, toe-off).
 State whether a minimum velocity threshold is enforced, since an ill-conditioned $\mathbf{e}_v$ could give spurious forces. &
@@ -286,7 +289,7 @@ State whether a minimum velocity threshold is enforced, since an ill-conditioned
 \pending &
 Sec.~III. \\ \addlinespace[3pt]
 
-5 & 3 (C8) &
+R5 & Comment~8 & MPM &
 \orig{Could the authors provide more details about the MPM implementation, including grid resolution, material points per grid cell, and material properties such as internal friction and density for the different granular materials? This is particularly important because the authors randomize the material parameters across diverse materials, including basalt, sand, and poppy seeds. Providing technical details and model parameters as done in [Suggested Ref. 1, 12, 13], would make reproducing the results easier. Similarly, could the authors specify the RFT element size used?}
 Give MPM implementation details: grid resolution, material points per cell, and internal friction and density for each material (basalt, sand, poppy seed).
 Give the RFT element size. &
@@ -294,58 +297,58 @@ Give the RFT element size. &
 \pending &
 Sec.~V-A simulation setup. \\ \addlinespace[3pt]
 
-5 & 4 (C9) &
+R5 & Comment~9 & MPM &
 \orig{MPM is used throughout the paper as the reference ``ground truth.'' However, MPM itself has known limitations, including numerical diffusion, free-surface boundary treatment, and sensitivity to grid resolution. A brief discussion of these limitations and how they may affect the conclusions of Sec. V-A would make the paper more complete.}
 Discuss the limitations of MPM as the reference ``ground truth'' (numerical diffusion, free-surface boundary treatment, grid-resolution sensitivity) and how they affect the conclusions of Sec.~V-A. &
 \wtext &
 \pending &
-Related to Reviewer 14, 2a. \\
+Related to R14 Comment~24 (part~1). \\
 
 % ---------------------------------------------------------------------------
 \reviewergroup{Reviewer 6 \quad (review/reviewer\_2.txt)}
 % ---------------------------------------------------------------------------
 \subgroup{Regarding 3D-RFT implementation}
-6 & RFT-1 (C10) &
+R6 & Comment~10 & RFT &
 \orig{Why did the authors choose to evaluate the performance of reduced-order models including 3D-RFT by reproducing the results of MPM simulations, instead of conducting hardware experiments and comparing with the real measurements from either loading cells or force sensors (it should be)? I believe this is more convincing that the 3D-RFT can produce realistic force calculations.}
 Explain why the reduced-order models, including 3D-RFT, are evaluated against MPM instead of real force measurements (load cells or force sensors).
 The reviewer finds a hardware force comparison more convincing. &
 \weither{H2}{hw} &
 \pending &
-Same request as Reviewer 14, 2b. \\ \addlinespace[3pt]
+Same request as R14 Comment~24 (part~2). \\ \addlinespace[3pt]
 
-6 & RFT-2 (C11) &
+R6 & Comment~11 & RFT &
 \orig{For comparisons shown in Fig. 5, can the authors explain the reason why Cone-RFT-Multi provide such a pattern, which does not make sense since it considers more elements and should be more accurate in the sense of the resistance moment. Additionally, the results of Cone-RFT-Multi were missing in the right subfigure of Fig.5. Add them back and explain more. This may help readers understand the pros and cons of existing works.}
 Explain the Cone-RFT-Multi pattern in Fig.~5, which the reviewer finds counter-intuitive since it uses more elements.
 Add the missing Cone-RFT-Multi curves to the right (GRF) subfigure of Fig.~5. &
 \wnew{S3}: (sim) &
-\pending &
-Updated figure goes in figures\_rebuttal/. \\ \addlinespace[3pt]
+\inprogress &
+Drafted 2026-12-15 from the box rerun with a matched tangential gain, waits for the authors' review. Fig.~5 replaced (Cone-RFT-Multi added to the force panels) and the Sec.~V-A paragraph rewritten. Fig.~4 not replaced yet. \\ \addlinespace[3pt]
 
-6 & RFT-3 (C12) &
+R6 & Comment~12 & RFT &
 \orig{From the results of Fig. 5., why the proposed 3D-RFT model overestimates the ground reaction forces compared with MPM, for instance, in the vertical direction, the overestimation was probably over 40\%. Do the authors consider this large relative error?}
 Explain why 3D-RFT overestimates the GRF relative to MPM in Fig.~5 (the reviewer reads over 40\% in the vertical direction) and say whether we consider this error large. &
 \wtext{} (number from S3) &
-\pending &
-\\ \addlinespace[3pt]
+\inprogress &
+Drafted 2026-12-15, waits for the authors' review: in the rerun the peak vertical force of 3D-RFT is 1.01 times the MPM peak in the median, so the overestimation is not reproduced. \\ \addlinespace[3pt]
 
-6 & RFT-4 (C13) &
+R6 & Comment~13 & RFT &
 \orig{From the public project homepage, I noticed that the animations represented by Fig. 4 showed ``elastic deformation and floating'' during contact and sliding of the object. Why did this happen, as the sand should possess the plastic and yielding condition? Did this always exist for all humanoid walking simulations?}
 Explain the ``elastic deformation and floating'' visible in the project-page animations of Fig.~4 during contact and sliding, when sand should yield plastically.
 Say whether it also occurs in the humanoid walking simulations. &
-\wnew{S6}: (sim) &
-\pending &
-Concerns the project-page videos, not only the paper. \\ \addlinespace[3pt]
+\wtext &
+\inprogress &
+Written 2026-12-14 from the authors' explanation, waits for the authors' review: RFT computes a force and no deformation; floating from the missing velocity-dependent term; sliding from the heuristic Coulomb law. Text only, no manuscript change. \\ \addlinespace[3pt]
 
-6 & RFT-5 (C14) &
+R6 & Comment~14 & RFT &
 \orig{As the author showed the case of jumping and running, I would be cautious that the 3D-RFT may validated in quasi-static conditions as mentioned in [13] where the macro-inertial number is smaller than 0.15 as a threshold. Can the authors provide details of validations of RFT implementation so that it tells readers that the jumping and running are also in the quasi-static scenarios? But I do concern that the impact induced by the high-speed intrusion. If not in the case, how to refine the model for that locomotion of humanoid maneuvers? Can the authors provide any suggestions regarding this aspect?}
 Show that running and jumping stay in the quasistatic regime (inertial number below the 0.15 threshold of Ref.~[13]) and give details of how the RFT implementation was validated.
 If they do not, suggest how the model could be refined for high-speed intrusion. &
 \wnew{S1}: sim &
 \pending &
-Same concern as Reviewer 5, 1a and 1b. \\ \addlinespace[5pt]
+Same concern as R5 Comment~6. \\ \addlinespace[5pt]
 
 \subgroup{Regarding the learning approach}
-6 & Learn-1 (C15) &
+R6 & Comment~15 & Learning &
 \orig{The paper may miss the part which explained the connection between the terrain modeling/estimation and learning policy styling. More explicitly, I looked at the reward functions from the project homepage, where was the discussion of the desired foot position p\_f\textasciicircum{}\{des\}? Did it relate to soft/stiff terrain and foot clearance?}
 Explain the connection between terrain estimation and the resulting policy behavior.
 Explain the desired foot position $p_f^{\mathrm{des}}$ in the reward functions on the project page and whether it depends on terrain stiffness or foot clearance. &
@@ -353,7 +356,7 @@ Explain the desired foot position $p_f^{\mathrm{des}}$ in the reward functions o
 \pending &
 Reward table is on the project page only. \\ \addlinespace[3pt]
 
-6 & Learn-2 (C16) &
+R6 & Comment~16 & Learning &
 \orig{The trained policy may not be similar to real human walking with ankle actuation and rolling. From what I saw from the video clips, it was more like dragging. This walking style came from which part. Can the author provide more details and explanations.}
 Explain the walking style: in the videos it looks like dragging rather than human-like walking with ankle actuation and rolling. Say which part of the method it comes from. &
 \wtext &
@@ -361,35 +364,35 @@ Explain the walking style: in the videos it looks like dragging rather than huma
 \\ \addlinespace[5pt]
 
 \subgroup{Regarding the experiments}
-6 & Exp-1a (C17) &
+R6 & Comment~17, part~1 & Exp &
 \orig{The hardware experiments seem to be not very comprehensive. Although the authors demonstrate successful humanoid locomotion on several granular terrains, the hardware experiments are not to substantiate the advantages of the proposed 3D-RFT contact model. I would suggest extending the comparisons in Table I to hardware experiments, particularly for turning and lateral locomotion.}
 Extend the contact-model comparison of Table~I to hardware, particularly for turning and lateral locomotion, so that the hardware results support the advantage of 3D-RFT. &
 \wnew{H1}: hw, (train) &
 \pending &
-Same request as Reviewer 14, 3a. \\ \addlinespace[3pt]
+Same request as R14 Comment~25 (part~1). \\ \addlinespace[3pt]
 
-6 & Exp-1b (C17) &
+R6 & Comment~17, part~2 & Exp &
 \orig{Furthermore, quantitative comparisons of foot--terrain interaction characteristics, such as foot sinkage, slippage, and rotation during the stance phase, would help readers understand how the improved contact modeling during policy training contributes to enhanced locomotion performance.}
-Add quantitative foot--terrain interaction measures during stance: foot sinkage, slippage, and rotation. &
+Add quantitative foot--terrain interaction measures during the stance phase: foot sinkage, slippage, and rotation. &
 \wnew{S4}: sim &
 \pending &
 \\ \addlinespace[3pt]
 
-6 & Exp-2 (C18) &
+R6 & Comment~18 & Exp &
 \orig{Regarding terrain estimation in Fig. 10, the estimated terrain stiffness varies with terrain conditions, but no independent measurements are provided to validate the estimation accuracy. Since the estimated parameter has a clear physical meaning in the 3D-RFT formulation, can the authors independently characterize the intrusive strength of different granular materials and compare it with the estimated values? This would provide more convincing evidence that the policy identifies physical terrain properties rather than merely responding to changes in locomotion states.}
 Independently characterize the intrusive strength of the granular materials and compare it with the estimated terrain stiffness in Fig.~10, to show the policy identifies a physical terrain property. &
-\wnew{H3}: hw &
+\wtext{} (sim result from the results page) &
 \inprogress &
-\\ \addlinespace[3pt]
+Written 2026-12-14 from the authors' explanation, waits for the authors' review: density and friction enter as one lumped coefficient and packing changes the effective density; no independent measurement and no validation paragraph, by the authors' decision (more experiments do not make the coefficients separately identifiable); new figure of the letter (swing height when the terrain estimate of the student is replaced, MPM). No new manuscript text. \\ \addlinespace[3pt]
 
-6 & Exp-3a (C19) &
+R6 & Comment~19, part~1 & Exp &
 \orig{One of the major contributions claimed by the authors is the adaptation of swing foot clearance and gait frequency to varying terrain conditions. However, the current hardware results mainly demonstrate foot clearance adaptation during terrain transition. I would expect more systematic comparisons of gait characteristics across different granular terrains under identical velocity commands.}
 Compare gait characteristics (swing foot clearance, gait frequency) systematically across different granular terrains under identical velocity commands on hardware; current results show clearance adaptation only during the terrain transition. &
 \wnew{L1}: existing logs, (hw) &
 \inprogress &
 Gait frequency removed from the second contribution; the comparison across terrains is still open. \\ \addlinespace[3pt]
 
-6 & Exp-3b (C19) &
+R6 & Comment~19, part~2 & Exp &
 \orig{Additionally, in Fig. 8, the reduction in peak ankle torque alone is insufficient to justify the claims of compliant ankle control and reduced energy consumption. More quantitative analysis of ankle motion and joint mechanical power is needed.}
 Fig.~8: lower peak ankle torque alone does not justify the claims of compliant ankle control and reduced energy consumption.
 Add quantitative analysis of ankle motion and joint mechanical power. &
@@ -397,24 +400,24 @@ Add quantitative analysis of ankle motion and joint mechanical power. &
 \pending &
 \\ \addlinespace[3pt]
 
-6 & Exp-4 (C20) &
+R6 & Comment~20 & Exp &
 \orig{Moreover, considering that agile multi-gait locomotion is claimed as a major contribution, I would expect more quantitative experimental characterization of running behaviors and, if feasible, hardware validation of jumping on granular terrain.}
 Add more quantitative characterization of running, and hardware validation of jumping on granular terrain if feasible. &
 \wtext &
 \addressed &
 Decided 2026-12-11: hardware jumping is stated as future work (Sec.~VI); running is answered with the existing Fig.~7 and Table~II; ``multi-gait'' replaced by ``diverse locomotion behaviors''. H4 and L3 are not pursued. \\ \addlinespace[3pt]
 
-6 & Minor (C21) &
+R6 & Comment~21 & Minor &
 \orig{Minor comments: captions of figures and tables are not in the appropriate form of the template given.}
 Bring figure and table captions into the form required by the RA-L template. &
 \wtext &
-\pending &
-\\
+\addressed &
+Done 2026-12-11: IEEE caption format restored (``Fig.~2.'', ``TABLE~I'' with the caption above the table). Tables carry only the caption above them, nothing below (2026-12-12). \\
 
 % ---------------------------------------------------------------------------
 \reviewergroup{Reviewer 14 \quad (review/reviewer\_3.txt)}
 % ---------------------------------------------------------------------------
-14 & 1a (C23) &
+R14 & Comment~23, part~1 & Novelty &
 \orig{The novelty in the manuscript is not clearly evident here. The claims: Integration of a 3D-RFT granular contact model in a simulation: Brown et al. [1] seem to have integrated a 3D-RFT model in Mujoco prior to the submission of the paper already. Differentiation from and citation of the mentioned paper should help.}
 \orig{[1] Brown, Ryan Walker, Laura K. Treers, and Kathryn A. Daltorio. ``Simulating Robotic Locomotion in Sand: Resistive Force Theory in an Open-Source Physics Engine.'' arXiv preprint arXiv:2606.19504 (2026).}
 Cite and differentiate from Brown, Treers, and Daltorio, ``Simulating Robotic Locomotion in Sand: Resistive Force Theory in an Open-Source Physics Engine,'' arXiv:2606.19504 (2026), which integrates 3D-RFT in MuJoCo. &
@@ -422,47 +425,47 @@ Cite and differentiate from Brown, Treers, and Daltorio, ``Simulating Robotic Lo
 \pending &
 Not yet in the bibliography. Affects the first claimed contribution. \\ \addlinespace[3pt]
 
-14 & 1b (C23) &
+R14 & Comment~23, part~2 & Novelty &
 \orig{The student-teacher training and the terrain-representative latent is standard approach to terrain aware locomotion. Clarification on what differentiates the proposed methods to the standard approach helps strengthen the paper.}
 Clarify what differentiates our teacher--student training and terrain latent from the standard approach to terrain-aware locomotion. &
 \wtext &
 \pending &
 \\ \addlinespace[3pt]
 
-14 & 2a (C24) &
+R14 & Comment~24, part~1 & RFT &
 \orig{The 3D-RFT model as mentioned in the paper is fitted on MPM data and then validated against simulated MPM model of the Newton physics. The match of response of the model to MPM response could be attributed to this point.}
 Address the concern that the 3D-RFT model is fitted on MPM data and then validated against MPM (Newton), which could by itself explain the agreement. &
 \wtext &
 \pending &
-Related to Reviewer 5, 4. \\ \addlinespace[3pt]
+Related to R5 Comment~9. \\ \addlinespace[3pt]
 
-14 & 2b (C24) &
+R14 & Comment~24, part~2 & RFT &
 \orig{Also, the comparison should have also compared to real world data which is what corroborates the sim2real aspect of the contact model.}
 Compare the contact model against real-world data to support the sim-to-real claim. &
 \weither{H2}{hw} &
 \pending &
-Same request as Reviewer 6, RFT-1. \\ \addlinespace[3pt]
+Same request as R6 Comment~10. \\ \addlinespace[3pt]
 
-14 & 3a (C25) &
+R14 & Comment~25, part~1 & Exp &
 \orig{The hardware experiments statistics and comparison. The hardware comparisons include only the rigid PPO, PPO trained with the 3D-RFT and the ``ours'' policy which shows that the RFT based modelling beats rigid contact which earlier variants of 3D-RFT have already shown. Comparison on the hardware with other RFT models based policies would make the point of the paper much stronger.}
 Add hardware comparisons against policies trained with the other RFT-based contact models, not only Rigid, 3D-RFT, and Ours. &
 \wnew{H1}: hw, (train) &
 \pending &
-Same request as Reviewer 6, Exp-1a. \\ \addlinespace[3pt]
+Same request as R6 Comment~17 (part~1). \\ \addlinespace[3pt]
 
-14 & 3b (C25) &
+R14 & Comment~25, part~2 & Exp &
 \orig{Also, minor but adding the number of hardware trials, metrics mentioned to be used to judge success and success rates would be helpful to judge the validity of the hardware experiments.}
 Report the number of hardware trials, the success criteria and metrics, and the success rates. &
 \weither{H1}{hw} &
 \pending &
 \\ \addlinespace[3pt]
 
-14 & 4 (C26) &
+R14 & Comment~26 & Learning &
 \orig{A minor point but ablation to measure the effect of VAE style encoder training would be helpful to the claims of the paper since much stress in methods have been given to the VAE parts.}
 Add an ablation that measures the effect of the VAE-style encoder training. &
 \wnew{S5}: train, sim &
-\pending &
-Reviewer calls this a minor point. \\
+\inprogress &
+Written 2026-12-12, waits for the authors' review: teacher trained without decoder and VAE loss; response with a figure and a table of the letter, new paragraph in Sec.~V-A. \\
 
 \end{longtable}
 

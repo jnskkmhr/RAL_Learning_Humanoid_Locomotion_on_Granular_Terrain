@@ -65,6 +65,10 @@
   \addvspace{1em}%
 }
 
+% Figures and tables of this letter are numbered R1, R2, ... to keep them apart from those of the manuscript.
+\renewcommand{\thefigure}{R\arabic{figure}}
+\renewcommand{\thetable}{R\arabic{table}}
+
 % Reviewer comment counter and command
 %   \review[short title for the table of contents]{reviewer comment}{our response}
 \newcounter{reviewcounter}
@@ -94,6 +98,18 @@
   \noindent\paragraph{Comment:} \emph{#1}
 }
 
+% NOTE (2026-12-16): the figures of the revised manuscript were renumbered and Fig. 5 was redrawn, and this letter does
+% NOTE: not follow yet. (a) The snapshot figure (submitted Fig. 4) is removed, so every later figure moves down by one:
+% NOTE: submitted Fig. 5 is now Fig. 4, Fig. 6 is Fig. 5, Fig. 7 is Fig. 6, Fig. 9 is Fig. 8 and Fig. 10 is Fig. 9. All
+% NOTE: "Fig.~N" in the responses below still use the old numbers. (b) The contact model figure (now Fig. 4) shows the
+% NOTE: force on a buried cube against the direction of motion on the left (results page, Part 5, Fig. 68) and the
+% NOTE: scatter of sinkage against travel distance of the dropped box on the right, without the rigid model (page
+% NOTE: Fig. 63). The force curves over time are no longer in the paper, and the force numbers in Sec. V-A are medians
+% NOTE: over the 83 trials. The contact model comparison now comes after the policy comparison in Sec. V-A.
+% NOTE: (c) The cone model is called Cone in the revised paper and Cone-RFT-Single is removed from it. This
+% NOTE: letter still prints Cone-RFT-Multi and Cone-RFT-Single. (d) The responses to R5 Comment 9, R6 Comments 11, 12
+% NOTE: and 13 and R14 Comments 1 and 2 describe or quote the old figure and the old Sec. V-A paragraph, and have to
+% NOTE: be revised. (e) The reference numbers in quotes are also from an earlier build.
 \begin{document}
 
 \begin{titlepage}
@@ -137,11 +153,11 @@ Dear Editors and Reviewers,
 We thank the editor and all reviewers for the time they spent reviewing our paper and for their constructive feedback. We have carefully revised the manuscript to address the reviewers' concerns. Changes are marked in \textcolor{blue}{blue} in the revised manuscript. In particular, we have made major revisions in the following aspects:
 
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{\todo{headline of major change 1}:}
-    \todo{two or three sentences: what was added or changed, where it is in the revised manuscript, and what it shows.}
-  \item \textbf{\todo{headline of major change 2}:}
+  \item \textbf{\todo{headline of major change 1}.}
+    \todo{two or three sentences on what was added or changed, where it is in the revised manuscript, and what it shows.}
+  \item \textbf{\todo{headline of major change 2}.}
     \todo{summary.}
-  \item \textbf{\todo{headline of major change 3}:}
+  \item \textbf{\todo{headline of major change 3}.}
     \todo{summary.}
 \end{enumerate}
 
@@ -202,34 +218,34 @@ The manuscript has been evaluated by three expert reviewers, who recognize the s
 {\label{c:ed1}
 We thank the editor for handling our manuscript and for the clear summary of the reviews.
 We have addressed the three groups of concerns as follows.
-The novelty of the work relative to existing 3D-RFT implementations and to standard teacher--student learning is clarified in Comment~\ref{c:r14novelty}.
+The novelty of the work relative to existing 3D-RFT implementations and to standard teacher-student learning is clarified in Comment~\ref{c:r14novelty}.
 The modeling assumptions are discussed in Comments~\ref{c:r5quasi}, \ref{c:r5ev}, \ref{c:r5mpm}, \ref{c:r6quasi}, and~\ref{c:r14fit}.
-The experimental validation is extended in Comments~\ref{c:r6force} and \ref{c:r6hw}--\ref{c:r6run}, and Comments~\ref{c:r14hw} and~\ref{c:r14vae}.
+The experimental validation is extended in Comments~\ref{c:r6force} and \ref{c:r6hw} to~\ref{c:r6run}, and Comments~\ref{c:r14hw} and~\ref{c:r14vae}.
 }
 
-\review[Editor comments 2: summary of Reviewer 5]{
+\review[Editor comments 2 (summary of Reviewer 5)]{
 Reviewer 5: The reviewer is concerned about the validity of the quasistatic assumptions of 3D-RFT during running and jumping. The reviewer also asks the authors to clarify how contact forces are computed when the foot velocity approaches zero, provide more details on the implementation of the RFT and MPM models, and discuss the limitations of using MPM as ground truth.
 }
 {\label{c:ed2}
 The validity of the quasistatic assumption during running and jumping is addressed in Comment~\ref{c:r5quasi}, the computation of the contact force when the foot velocity approaches zero in Comment~\ref{c:r5ev}, the implementation details of the RFT and MPM models in Comment~\ref{c:r5details}, and the limitations of MPM as a reference in Comment~\ref{c:r5mpm}.
 }
 
-\review[Editor comments 3: summary of Reviewer 6]{
+\review[Editor comments 3 (summary of Reviewer 6)]{
 Reviewer 6: The reviewer's main concerns are the lack of validation of the 3D-RFT model against real-world force measurements and the limited hardware comparisons with other contact models. The reviewer also questions the accuracy of the predicted contact forces, the validity of the quasistatic assumption during running and jumping, and the lack of independent validation of the estimated terrain stiffness. More quantitative hardware results are requested to support the claims regarding gait adaptation, ankle compliance, and energy consumption.
 }
 {\label{c:ed3}
 Validation against real-world force measurements is addressed in Comment~\ref{c:r6force}, and the hardware comparison with other contact models in Comment~\ref{c:r6hw}.
-The accuracy of the predicted contact forces is discussed in Comments~\ref{c:r6cone} and~\ref{c:r6grf}, the quasistatic assumption in Comment~\ref{c:r6quasi}, and the independent validation of the estimated terrain stiffness in Comment~\ref{c:r6stiff}.
+The accuracy of the predicted contact forces is discussed in Comments~\ref{c:r6cone} and~\ref{c:r6grf}, the quasistatic assumption in Comment~\ref{c:r6quasi}, and the estimated terrain stiffness in Comment~\ref{c:r6stiff}.
 The additional quantitative hardware results on gait adaptation, ankle compliance, and energy consumption are given in Comments~\ref{c:r6gait} and~\ref{c:r6run}.
 }
 
-\review[Editor comments 4: summary of Reviewer 14]{
+\review[Editor comments 4 (summary of Reviewer 14)]{
 Reviewer 14: The reviewer finds the novelty of the paper unclear and asks the authors to better distinguish their contributions from existing 3D-RFT implementations and teacher--student learning approaches. The reviewer is also concerned that the RFT model is fitted to MPM data and subsequently validated against MPM simulations. Additional hardware comparisons with other RFT-based policies, experimental statistics, and an ablation study of the VAE-based encoder are requested.
 
 Please see the detailed comments of the reviewers.
 }
 {\label{c:ed4}
-The novelty with respect to existing 3D-RFT implementations and teacher--student approaches is clarified in Comment~\ref{c:r14novelty}.
+The novelty with respect to existing 3D-RFT implementations and teacher-student approaches is clarified in Comment~\ref{c:r14novelty}.
 The concern that the RFT model is fitted to MPM data and then validated against MPM is addressed in Comment~\ref{c:r14fit}.
 The hardware comparison with other RFT-based policies and the experimental statistics are given in Comment~\ref{c:r14hw}, and the ablation of the VAE-based encoder in Comment~\ref{c:r14vae}.
 }
@@ -258,19 +274,32 @@ Our responses to the individual points follow.
 }
 {\label{c:r5quasi}
 We agree that the regime of validity should be stated explicitly.
-We have added a paragraph on it to Sec.~III and a statement of the limitation to Sec.~VI; both are quoted at the end of this response.
+We have added a paragraph on it to Sec.~III and a statement of the limitation to Sec.~VI, and both are quoted at the end of this response.
 
 \textbf{When the model is expected to hold.}
-3D-RFT is rate-independent: the stress on a surface element depends on its depth, its orientation, and its direction of motion, but not on its speed.
+3D-RFT is rate-independent, that is, the stress on a surface element depends on its depth, its orientation, and its direction of motion, but not on its speed.
 It is therefore expected to hold when the inertial stress of the grains is small compared with the frictional, depth-dependent stress that RFT describes.
 Two points are relevant for legged locomotion.
-First, the speed that matters is the speed of the foot relative to the terrain at touchdown and during stance, not the forward speed of the robot: during stance the foot is nearly stationary relative to the ground, so running at 2.5\,m/s does not imply an intrusion speed of 2.5\,m/s.
+First, the speed that matters is the speed of the foot relative to the terrain at touchdown and during the stance phase, not the forward speed of the robot. During the stance phase, the foot is nearly stationary relative to the ground, so running at 2.5\,m/s does not imply an intrusion speed of 2.5\,m/s.
 Second, as the reviewer points out with Ref.~[12], each step of a walking or running biped lands on material that has not been disturbed by the previous step.
 
 % NOTE: order-of-magnitude estimate; the bulk density of 1500 kg/m^3 is an assumption.
 As an order-of-magnitude estimate, the static pressure under one foot carrying the full weight of the 35\,kg robot is $mg/A \approx 343\,\mathrm{N} / 0.0152\,\mathrm{m^2} \approx 23$\,kPa for the $20.6 \times 7.4$\,cm sole.
 For a bulk density of 1500\,kg/m$^3$, the inertial stress $\rho v^2$ is about 1.5\,kPa at a touchdown speed of 1\,m/s and 6\,kPa at 2\,m/s, that is, roughly 7\% and 26\% of the static pressure.
-\todo{sim results}
+
+% NOTE: simulation result: 3D-RFT PPO policy (W&B 14qrstoh) on 3D-RFT terrain, one robot per speed and terrain, 10 s each.
+% NOTE: v = downward speed of the sole center in the last 5 ms sample before the force on the foot exceeds 40 N, mean over the steps.
+% NOTE: Terrains: bulk density 1500 kg/m^3, internal friction 0.9 / 0.5 / 0.3 (xi = 6.2e6 / 8.8e5 / 2.4e5 N/m^3).
+% NOTE: Running was measured in the 3D-RFT simulation only; it is not tested in MPM. The ratios use the 23 kPa of the estimate above.
+We measured the touchdown speed in simulation.
+The 3D-RFT policy tracks forward speeds from 0.5 to 2.5\,m/s on three 3D-RFT terrains with a bulk density of 1500\,kg/m$^3$ and internal friction coefficients of 0.9, 0.5, and 0.3, which we refer to as the firm, the moderately soft, and the very soft terrain.
+The foot sinks about 2\,cm, about 8\,cm, and 14 to 19\,cm per step on them.
+The vertical speed of the sole at touchdown is 0.57 to 1.03\,m/s on the firm terrain and 0.68 to 1.34\,m/s on the moderately soft terrain.
+The inertial stress is then 2 to 7\% and 3 to 12\% of the static pressure.
+We also evaluated the macro-inertial number with the characteristic values of Ref.~[13], $I_\mathrm{mac} = v \sqrt{\rho_c / (\xi L)}$, where $v$ is the touchdown speed, $\xi$ is the scaling coefficient of the terrain, and $L = 0.12$\,m is the square root of the sole area.
+It is 0.03 to 0.05 on the firm terrain and 0.08 to 0.16 on the moderately soft terrain, where only the highest speed exceeds the limit of 0.15 that Ref.~[13] sets for quasistatic intrusion.
+On the very soft terrain, which is the softest of our training range, the foot enters the ground at 1.4 to 2.8\,m/s and $I_\mathrm{mac}$ is 0.32 to 0.63.
+Walking and running are therefore within the quasistatic regime on the firm terrain and, except at the highest speed, on the moderately soft terrain, but not on the very soft terrain, where the foot moves a long distance through the material at high speed.
 
 \textbf{When it is expected to break down.}
 The model is expected to lose accuracy (i) for high-speed impacts such as landing from a jump, where inertial drag and added-mass effects [3] become comparable to the static resistance, (ii) when a foot moves through material that it has already disturbed or fluidized, and (iii) for sinkage well beyond the size of the foot, where the change of the free surface is no longer negligible.
@@ -278,20 +307,66 @@ The model is expected to lose accuracy (i) for high-speed impacts such as landin
 \textbf{Whether the RL component captures the dynamic effects.}
 We do not claim that it does.
 The contact model used in training has no rate-dependent term, so the policy cannot learn the dynamics of the medium itself.
-What training provides is robustness: the material parameters of the contact model are randomized, so the policy experiences a range of force magnitudes for the same foot motion, and this range covers part of the force variation that unmodeled inertial effects would cause.
+What training provides is robustness. The material parameters of the contact model are randomized, so the policy experiences a range of force magnitudes for the same foot motion, and this range covers part of the force variation that unmodeled inertial effects would cause.
 The hardware experiments up to 2.5\,m/s (Fig.~7) indicate that this is sufficient for the terrains we tested.
 
 \textbf{Jumping.}
-We agree that jumping is the most dynamic scenario.
-\todo{sim results}
+We agree that jumping is the most dynamic scenario, and we have run the quantitative comparison that the reviewer suggests.
+% NOTE: jump policy W&B g1_jump_soft/tb8il6ec (trained on 3D RFT); confirm that this is the policy of the jumping figure.
+% NOTE: One rollout per material and simulator. 3D-RFT terrain: (bulk density, internal friction) of the MPM material:
+% NOTE: basalt (1660, 0.88), beach sand (1800, 0.80), closely packed poppy seeds (682, 1.07); 0.3 m deep layer in both.
+% NOTE: Forces are the sum over both feet, moving average over 25 ms (the raw 3D-RFT force at 240 Hz chatters during stance).
+% NOTE: On the two softer materials tested (loosely packed poppy seeds, light sand) the run ends after landing in both
+% NOTE: simulators: the robot falls, except in MPM on loosely packed poppy seeds, where it staggers off the side of the bed.
+% NOTE: Horizontal force (added 2026-12-13): along the direction of travel, mean over the last 0.6 s before take-off.
+% NOTE: Forward travel = displacement of the pelvis between 5.5 s and 8.0 s of the motion: MPM 0.37, 0.43, 0.46 m;
+% NOTE: 3D-RFT 0.89, 1.31, 1.34 m; rigid ground 0.92 m (52 N); reference motion 1.49 m. In the MPM clips the jump
+% NOTE: therefore looks almost vertical. The cause is not established (before the jump the feet stand 6.5--10 cm deep
+% NOTE: in MPM and 0.3--0.6 cm deep on 3D-RFT terrain); the authors should decide how to word this.
+% NOTE: Results page: Part 4.
+We rolled out the jumping policy in MPM simulation and on 3D-RFT terrain with the same bulk density and internal friction, for three granular materials, and recorded the vertical ground reaction force (GRF) on both feet, as demonstrated in Fig.~\ref{fig:r-jump-grf}.
+% NOTE (2026-12-15): the jump numbers below were measured on an MPM bed that settles (particle offsets of 5 cm). On a
+% NOTE: bed at rest the simulation session reports (results page, Part 5, last section, version 1797329209-3872):
+% NOTE: landing peak MPM 2128, 1766, 1849 N (second run 1969, 1657, 1831 N) against 3D-RFT 1556, 1874, 1879 N, so
+% NOTE: 3D-RFT is 27 percent lower to 13 percent higher. Forward travel MPM 1.18, 1.27, 1.66 m against 3D-RFT 0.89,
+% NOTE: 1.31, 1.34 m. Mean horizontal push-off force 78 to 91 N on MPM against 44 to 61 N on 3D-RFT. I have not
+% NOTE: checked these on the page yet. The old statements (overestimation of 34 to 82 percent at landing, shorter
+% NOTE: travel and zero horizontal force on MPM) must not be used. Fig. R1 shows the settling bed and has to be
+% NOTE: redrawn. The old text is kept below as comments.
+\todo{sim results: jump comparison on an MPM bed at rest, and a new Fig.~R1}
+% During push-off, the two models agree in the vertical direction. The peak vertical GRF is 877 to 909\,N in MPM and 830 to 857\,N with 3D-RFT (the robot weighs 327\,N), a difference of at most 7\%, and the flight time is 0.43\,s against 0.47 to 0.48\,s.
+% NOTE (2026-12-15): confirmed by the simulation session, the jump MPM bed (4 x 2 x 0.3 m, particle offsets of 5 cm,
+% NOTE: 20 mm contact margin) settles like the walking beds. The MPM numbers of this paragraph after take-off (landing
+% NOTE: peak, its timing, mean force after touchdown) and possibly the short forward travel on MPM are not reliable
+% NOTE: as stated. A check on a bed without particle offsets is running; update this paragraph when it arrives.
+% They differ in the horizontal direction. Averaged over the last 0.6\,s before take-off, the horizontal GRF is 44 to 61\,N with 3D-RFT and close to zero ($-6$ to $6$\,N) in MPM, so the same policy travels 0.9 to 1.3\,m forward on 3D-RFT terrain and 0.4 to 0.5\,m in MPM (the reference motion travels 1.5\,m).
+% At landing, the soles reach the ground at about 2\,m/s, and 3D-RFT overestimates the peak GRF by 34 to 82\%, with 1556 to 1879\,N against 1029 to 1196\,N in MPM.
+% The peak is also reached earlier, 25 to 33\,ms after touchdown against 38 to 54\,ms.
+% The mean GRF over the first 0.2\,s after touchdown differs less, 805 to 826\,N against 675 to 730\,N.
+% NOTE (2026-12-15): the MPM beds of the G1 tests are built with random particle offsets and settle (the sand surface
+% NOTE: drops 4 to 7 cm below its nominal height within 10 s in walking tests), and foot depths are measured from the
+% NOTE: nominal height, so MPM foot depths are overstated. The sentence below is therefore taken out until the authors
+% NOTE: decide how to handle it. The landing peak of MPM in this paragraph (1029 to 1196 N, so the 34 to 82 percent)
+% NOTE: may be affected as well: in the box test a bed that is still settling gives an MPM peak of 738 N instead of
+% NOTE: 1342 N. Re-run the jump on a bed at rest before relying on these numbers (also quoted in Comment 14).
+% The higher peak goes together with a stiffer terrain. With the same parameters, the soles sink 2 to 3\,cm at landing on 3D-RFT terrain, against 7 to 10\,cm in MPM, where the force is spread over a longer time.
+% With the characteristic values of Ref.~[13], the macro-inertial number of the landing is 0.07 to 0.10.
+% The horizontal push-off force and the landing impact are thus the parts of the jump that 3D-RFT represents least accurately, and the latter is consistent with the limitation stated above.
+
+\begin{center}
+  \includegraphics[width=0.98\linewidth]{figures/Rebuttal/jump_grf.pdf}
+  \captionof{figure}{Vertical ground reaction force on both feet during the jump, in MPM simulation and on 3D-RFT terrain, smoothed with a 25\,ms moving-average filter.}
+  \label{fig:r-jump-grf}
+\end{center}
+
 We have added the suggested reference~[32] and a remark on added-mass effects to the new paragraph in Sec.~III.
 The paragraph added to Sec.~III reads:
 
 \manuscript{
-\revision{\textbf{Regime of validity:}
+\revision{\textbf{Regime of validity.}
 3D RFT is rate-independent and was derived for quasistatic intrusion~[13].
 We expect it to hold when the inertial stress of the grains, $\density v^2$ for an intrusion speed $v$, is small compared with the depth-dependent frictional stress.
-For legged locomotion, $v$ is the speed of the foot relative to the terrain at touchdown and during stance, not the forward speed of the robot, and, unlike the wheels studied in~[12], each step lands on material that the previous step has not disturbed.
+For legged locomotion, $v$ is the speed of the foot relative to the terrain at touchdown and during the stance phase, not the forward speed of the robot, and, unlike the wheels studied in~[12], each step lands on material that the previous step has not disturbed.
 The model loses accuracy for high-speed impacts such as landing from a jump, where inertial and added-mass effects~[3],~[32] become comparable to the static resistance, and when a foot moves through material that it has already disturbed.}
 }
 
@@ -309,7 +384,7 @@ In Sec.~VI, we now state this limitation:
 \end{itemize}
 }
 {\label{c:r5ev}
-We thank the reviewer for this question; the submitted manuscript did not describe this part of the implementation.
+We thank the reviewer for this question, as the submitted manuscript did not describe this part of the implementation.
 No minimum velocity threshold is applied to the force.
 The velocity direction of each surface element is computed from the velocity $\mathbf{v}_i$ of that element (the linear velocity of the foot plus the contribution of its angular velocity) as
 \begin{equation*}
@@ -339,8 +414,9 @@ Three properties of the implementation keep the force well-behaved when the foot
 We have added this description to Sec.~III:
 
 \manuscript{
-\revision{The velocity direction of each element is computed as $\vvector = \mathbf{v}_i/(\|\mathbf{v}_i\| + \epsilon)$ with $\epsilon = 10^{-6}$\,m/s, where $\mathbf{v}_i$ is the velocity of contact point $i$, and no minimum velocity threshold is applied.
-An element contributes a force only when it is below the surface and moves into the medium ($\nvector \cdot \vvector \geq 0$), so no force is generated during unloading.}
+\revision{The velocity direction of each element is computed as $\vvector = \mathbf{v}/(\|\mathbf{v}\| + \epsilon)$ with $\epsilon = 10^{-6}$\,m/s, where $\mathbf{v}$ is the velocity of the element, and no minimum velocity threshold is applied.}
+\ldots
+\revision{An element contributes a force only when it is below the surface and moves into the medium ($\nvector \cdot \vvector \geq 0$), so no force is generated during unloading.}
 }
 }
 
@@ -352,7 +428,7 @@ We thank the reviewer for the suggestion.
 We have added the main parameters to Sec.~V-A and the complete list to the project page.
 
 \textbf{MPM.}
-We use the implicit MPM solver of Newton~[19], coupled two-way to the MuJoCo Warp rigid-body solver: the feet are passed to the MPM solver as colliders, and the resulting contact impulses are applied back to the feet.
+We use the implicit MPM solver of Newton~[19], coupled two-way to the MuJoCo Warp rigid-body solver. The feet are passed to the MPM solver as colliders, and the resulting contact impulses are applied back to the feet.
 The parameters are listed below.
 
 % NOTE: both tables are read from contrib/velocity_mpm on the IsaacLab branch ral26_gm_loco_3.0, the only MPM
@@ -360,6 +436,10 @@ The parameters are listed below.
 % NOTE: as "initial tuning" values, and the graded test bed uses other (density, friction) pairs. The grid cell size
 % NOTE: is MPM_VOXEL_SIZE = 0.02; "about 2 particles per cell" is derived from MPM_PARTICLES_PER_CELL = 1.25 per axis
 % NOTE: (1.25^3 = 1.95), i.e. a particle spacing of 2 cm / 1.25 = 1.6 cm.
+% NOTE: Bed depth (2026-12-14): the author recalls a 0.5 m deep bed for the submitted runs. In the code, every flat bed
+% NOTE: is 0.3 m deep (default 4 x 2 x 0.3, graded 7.5 x 2 x 0.3, transition 6 x 2 x 0.3; oldest version found,
+% NOTE: 2026-10-14, 5 x 2 x 0.3) and only the uphill and downhill ramp beds are 0.5 m deep. The new runs of this letter
+% NOTE: (jump, VAE ablation, estimate test) use the 0.3 m beds. Confirm the value for the table below.
 \begin{center}
 \small
 \begin{tabular}{@{}ll@{}}
@@ -369,8 +449,8 @@ The parameters are listed below.
 Time step & 5\,ms (200\,Hz), as in training \\
 Grid cell size & 2\,cm, sparse grid \\
 Initial particle spacing & 1.6\,cm, regular lattice with jitter (about 2 particles per grid cell) \\
-Particle--grid transfer & APIC \\
-Material model & cohesionless frictional plasticity: bulk density and internal friction coefficient \\
+Particle-grid transfer & APIC \\
+Material model & cohesionless frictional plasticity with bulk density and internal friction coefficient \\
 Elastic stiffness & effectively rigid ($E = 10^{15}$\,Pa, Poisson's ratio 0.3) \\
 Cohesion, hardening, dilatancy, viscosity & none \\
 Sand bed & $4 \times 2$\,m, 0.3\,m deep \\
@@ -408,7 +488,7 @@ The sentences added to the simulation setup in Sec.~V-A read:
 
 \manuscript{
 \revision{The MPM simulation uses a grid cell size of 2\,cm, an initial particle spacing of 1.6\,cm, and a time step of 5\,ms.
-The granular material is cohesionless and is parameterized by its bulk density and internal friction coefficient; the values for each terrain are listed on the project page.}
+The granular material is cohesionless and is parameterized by its bulk density and internal friction coefficient. The values for each terrain are listed on the project page.}
 }
 }
 
@@ -417,22 +497,22 @@ The granular material is cohesionless and is parameterized by its bulk density a
 }
 {\label{c:r5mpm}
 We agree, and we have added this discussion to Sec.~V-A.
-We use MPM as a higher-fidelity, held-out simulation benchmark: it resolves the deformation of the medium, which the reduced-order contact models do not, and none of the policies is trained in it.
+We use MPM as a higher-fidelity, held-out simulation benchmark. It resolves the deformation of the medium, which the reduced-order contact models do not, and none of the policies is trained in it.
 The revised text states this role first and then the limitations of MPM.
 
 Even with its higher fidelity, MPM has the following limitations in our setup.
 \begin{itemize}[leftmargin=*]
   \item \textbf{Numerical dissipation.}
-    The transfers between particles and grid dissipate energy numerically; we use the APIC transfer scheme, which reduces this dissipation.
+    The transfers between particles and grid dissipate energy numerically. We use the APIC transfer scheme, which reduces this dissipation.
   \item \textbf{Free surface.}
     The free surface is represented only through the occupancy of grid cells by particles, so its position is known to about one cell.
   \item \textbf{Grid resolution.}
     The results depend on the grid cell size, 2\,cm in our simulations, which limits how finely the pressure distribution under the foot is resolved.
   \item \textbf{Continuum model.}
-    MPM treats the medium as a continuum with a cohesionless frictional yield criterion, so grain-scale effects are not represented, and in our setup the packing state does not evolve: loosely and closely packed media differ only through their density and friction coefficient.
+    MPM treats the medium as a continuum with a cohesionless frictional yield criterion, so grain-scale effects are not represented, and in our setup the packing state does not evolve. Loosely and closely packed media differ only through their density and friction coefficient.
 \end{itemize}
 
-Regarding the conclusions of Sec.~V-A: in Fig.~5, all reduced-order models are compared against the same benchmark, so the result is their relative agreement with a higher-fidelity simulation.
+Regarding the conclusions of Sec.~V-A, all reduced-order models in Fig.~5 are compared against the same benchmark, so the result is their relative agreement with a higher-fidelity simulation.
 In Tables~I and~II, MPM is a held-out benchmark for the trained policies, and the ranking of the policies does not rely on the absolute accuracy of MPM.
 For our final conclusions, we rely on the hardware experiments of Sec.~V-B.
 The revised text in Sec.~V-A reads:
@@ -479,32 +559,146 @@ We agree that a direct comparison with measured forces would be more convincing.
 2) For comparisons shown in Fig. 5, can the authors explain the reason why Cone-RFT-Multi provide such a pattern, which does not make sense since it considers more elements and should be more accurate in the sense of the resistance moment. Additionally, the results of Cone-RFT-Multi were missing in the right subfigure of Fig. 5. Add them back and explain more. This may help readers understand the pros and cons of existing works.
 }
 {\label{c:r6cone}
-\todo{response}
+We thank the reviewer for this question, which led us to find an inconsistency in the experiment of Fig.~5 and to rerun it.
+% NOTE: drafted on 2026-12-15 from the rerun of the box experiment (results page, Part 5, version 1797323934-4397), not
+% NOTE: yet reviewed by the authors. Setup of the rerun: 0.2 x 0.2 x 0.1 m box of 35 kg, released 0.1 m above the surface
+% NOTE: at 1.0 m/s; grounds drawn once (density 1000-3000 kg/m^3, internal and surface friction 0.1-1.0), the same for
+% NOTE: every model; 96 MPM trials, of which 83 are compared (bed at rest, box clear of the bed floor); 5 ms step.
+% NOTE: Gain: the box code of the submission had 100 N s/m for Heuristic-RFT and 10 for the cone models.
+% NOTE: Not reproduced: the sinkage of the Cone-RFT-Multi cloud in the submitted figure (10-27 cm there, 0.1-5.9 cm in
+% NOTE: the rerun); the script and data of the submitted figure are not available. Decide how to word this.
+% NOTE: Fig. 4 (snapshots) is not replaced yet; new clips of every model are on the results page.
+
+\textbf{Cause of the pattern.}
+\modeltwodrft and the cone models take their tangential force from the Coulomb friction law given in Comment~\ref{c:r6elastic}, in which the force is proportional to the sliding speed with a gain $k_f$ and limited by the friction cone.
+In the experiment of the submitted Fig.~5, the gain of the cone models was ten times lower than that of \modeltwodrft, 10 against 100\,N\,s/m per contact point.
+With the lower gain, the tangential force of \modelconemulti is limited by the gain on every ground, so the object slides 0.39 to 0.56\,m whatever the material is, which is the range of the cloud in the submitted figure.
+The spread of the cloud has a second cause.
+The travel distance of \modelconemulti is set by the surface friction and its sinkage by the stiffness of the cone model, which are randomized independently, so the points do not follow one curve as they do for MPM.
+
+\textbf{Rerun with a matched gain.}
+We have rerun the experiment in our current simulation pipeline with the same gain for \modeltwodrft and both cone models, $k_f = 100$\,N\,s/m per contact point, which is the value used in policy training.
+Every model sees the same randomized grounds, and 83 MPM trials enter the comparison.
+With the matched gain, the travel distance of \modelconemulti and \modeltwodrft differs from that of MPM on the same ground by a median of 2.6\,cm and 3.0\,cm, against 1.3\,cm for \modelthreedrft.
+\modelthreedrft is the closest of the reduced-order models in travel distance in 51 of the 83 trials and in sinkage in 61.
+
+\textbf{Resistance moment.}
+The expectation of the reviewer holds for the moment.
+\modelconesingle applies its force at one point at the center of the bottom face, so it has no restoring moment, and the object tumbles in every trial.
+\modelconemulti applies it at 25 points and keeps the object level, with a median final tilt of $0.0^\circ$.
+More contact points therefore improve the moment, but they do not change the tangential force law, which sets the travel distance.
+
+\textbf{Force curves and comparison of the models.}
+We have added the curves of \modelconemulti to Fig.~5 (right).
+On the ground shown there, its peak vertical force is 1417\,N and its peak braking force 718\,N, against 1279\,N and 440\,N for MPM and 1316\,N and 438\,N for \modelthreedrft.
+In summary, \modeltwodrft and the cone models are simple and, with a suitable gain, reproduce the travel distance within a few centimeters, but their tangential force comes from a separate law whose gain has to be tuned.
+Between gains of 10 and 100\,N\,s/m, the median travel distance of \modelconemulti changes from 0.46 to 0.15\,m.
+\modelthreedrft has no such gain, since its tangential force follows from the same force law as the normal force.
+We have replaced Fig.~5 and revised the text of Sec.~V-A accordingly:
+
+\manuscript{
+Across the randomized trials, our proposed contact model achieves the closest horizontal travel distance and sinkage to the MPM simulation.
+\revision{On the same ground, its travel distance differs from that of MPM by a median of $1.3$\,cm, against $2.6$\,cm for \modelconemulti and $3.0$\,cm for \modeltwodrft, whose Coulomb friction models use the same tangential gain.
+\modelconesingle applies its force at a single point, which gives no restoring moment, so the object tumbles.}
+It is therefore omitted from the main results.
+\revision{The GRF produced by our model also matches the MPM simulation more closely than those of \modeltwodrft and \modelconemulti.
+For the ground of Fig.~5 (right), the peak vertical force is $1316$\,N with \modelthreedrft and $1279$\,N with MPM, against $1506$\,N and $1417$\,N with \modeltwodrft and \modelconemulti, and the peak braking force is $438$\,N and $440$\,N, against $698$\,N and $718$\,N.}
+}
 }
 
 \review[GRF overestimation relative to MPM]{
 3) From the results of Fig. 5., why the proposed 3D-RFT model overestimates the ground reaction forces compared with MPM, for instance, in the vertical direction, the overestimation was probably over 40\%. Do the authors consider this large relative error?
 }
 {\label{c:r6grf}
-The largest difference occurs in the transient right after impact.
-RFT is quasistatic, so its force responds instantaneously to changes in depth and in the direction of motion, without dissipation or compliance from the medium; when the 35\,kg object lands, the force overshoots and oscillates before it settles.
-In MPM, the material under the object is accelerated and displaced over a finite time, which spreads the same change of momentum over a longer interval and lowers the peak.
-\todo{sim results}
+We thank the reviewer for this comment.
+We have rerun the experiment of Fig.~5 (Comment~\ref{c:r6cone}) and quantified the difference in the vertical force.
+% NOTE: drafted on 2026-12-15 from the results page, Part 5; not yet reviewed by the authors.
+% NOTE: The cause of the overestimation in the submitted figure is not established (its script and data are not
+% NOTE: available). The rerun reproduces a ratio of that size only on an MPM bed built with random particle offsets,
+% NOTE: which is still compacting when the box lands (44 trials), or on a 1 cm grid with the 5 ms step (ratio 1.59).
 
-Whether the error is large depends on the use.
-For policy training, the quantities that matter most are the motion of the body, that is, sinkage and travel distance, for which 3D-RFT is the closest of the compared models (Fig.~5, left), and the direction of the tangential force.
+\textbf{Peak force in the rerun.}
+Over the 83 trials, the peak vertical force of \modelthreedrft is 1.01 times the peak of MPM on the same ground in the median, and 0.87 to 1.23 times from the 10th to the 90th percentile, where the peak is the largest mean over 25\,ms.
+It is within 20\% of MPM in 87\% of the trials and more than 40\% above MPM in 1\% of them.
+% NOTE: follow-up of 2026-12-15 (results page, Part 5, version 1797325946-2325): 1 cm grid with a 2 ms step on 22
+% NOTE: trials gives 1.07 (2 cm grid on the same trials 1.02). With the step scaled to the cell, the MPM peak on the
+% NOTE: reference ground is 1313, 1238 and 1079 N on the 2, 1 and 0.5 cm grids, a change of 18 percent.
+With a finer MPM discretization, a 1\,cm grid with a 2\,ms step, the ratio is 1.07 over 22 trials.
+The MPM peak itself changes by up to 18\% with the grid, so we do not claim an agreement tighter than about 20\%.
+On the ground of Fig.~5 (right), the peak is 1316\,N with \modelthreedrft and 1279\,N with MPM, a difference of 3\%.
+For comparison, the median ratio to the MPM peak is 1.15 for \modeltwodrft, 1.09 for \modelconemulti, and 1.22 for rigid contact.
+After the impact, the force of every model settles at the weight of the object, 343\,N.
+
+\textbf{Overestimation in the submitted figure.}
+The peak of MPM depends on how the granular bed is prepared.
+On a bed that is still settling when the object lands, the material is looser, and the MPM peak is 738\,N instead of 1342\,N in the median, so that the peak of \modelthreedrft is 1.83 times the MPM peak.
+In the rerun, the bed rests before the object is released.
+
+\textbf{Remaining difference.}
+The ratio depends on the internal friction of the material.
+It is 1.17 for internal friction coefficients of 0.2 to 0.4 and 0.92 for 0.7 to 1.0.
+In addition, RFT is quasistatic, so its force responds instantaneously to changes in depth and in the direction of motion, without dissipation or compliance from the medium.
+The object therefore rises back after its deepest point (Comment~\ref{c:r6elastic}) and ends 1.2\,cm deep in the median, against 2.9\,cm with MPM.
+We do not consider differences of this size large for policy training, in which the material parameters are randomized over a wide range.
+The quantities that matter most there are the motion of the body, that is, sinkage and travel distance, for which \modelthreedrft is the closest of the compared models (Fig.~5, left), and the direction of the tangential force.
 }
 
 \review[Elastic deformation and floating in the Fig. 4 animations]{
 4) From the public project homepage, I noticed that the animations represented by Fig. 4 showed ``elastic deformation and floating'' during contact and sliding of the object. Why did this happen, as the sand should possess the plastic and yielding condition? Did this always exist for all humanoid walking simulations?
 }
 {\label{c:r6elastic}
-\todo{response}
-% NOTE: candidate causes seen in the code, to check against the animations: (1) the MPM coupling uses a 2 cm contact
-% NOTE: margin on the collider (FOOT_CONTACT_MARGIN), which would show as a gap; (2) the rigid and MPM solvers are
-% NOTE: coupled in a lagged, explicit way, which can give a small rebound; (3) the MPM material is effectively
-% NOTE: rigid-plastic (E = 1e15 Pa), so elastic sand deformation is not expected from the material model; (4) for the
-% NOTE: RFT models the rendered terrain surface does not deform.
+We thank the reviewer for examining the animations on the project page.
+% NOTE: written from the authors' explanation of 2026-12-14. It assumes that the comment refers to the panels of the
+% NOTE: reduced-order models, not to the MPM panel; the project-page animations themselves were not re-checked.
+% NOTE: Checked against the code (soft_contact/_impl/kernels.py, same in IsaacLab_RAL and the 3.0 branch): the 3D-RFT
+% NOTE: and Heuristic-RFT forces have no term in the speed; Heuristic-RFT and the cone models use the tangential law
+% NOTE: ft = min(mu * fz, kf * |v_xy|) against the horizontal velocity. In the 3D-RFT kernel an element that moves out
+% NOTE: of the medium carries no force, so the oscillation is a force that switches on and off around the weight.
+The effects that the reviewer observed come from the reduced-order contact models. These models compute a contact force and do not simulate the deformation of the sand.
+The missing plastic deformation, the floating motion, and the sliding have different causes, which we explain in turn.
+
+\textbf{Plastic deformation.}
+RFT is a force model.
+It predicts the resistive force on each surface element of the intruder from its depth, its orientation, and its direction of motion (Eq.~(1)), and it does not compute a deformation of the medium, either elastic or plastic.
+In the RFT-based simulations, the terrain surface is therefore a fixed plane. The object sinks below this plane, and its depth determines the force, but no imprint or displaced sand is produced.
+% NOTE: SCM reference written from memory (R. Krenn and G. Hirzinger, "SCM - A soil contact model for multi-body system
+% NOTE: simulations", 11th European Regional Conference of the ISTVS, 2009); verify it and the description of its force
+% NOTE: law (Bekker pressure-sinkage relation on a height map) before submission.
+To simulate the deformation itself, a model that updates the terrain surface is required, such as the soil contact model (SCM) of Krenn and Hirzinger (2009), which deforms a height map of the terrain.
+Such models, however, compute the contact force from a pressure-sinkage relation in the normal direction and do not describe how the resistive force depends on the direction of motion of the intruder, which is the property of 3D-RFT that our work relies on.
+In our work, the deformation of the medium is resolved in the MPM simulations, which use a frictional plasticity model and serve as the evaluation benchmark.
+
+\textbf{Floating.}
+The floating motion is most notable for the two quasistatic RFT models, \modelthreedrft and \modeltwodrft.
+Their force depends on the depth and the direction of motion but not on the speed, so these models have no velocity-dependent term and act like a spring without a damper.
+When the free object comes to rest, its velocity approaches zero, and the contact force oscillates around the weight of the object instead of settling smoothly.
+In the rerun of the box experiment (Comment~\ref{c:r6cone}), the object on \modelthreedrft reaches its deepest point at the impact and then rises back by 1.9\,cm in the median, whereas on MPM it stays at its deepest point.
+It ends below the surface in every trial.
+The same oscillation is visible in the force profile of \modelthreedrft in Fig.~5 (right), whereas the force of MPM settles without it. We discuss it further in Comment~\ref{c:r6grf}.
+
+\textbf{Sliding.}
+We understand this part of the comment to refer to \modeltwodrft and the cone models.
+In these models, the granular model provides only the normal force $f_z$, and the tangential force is supplied by a separate Coulomb friction law that acts against the horizontal velocity $\mathbf{v}_t$ of the contact point,
+\begin{equation*}
+    \mathbf{f}_t = -\min\left(\surffric f_z,\; k_f \|\mathbf{v}_t\|\right) \frac{\mathbf{v}_t}{\|\mathbf{v}_t\|},
+\end{equation*}
+that is, a force proportional to the speed with gain $k_f$ and limited by the friction cone with the surface friction coefficient $\surffric$.
+% NOTE: the gain of the animations on the project page is assumed to be that of the submission's box code (10 for the cone models).
+The sliding distance under this law depends on its gain.
+With the gain of 10\,N\,s/m per contact point that the cone models had in the submission, \modelconemulti slides 0.46\,m in the median, against 0.17\,m for MPM.
+With the gain of 100\,N\,s/m that we now use for all of these models, it slides 0.15\,m (Comment~\ref{c:r6cone}).
+\modelconesingle tumbles and slides far with either gain.
+This dependence motivated us to use the full 3D model, in which the tangential force follows from the same force law as the normal force, so that no heuristic tangential law and no gain have to be supplied.
+Its horizontal travel distance is the closest to MPM.
+
+\textbf{Humanoid walking simulations.}
+These properties belong to the contact models and not to the box experiment, so the terrain surface does not deform in any of the RFT-based simulations, including policy training.
+The floating motion, in contrast, is much less notable for the humanoid.
+The box is not actuated and has to come to rest on the terrain, whereas the foot of the robot is actuated and keeps moving for almost the whole gait cycle, so it does not remain near zero velocity.
+% NOTE: the next sentence is not part of the authors' explanation; it is taken from the jump rollouts of Comment 6
+% NOTE: (raw 3D-RFT force chatters during the stance phase, hence the 25 ms average). Remove it if not wanted.
+A high-frequency oscillation of the contact force remains during the stance phase, which is why the forces in Fig.~\ref{fig:r-jump-grf} are averaged over 25\,ms.
+The quasistatic nature of the contact model and its regime of validity are now stated in Sec.~III (quoted in Comment~\ref{c:r5quasi}).
 }
 
 \review[Quasistatic validity for jumping and running]{
@@ -512,7 +706,13 @@ For policy training, the quantities that matter most are the motion of the body,
 }
 {\label{c:r6quasi}
 We thank the reviewer for this comment, which is related to Comment~\ref{c:r5quasi} of Reviewer~5.
-\todo{sim results}
+% NOTE: same simulation results as in the response to Reviewer 5, Comment 6 (touchdown speed while running, jump in MPM and 3D RFT).
+We evaluated the macro-inertial number of Ref.~[13] in simulation, and the details are given in that response.
+With the characteristic values of Ref.~[13], $I_\mathrm{mac} = v \sqrt{\rho_c / (\xi L)}$ with the touchdown speed $v$ of the sole and the square root of the sole area, $L = 0.12$\,m, we obtain 0.03 to 0.05 on the firm terrain and 0.08 to 0.16 on the moderately soft terrain of that response (internal friction coefficients of 0.9 and 0.5) for forward speeds from 0.5 to 2.5\,m/s, and 0.07 to 0.10 for the landing of the jump.
+These values are below the threshold of 0.15, except for the highest running speed on the moderately soft terrain.
+On the very soft terrain (internal friction coefficient of 0.3), where the foot sinks 14 to 19\,cm per step, $I_\mathrm{mac}$ is 0.32 to 0.63, so locomotion on such terrain is outside the quasistatic regime.
+We also compared the ground reaction force of 3D-RFT with MPM during the jump, as demonstrated in Fig.~\ref{fig:r-jump-grf}. \todo{sim results: jump comparison on an MPM bed at rest}
+% NOTE (2026-12-15): old sentence, measured on the settling MPM bed, not to be used: The peak vertical force agrees within 7\% during push-off, the horizontal push-off force is close to zero in MPM against 44 to 61\,N with 3D-RFT, and 3D-RFT overestimates the peak force by 34 to 82\% at landing.
 
 Regarding the implementation, we use the polynomial coefficients published in the supplementary material of Ref.~[13] without modification.
 Regarding the refinement of the model for motions outside the quasistatic regime, rate-dependent extensions of RFT~[12] and added-mass models~[3] could be promising directions, but the validation of these approaches is beyond the scope of this work.
@@ -536,10 +736,11 @@ The contact model exposes one scalar that sets the strength of the medium, the m
 Its normalized value $\mediascalingnorm$ is randomized in training and is given to the teacher encoder as privileged information, and the VAE decoder reconstructs $\mediascalingnorm$ from the latent variable, so the latent space is organized by terrain strength.
 The policy is conditioned on this latent variable, which the student infers from its proprioceptive history.
 The behavior can therefore change with terrain strength although all terrains share one reward function.
+The intervention test in Comment~\ref{c:r6stiff} confirms this dependence. When the terrain estimate given to the policy is replaced, the swing height follows the replaced estimate on every ground.
 
 \textbf{The desired foot position.}
 $p_f^{\mathrm{des}}$ is the target height of the swing foot in the foot-clearance reward.
-It is a constant: 10\,cm above the undeformed terrain surface.
+It is a constant of 10\,cm above the undeformed terrain surface.
 The reward is
 \begin{equation*}
     r_{\mathrm{clearance}} = \exp\!\Big(-\tfrac{1}{\sigma}\sum_{f \in \{\mathrm{L},\mathrm{R}\}} \big(p_{f,z} - p_f^{\mathrm{des}}\big)^2 \tanh\!\big(2\,\|\mathbf{v}_{f,xy}\|\big)\Big), \qquad \sigma = 0.05,
@@ -549,9 +750,9 @@ so it is active only for a foot that is moving horizontally, that is, during swi
 % NOTE: sigma 0.05; weight 5.0). Check the symbols against the reward table on the project page.
 
 \textbf{Relation to soft and stiff terrain.}
-$p_f^{\mathrm{des}}$ does not depend on the terrain: the target is the same on rigid and on soft ground.
-The larger clearance on soft terrain in Figs.~9 and~10 is therefore not prescribed by the reward; it emerges from training.
-We attribute it to the deeper sinkage of the stance foot on softer terrain: a swing foot that is not lifted clear of the medium meets resistive forces that degrade velocity tracking and raise the energy penalty, so the policy raises the foot above the fixed target.
+$p_f^{\mathrm{des}}$ does not depend on the terrain, and the target is the same on rigid and on soft ground.
+The larger clearance on soft terrain in Figs.~9 and~10 is therefore not prescribed by the reward but emerges from training.
+We attribute it to the deeper sinkage of the stance foot on softer terrain. A swing foot that is not lifted clear of the medium meets resistive forces that degrade velocity tracking and raise the energy penalty, so the policy raises the foot above the fixed target.
 We have added the following to Sec.~IV-B:
 
 \manuscript{
@@ -566,7 +767,7 @@ No reward term depends on the terrain parameters, so the terrain-dependent behav
 }
 {\label{c:r6style}
 We thank the reviewer for the observation.
-The walking and running policy is not trained to imitate human motion: no motion-capture reference or style prior is used, and the gait is shaped only by the reward terms.
+The walking and running policy is not trained to imitate human motion. No motion-capture reference or style prior is used, and the gait is shaped only by the reward terms.
 The style that the reviewer describes comes mainly from two groups of terms.
 
 \begin{itemize}[leftmargin=*]
@@ -604,9 +805,14 @@ The quantity that we call terrain stiffness is the normalized media-dependent sc
 It is the single quantity through which the granular material sets the magnitude of the contact force in our contact model.
 
 \textbf{Why one value instead of density and friction.}
-In 3D RFT, the density $\density$ and the internal friction coefficient $\intfric$ enter the force only through their combination $\mediascaling$, which scales the generic RFT function.
-Two materials with different density and friction but the same $\mediascaling$ therefore produce the same contact forces in our contact model for a given surface friction, so a policy trained with this model cannot tell them apart.
+3D RFT scales the strength of the material by $\mediascaling = \density g \scalingmu$, so the density $\density$ and the internal friction coefficient $\intfric$ enter the contact force only as one lumped scaling coefficient.
+Two materials with different density and friction but the same $\mediascaling$ therefore produce the same contact forces in our contact model for a given surface friction, and it is infeasible for the estimator to recover the two parameters independently.
 For this reason, we estimate and report $\mediascalingnorm$ as one stiffness value rather than as separate material parameters.
+Knowing one of the two parameters does not resolve this in practice.
+Even when the density of a material is known from its material properties, the packing fraction of the terrain varies, for example between a loosely and a closely packed bed, and with it the effective density $\density$.
+The internal friction coefficient can therefore not be determined accurately from the estimate either.
+% NOTE: the next sentence extends the authors' packing argument to the reference value that the reviewer asks for.
+For the same reason, a reference value of the intrusive strength computed from nominal material properties would itself be uncertain for the terrains of Fig.~10.
 
 \textbf{Limitation.}
 This is a consequence of the reduced-order contact model, which represents the effect of the material as a scaling of the contact force.
@@ -614,16 +820,47 @@ Richer terrain models and additional sensing, such as vision, could be promising
 We have added this to Sec.~IV-A:
 
 \manuscript{
-\revision{We refer to $\mediascalingnorm$ as the terrain stiffness, since it is the single quantity through which the granular material sets the magnitude of the contact force: the density $\density$ and the internal friction coefficient $\intfric$ enter the contact model only through $\mediascaling$, which scales the generic RFT function (Eq.~(1)).
+\revision{We refer to $\mediascalingnorm$ as the terrain stiffness, since it is the single quantity through which the granular material sets the magnitude of the contact force. The density $\density$ and the internal friction coefficient $\intfric$ enter the contact model only through $\mediascaling$, which scales the generic RFT function (Eq.~(1)).
 As a consequence of this reduced-order model, materials with the same $\mediascaling$ are indistinguishable, and separating $\density$ from $\intfric$ is beyond the scope of this work.}
 }
 
-\textbf{Validation of the estimate.}
-In the MPM simulation of Fig.~9, the density and the internal friction of each layer are known, and MPM is not the simulator in which the estimator was trained.
-There, the estimate decreases each time the robot enters a layer with lower intrusive strength.
-% NOTE: the reviewer asks for an independent measurement of the intrusive strength of the real materials (for example a
-% NOTE: plate intrusion test), compared with the estimates of Fig. 10; the explanation above does not replace it.
-\todo{hardware results}
+\textbf{The policy acts on the estimate.}
+% NOTE (2026-12-15): the MPM bed of this test is built with random particle offsets and settles 3 to 7 cm (reported by the
+% NOTE: simulation session). On beds at rest the feet do not sink on the three firmer sands. The MPM results of this
+% NOTE: comment are pending until the authors decide whether to rerun on beds at rest.
+% NOTE: results page, part 3.2, Fig. 49 (swing peak) and Fig. 50 (encoder estimate), read on 2026-12-14. Student: W&B run
+% NOTE: efhnj8ql, distilled from the teacher licn1agk, final checkpoint (iteration 19,999), one training seed; one robot
+% NOTE: and one trial per setting, normal run = mean of five runs. The same test for the student whose encoder reads the
+% NOTE: leg joints only ("student C") is Fig. 32 of the page, with the same outcome.
+% NOTE: Label: this student decodes the walking depth (expected foot sinkage in cm; 1.4, 5.5, 7.8, 10.7 and 13.9 cm on the
+% NOTE: five grounds), while Sec. IV-A and the first paragraph of this response say normalized stiffness. The text below
+% NOTE: says "terrain estimate" and gives the encoder estimate as a foot depth. Decide whether Sec. IV-A changes.
+% NOTE: Left out at the authors' request (2026-12-14): the softest layer of the bed (700 kg/m^3, friction 0.6), as a
+% NOTE: ground and as a setting. The runs continue onto it. With it: estimate set to rigid ground 10.3-12.2 cm, set to the
+% NOTE: 700 layer 15.0-29.4 cm on the five grounds; set to rigid ground, the swing foot stays 5.7 cm below the original
+% NOTE: surface on the 700 layer and the speed over the bed is 0.47 m/s against 0.53 m/s.
+% NOTE: Available on the page and not used here: on the four sands the student estimates 5.3, 7.8, 10.4 and 13.8 cm of
+% NOTE: foot depth and its feet sink 5.2, 8.0, 10.0 and 12.7 cm (an independent check of the estimate in simulation).
+To test whether the adaptation is driven by the terrain estimate, and is not merely a response to the locomotion state, we intervened on the estimate in MPM simulation.
+The robot walks at 0.5\,m/s from rigid ground over three granular layers with bulk densities of 2400, 1800, and 1200\,kg/m$^3$ and internal friction coefficients of 0.8, 0.6, and 0.6, in this order (2\,cm grid and 1.6\,cm particle spacing, as in Comment~\ref{c:r5details}).
+At every control step, we shift the latent variable of the student by the smallest amount for which the decoder returns the terrain estimate that the student produces on one chosen ground, and we keep this setting over the whole bed.
+Fig.~\ref{fig:r-latent-swing} shows the resulting swing height on each ground, that is, the highest point of the swing sole above the sole of the stance foot, averaged over the steps on that ground.
+Each solid line is one trial with the estimate set to the value of the indicated ground, and the dashed line is the mean of five runs in which the policy uses its own estimate.
+With the estimate set to rigid ground, the swing foot is lifted 11.0 to 12.2\,cm above the stance foot on every ground. With the estimate set to the softest layer, it is lifted 13.9 to 24.6\,cm.
+On every ground, each step toward a softer estimate raises the swing height, although the ground under the robot is the same.
+An estimate of hard ground thus produces a low clearance and an estimate of soft ground a high clearance regardless of the actual terrain, so the policy does not merely react to the terrain. Its gait adaptation is determined by the terrain estimate.
+
+\begin{center}
+  \includegraphics[width=0.8\linewidth]{figures/Rebuttal/latent_intervention_swing.pdf}
+  \captionof{figure}{Swing height of the student policy in MPM simulation when its terrain estimate is replaced by the value of the indicated ground.}
+  \label{fig:r-latent-swing}
+\end{center}
+
+% NOTE: the next paragraph is not part of the authors' explanation; it is Fig. 50 of the results page, from the same runs.
+% NOTE: Remove it if not wanted.
+Conversely, the estimate does not follow the gait.
+In the same runs, the gait changes with the estimate given to the policy, but the estimate that the encoder computes from the proprioceptive history stays close to its value in the normal run. Expressed as the foot depth that corresponds to the estimated stiffness, it changes by at most 2.3\,cm on every ground, while the values given to the policy span 1.4 to 10.7\,cm.
+The encoder thus reads the effect of the ground on the robot and not the change of gait.
 }
 
 \review[Gait adaptation, ankle compliance, and energy]{
@@ -648,7 +885,7 @@ A terrain-adaptive locomotion policy that produces adaptive swing foot clearance
 {\label{c:r6run}
 We thank the reviewer for this comment.
 We first clarify the term ``multi-gait''.
-We used it to say that the same framework produces several locomotion behaviors, namely straight and circular walking, running, and jumping; we did not mean an analysis of gait patterns or of transitions between gaits.
+We used it to say that the same framework produces several locomotion behaviors, namely straight and circular walking, running, and jumping. We did not mean an analysis of gait patterns or of transitions between gaits.
 Because the term can be read in the latter sense, we have replaced it.
 The third contribution in Sec.~I now reads:
 
@@ -674,10 +911,8 @@ Minor comments: captions of figures and tables are not in the appropriate form o
 }
 {\label{c:r6caption}
 We thank the reviewer for pointing this out.
-We have revised the captions of all figures and tables to follow the RA-L template.
-% NOTE: candidate edits: shorten the multi-sentence table captions to titles (the template typesets them as a centered
-% NOTE: small-caps title) and move the explanations into the text; remove the space before the colon in the caption of
-% NOTE: Fig. 4 ("From left to right :").
+We have corrected the captions of all figures and tables to follow the RA-L template.
+Figure captions are now labeled ``Fig.~1.'', and table captions are placed above the tables as ``TABLE~I'' followed by the centered caption text.
 }
 
 % ===========================================================================
@@ -747,8 +982,8 @@ In this work, we develop a granular terrain contact model derived entirely from 
 \revision{Our GPU-parallel implementation enables RL training across thousands of environments, and we show that the policies trained with it transfer to MPM simulation and to humanoid hardware.}
 }
 
-\textbf{(b) Relation to standard teacher--student training.}
-We agree that teacher--student training with a terrain latent is an established approach, and we do not claim it as new.
+\textbf{(b) Relation to standard teacher-student training.}
+We agree that teacher-student training with a terrain latent is an established approach, and we do not claim it as new.
 What differs in our method is how the latent is trained and what it represents.
 \begin{itemize}[leftmargin=*]
   \item In the standard approach [6], [29], the terrain encoder is trained only through the policy-gradient loss, so the latent is not tied to any physical quantity.
@@ -757,6 +992,7 @@ What differs in our method is how the latent is trained and what it represents.
     The latent is thereby directed at the property of the medium that determines the contact force, and the estimate can be decoded and inspected during deployment (Figs.~9 and~10).
   \item The student is aligned with the teacher both in latent space and in the decoded stiffness, which encourages it to identify the terrain strength from proprioceptive history.
 \end{itemize}
+The effect of this training on the latent space is measured by the ablation in Comment~\ref{c:r14vae}.
 The contribution is therefore the combination of a physically grounded contact model with a terrain representation that is defined through a parameter of that model.
 We have made this distinction explicit in Sec.~II-C:
 
@@ -781,14 +1017,14 @@ Our comparison in Fig.~5 differs from the data that the model was fitted to in t
   \item \textbf{Materials.} The density and the friction coefficients are randomized across the trials of Fig.~5.
 \end{itemize}
 
-We agree with the reviewer on the remaining point: the model and the reference are both based on a continuum description of the medium, so agreement between them does not replace a comparison with real data.
+We agree with the reviewer on the remaining point. The model and the reference are both based on a continuum description of the medium, so agreement between them does not replace a comparison with real data.
 The real-world evidence in the manuscript is at the level of the complete system, namely the hardware experiments with policies trained with and without the contact model.
 \todo{hardware results}
 The revised text in Sec.~III reads:
 
 \manuscript{
 \ldots obtained by a $3$rd-order polynomial function fitted to plate intrusion experiment data generated via material point method (MPM) simulation.
-\revision{We use the coefficients published in~[13] without modification; no data from the MPM simulations of Sec.~V is used to fit the contact model.}
+\revision{The detailed values of the coefficients can be found in~[13], and the reference MPM data are independent of the MPM simulations in Sec.~V.}
 }
 }
 
@@ -803,7 +1039,77 @@ The revised text in Sec.~III reads:
 4. A minor point but ablation to measure the effect of VAE style encoder training would be helpful to the claims of the paper since much stress in methods have been given to the VAE parts.
 }
 {\label{c:r14vae}
-\todo{response}
+We thank the reviewer for this suggestion.
+We have carried out the ablation. Because of the page limit, we report it in full in this response and summarize its result in Sec.~IV-A.
+
+% NOTE: source: results page, part 2 "Teacher diagnosis". W&B runs licn1agk (with the VAE losses) and vr734ftf
+% NOTE: (without decoder and VAE losses), trained on 3D RFT for 20,000 iterations, one training run each, final checkpoints.
+% NOTE: The teachers of this ablation decode the walking-depth label (the foot sinkage that corresponds to the terrain
+% NOTE: stiffness, 0.8 to 17 cm), not \mediascalingnorm itself as Sec. IV-A describes. "Terrain label" below is that label.
+% NOTE: Decide whether Sec. IV-A is changed to the new label; if it is, name the label here as well.
+\textbf{Setup.}
+We trained a second teacher without the decoder and without the VAE loss $\lossvae$, that is, without its reconstruction and KL terms, so that the terrain encoder is trained only through the PPO loss, as in the standard approach [6], [29].
+The networks, the rewards, the training terrains, and the number of training iterations are the same as for the teacher with the VAE loss.
+Both teachers are evaluated in MPM simulation, which is not the simulator used for training.
+
+\textbf{Effect on the latent space.}
+% NOTE (2026-12-15): the MPM bed of this test is built with random particle offsets and settles 3 to 7 cm (reported by the
+% NOTE: simulation session). On beds at rest the feet do not sink on the three firmer sands. The MPM results of this
+% NOTE: comment are pending until the authors decide whether to rerun on beds at rest.
+Fig.~\ref{fig:r-vae-latent} shows the latent variable of the two teachers at each control step, projected onto its first two principal components (PC1 and PC2), while the robot walks at 0.5\,m/s from rigid ground over four granular layers with bulk densities of 2400, 1800, 1200, and 700\,kg/m$^3$ and internal friction coefficients of 0.8, 0.6, 0.6, and 0.6.
+With the VAE loss, the terrains are ordered along the first principal component of the latent variable, which carries 42\% of its variance.
+Without the VAE loss, the terrains overlap in the plane of the first two principal components.
+Table~\ref{tab:r-vae-ablation} quantifies this difference. A linear classifier on the first two principal components identifies the terrain under the robot with 79\% accuracy with the VAE loss, against 39\% without it, and in the training simulation the first two principal components explain 99\% of the variance of the terrain label, against 68\%.
+In the table, the classification accuracy is measured on held-out segments of this walk, and the mutual information is divided by the entropy of the terrain, so that 1 means that the two components determine the terrain.
+The $R^2$ values are those of a linear fit of the terrain label, on a logarithmic scale, over 512 robots that cover the training range of terrain stiffness, fitted on one half of the robots and evaluated on the other half.
+Without the VAE loss, the terrain information is still present in the latent variable, but it is distributed over many dimensions. From all 64 latent dimensions, the classification accuracy is 92.9\% (99.7\% with the VAE loss).
+
+\begin{center}
+  \includegraphics[width=0.92\linewidth]{figures/Rebuttal/vae_ablation_latent.pdf}
+  \captionof{figure}{Latent variable of the two teachers in MPM simulation, projected onto its first two principal components and colored by the terrain under the robot.}
+  \label{fig:r-vae-latent}
+\end{center}
+
+\begin{center}
+  \captionof{table}{Ablation of the VAE loss in teacher training.}
+  \label{tab:r-vae-ablation}
+  \small
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    & With the & Without decoder \\
+    & VAE loss & and VAE loss \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Latent space}} \\
+    Terrain classification accuracy from PC1 and PC2 (MPM) & 79\% & 39\% \\
+    Terrain classification accuracy from all 64 dimensions (MPM) & 99.7\% & 92.9\% \\
+    Normalized mutual information between terrain and (PC1, PC2) (MPM) & 0.69 & 0.37 \\
+    $R^2$ of the terrain label from PC1 and PC2 (training simulation) & 0.99 & 0.68 \\
+    $R^2$ of the terrain label from all 64 dimensions (training simulation) & 0.998 & 0.969 \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Locomotion in MPM simulation (five terrains, 30 trials per terrain)}} \\
+    Completed trials, lateral and circular walking & 300 of 300 & 300 of 300 \\
+    Lateral velocity (command 0.5\,m/s) & 0.45 to 0.47\,m/s & 0.46 to 0.49\,m/s \\
+    Forward velocity in circular walking (command 0.5\,m/s) & 0.44 to 0.48\,m/s & 0.51 to 0.54\,m/s \\
+    Yaw rate in circular walking (command 1.0\,rad/s) & 0.98 to 1.00\,rad/s & 0.99 to 1.01\,rad/s \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\textbf{Effect on locomotion.}
+Both teachers complete all 300 trials of lateral and circular walking on five granular terrains simulated by MPM, and both track the commanded velocities within 0.06\,m/s and 0.02\,rad/s (Table~\ref{tab:r-vae-ablation}, which lists the lowest and the highest per-terrain mean of each velocity).
+Even with the structured latent space, the VAE loss does not by itself improve the command tracking of the teacher.
+We therefore attribute the benefit of the VAE to the terrain representation and not to the tracking performance of the teacher.
+
+\textbf{Role of the VAE in our method.}
+The VAE gives the method two things that the encoder trained only with the PPO loss does not provide.
+First, the terrain is represented compactly, mainly along one direction of the latent space, instead of being distributed over many dimensions.
+Second, the decoder returns an explicit terrain estimate from the latent variable.
+This estimate enters the representation loss of the student, which aligns the student with the teacher in the decoded quantity as well as in the latent space, and it is the online terrain estimate shown in Figs.~9 and~10, with which the terrain perception of the deployed policy can be inspected.
+We have added the following summary to Sec.~IV-A:
+
+\manuscript{
+\revision{In an ablation without the decoder and the VAE loss, the teacher tracks the commands equally well, but the terrain is no longer the dominant direction of its latent space.}
+}
 }
 
 \end{document}

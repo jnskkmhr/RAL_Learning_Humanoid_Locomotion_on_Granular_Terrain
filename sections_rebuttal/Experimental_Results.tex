@@ -5,8 +5,8 @@ We evaluate the performance of the proposed control system for robust walking an
 
 \subsection{Simulation Evaluation}
 
-We first evaluate the fidelity of our contact model in isolation through a single rigid body intrusion experiment, comparing horizontal travel distance, ground penetration, and ground reaction forces against the material point method (MPM).
-We then examine how the contact model used during training affects the bipedal locomotion policy, evaluating torso stability and tracking accuracy under straight-line and turning walking, as well as robustness to unmodeled payload.
+We \revision{first} examine how the contact model used during training affects the bipedal locomotion policy, evaluating torso stability and tracking accuracy under straight-line and turning walking, as well as robustness to unmodeled payload.
+\revision{We then compare the contact models against the material point method (MPM) in two rigid body intrusion experiments, in terms of contact force, horizontal travel distance, and ground penetration.}
 
 Next, we evaluate our terrain-adaptive policy across basalt, sand, and poppy seed terrain and compare it against policies trained with the rigid and 3D RFT contact models.
 Finally, we analyze the policy's ability to perceive and adapt its behavior during transitions among terrains of varying stiffness.
@@ -19,7 +19,11 @@ handles the robot's whole-body and rigid contact dynamics, while the MPM solver 
 % NOTE: MPM values are from contrib/velocity_mpm on the IsaacLab branch ral26_gm_loco_3.0 (MPM_VOXEL_SIZE = 0.02,
 % NOTE: MPM_PARTICLES_PER_CELL = 1.25 per axis); confirm that they are the settings behind the reported results.
 \revision{The MPM simulation uses a grid cell size of $2$\,cm, an initial particle spacing of $1.6$\,cm, and a time step of $5$\,ms.
-The granular material is cohesionless and is parameterized by its bulk density and internal friction coefficient; the values for each terrain are listed on the project page.}
+The granular material is cohesionless and is parameterized by its bulk density and internal friction coefficient. The values for each terrain are listed on the project page.}
+We treat Newton's MPM simulation as a continuum reference for granular intrusion.
+\revision{We use it as a higher-fidelity, held-out simulation benchmark for the contact models and the trained policies.
+Even with its higher fidelity, MPM has limitations, such as numerical dissipation, an approximate treatment of the free surface, sensitivity to the grid resolution, and the absence of grain-scale effects.
+Therefore, we rely on the hardware experiments in Sec.~\ref{sec:hardware} for our final conclusions.}
 % Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
 % Furthermore, we assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight. 
 %\ye{The two sentences above are a bit too detailed. We can remove them if we need to save space.}
@@ -30,59 +34,6 @@ An episode is considered a failure if the robot violates the base height constra
 The tracking error is measured as the mean absolute error between the commanded and measured base velocity, computed over $10$\,s episodes.
 
 % \textbf{Contact Model Comparative Studies: }
-\textbf{3D RFT best captures three-dimensional granular intrusion dynamics.}
-Next, we analyze the accuracy of our proposed contact model and its contribution to policy learning.
-We first compare the horizontal travel distance and sinkage of a $35$\,kg object, whose mass matches the Unitree G1 robot's, under different contact models.
-The object is initialized at a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s.
-The compared models are (1) IsaacLab's default rigid contact model (\modelrigid), (2) 2D RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), (3) the jammed granular cone models~\cite{choi2023learning, luo2025mild} (\modelconesingle and \modelconemulti), (4) \modelthreedrft~\cite{agarwal2023mechanistic}, and (5) the material point method (\modelmpm)~\cite{daviet2016semi}.
-We randomize the grain density $\density$ and the internal and surface friction coefficients $\intfric, \surffric$ across trials, and compare the resulting distributions of horizontal travel distance and sinkage.
-Simulation results are shown in Fig.~\ref{fig:sim-contact-comparison}.
-We treat Newton's MPM simulation as a continuum reference for granular intrusion.
-\revision{We use it as a higher-fidelity, held-out simulation benchmark for the contact models and the trained policies.
-Even with its higher fidelity, MPM has limitations, such as numerical dissipation, an approximate treatment of the free surface, sensitivity to the grid resolution, and the absence of grain-scale effects.
-Therefore, we rely on the hardware experiments in Sec.~\ref{sec:hardware} for our final conclusions.}
-We aim to evaluate which reduced-order models best reproduce the MPM's intrusion result.
-
-Fig.~\ref{fig:sim-contact-ablation} shows the statistics of the object's horizontal travel distance and sinkage (left) and the ground reaction force (GRF) profiles (right) under different contact models.
-Across the randomized trials, our proposed contact model achieves the closest horizontal travel distance and sinkage to the MPM simulation, while \modeltwodrft and \modelconemulti produce a substantially larger horizontal travel distance.
-\modelconesingle produces excessive slippage, as its single-point contact formulation does not hold for a bipedal robot with a large foot contact area.
-It is therefore omitted from the main results.
-The GRF in the $x$ and $z$ directions produced by our model also match the MPM simulation more closely than those of \modeltwodrft.
-In the lateral direction, \modeltwodrft produces no force response, as its Coulomb-type tangential component acts only along the slip direction within the sagittal plane.
-In contrast, the lateral force response of our model emerges naturally from the 3D RFT formulation rather than from a heuristically designed tangential model. 
-% \ye{instead of showing the result of 2D-RFT, does it make better sense to show the 3D RFT with heuristics for comparison?}
-% \junnosukereply{2D RFT and 3D RFT compute z force in the same way. I guess 3D RFT with heuristic means computing z force with 3D RFT and xy force with heuristics? I still think 2D/3D RFT is confusing and wondering what's the good way to avoid confusion.}
-% \junnosukereply{Renamed 2D RFT to Heuristic RFT}
-% Nonetheless, one discrepancy from MPM remains: both \modelthreedrft and \modeltwodrft exhibit oscillations in the GRF, since the quasi-static assumption makes the contact force respond instantaneously to changes in the intrusion velocity, without the transient damping of the granular media captured by MPM.
-% Notably, the oscillation of \modelthreedrft decays as the object settles, while that of \modeltwodrft persists throughout the episode.
-% \junnosuke{Check sentence.}
-
-\begin{figure}[t]
-    \centering
-    % Left figure
-    \begin{minipage}{1.0\linewidth}
-        \centering
-        \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_ablation_box.pdf}
-    \end{minipage}
-    \caption{
-    Snapshots of a $35$\,kg box projected at $1.0$\,m/s under different contact models.
-    From left to right : \modelthreedrft, \modeltwodrft~\cite{li2013terradynamics}, \modelconesingle~\cite{choi2023learning}, \modelconemulti~\cite{luo2025mild}, and \modelmpm~\cite{daviet2016semi}.
-    }
-    \label{fig:sim-contact-comparison}
-    \vspace{-2mm}
-\end{figure}
-
-\begin{figure}[t]
-    \vspace{1mm}
-    \centering
-    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_comparison_v2.pdf}
-    \caption{
-    Horizontal travel distance and sinkage (left) and ground reaction force (GRF) profiles (right).
-    On the left, each point corresponds to one trial with randomized material density, surface friction, and internal friction coefficients.
-    }
-    \label{fig:sim-contact-ablation}
-    \vspace{-2mm}
-\end{figure}
 
 % \begin{figure}[t]
 %     \centering
@@ -145,8 +96,9 @@ In contrast, the lateral force response of our model emerges naturally from the 
 
 % \textbf{Policy Performance per Contact Model: }
 \textbf{3D RFT facilitate the best RL policy performance.}
-We also evaluate the contribution of each contact model to the RL policy performance of bipedal locomotion.
-For this purpose, we train PPO policies with the contact models mentioned above except \modelconesingle  as it cannot provide stable simulation results to reliably train a policy.
+We \revision{first} evaluate the contribution of each contact model to the RL policy performance of bipedal locomotion.
+The compared models are (1) IsaacLab's default rigid contact model (\modelrigid), (2) 2D RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), (3) the jammed granular cone model with a Coulomb friction model~\cite{choi2023learning, luo2025mild} (\modelconemulti), \revision{and} (4) \modelthreedrft~\cite{agarwal2023mechanistic}.
+For this purpose, we train PPO policies with \revision{these contact models}.
 We then evaluate each policy with MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
 We select three evaluation scenarios, circular walking on flat terrain and rough terrain,  and straight walking on deep sand with a $30$\,cm depth and a low internal friction angle of $20^\circ$.
 We generate rough terrain by initializing the z position of the MPM grid with a sinusoidal function.
@@ -155,6 +107,88 @@ These scenarios are chosen to highlight the performance difference among \modelt
 As shown in Table~\ref{tab:contact-ablation}, \modelthreedrft outperforms the baselines in all three scenarios, and the performance gap is more significant when the robot walks on rough terrain or deep sand.
 This is because \modelthreedrft better captures tangential intrusion dynamics, which is crucial for stabilization in lateral direction.
 While domain randomization helps improve the performance of \modeltwodrft and \modelconemulti policies, it is not sufficient to match the performance of \modelthreedrft under difficult terrain conditions.
+
+\begin{table}[t]
+    \vspace{2mm}
+    \centering
+    \scriptsize
+    % Caption format (Reviewer 6, minor comment): the only caption is the one above the table; nothing is placed below it.
+    \caption{
+    Comparison among vanilla policies trained with different contact models.
+    % : our 3D contact model (\modelthreedrft), \modeltwodrft~\cite{li2013terradynamics}, \modelconemulti~\cite{luo2025mild}, and the rigid contact model (\modelrigid).
+    Policies are evaluated on poppy seed terrain simulated by MPM.
+    % We report success rate (SR), velocity tracking error ($e^v$), and the $L_2$ norms of the torso's roll/pitch angular velocity ($\|\wxy\|_2$) and angular acceleration ($\|\wxydot\|_2$).
+    The highest success rate and lowest errors are highlighted in bold.
+    % N/A indicates that the policy fails to achieve any successful episode; thus, tracking errors are not applicable. (left out: this table has no N/A entry)
+    % The \modelthreedrft policy corresponds to \baselineGM in Table~\ref{tab:mpm-evaluation}.
+    }
+    \begin{minipage}{1.0\linewidth}
+        \centering
+        % \scriptsize
+        % \resizebox{\linewidth}{!}{%
+        \begin{tabular}{c@{\hspace{4pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}}
+            \toprule
+            Task & Name &  $\sr$ & $\dtw$ \\
+            \midrule
+            \multirow{3}{*}{\shortstack{Circular walk\\flat}} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.106}{0.024}$ \\
+            {} & \modeltwodrft & $\valb{100}$ & $\valstd{0.142}{0.026}$  \\
+            % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+            {} & \modelconemulti & $\valb{100}$ & $\valstd{0.173}{0.034}$ \\
+            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
+            % table break
+            \midrule
+            \multirow{3}{*}{\shortstack{Circular walk\\rough}} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.141}{0.047}$ \\
+            {} & \modeltwodrft & $\valb{100}$ & $\valstd{0.216}{0.042}$ \\
+            % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+            {} & \modelconemulti & $\valb{100}$ & $\valstd{0.455}{0.101}$ \\
+            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
+            \midrule
+            \multirow{3}{*}{\shortstack{Walk\\deep sand}} & \modelthreedrft & $\valb{85}$ & $\valstdb{0.133}{0.077}$ \\
+            {} & \modeltwodrft & $3$ & $\valstd{0.492}{0.229}$ \\
+            % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
+            {} & \modelconemulti & $8$ & $\valstd{0.353}{0.048}$ \\
+            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
+            \bottomrule
+        \end{tabular}%
+        % }
+    \end{minipage}
+    \label{tab:contact-ablation}
+    \vspace{-3mm}
+\end{table}
+
+\textbf{\revision{3D RFT intrusion results align more closely with MPM than other contact models.}}
+\revision{To support this explanation, we compare the contact models directly against MPM in two rigid body intrusion experiments (Fig.~\ref{fig:sim-contact-ablation}).}
+% NOTE: numbers are from the results page, Part 5 (version read 2026-12-16). Cube test: Fig. 68, cube 3 (rotated by 45 deg about the
+% NOTE: vertical axis, moved by 5 cm), RMS force difference over all directions relative to the RMS force of MPM. The other cube gives
+% NOTE: 21%, 117% and 63%. The 13% against the published forces is read by eye from Fig. 4 of the cited paper according to the page.
+% NOTE: Dropped box: data of Fig. 63, the 83 trials compared with MPM. Pearson correlation with MPM in travel distance 0.96, 0.53, 0.55
+% NOTE: and in final sinkage 0.98, 0.98, 0.81 (3D-RFT, Heuristic-RFT, cone). 3D-RFT is the closest in final sinkage in 77 of 83 trials
+% NOTE: (93%) and in travel distance in 51 of 83. Left out to save space: median travel difference 1.3, 3.0, 2.6 cm, and the median peak
+% NOTE: vertical force 1416 N against 1411 N on MPM (1616 and 1572 N for the two baselines).
+\revision{First, following the test of~\cite{agarwal2023mechanistic}, a $7.5$\,cm cube buried $27$\,cm deep is moved at $0.1$\,m/s along directions from $75^\circ$ upward to $75^\circ$ downward.
+With $8$ particles per grid cell and a time step of $2$\,ms, MPM reproduces the forces published in~\cite{agarwal2023mechanistic} within $13\%$.
+The force of \modelthreedrft follows that of MPM over all directions (Fig.~\ref{fig:sim-contact-ablation}(a)), with an RMS difference of $14\%$ of the MPM force, against $104\%$ for \modeltwodrft and $61\%$ for \modelconemulti, whose force vanishes once the cube rises.
+Second, we drop} a $35$\,kg object, whose mass matches the Unitree G1 robot's, \revision{from} a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s\revision{, onto grounds with randomized} grain density $\density$ and internal and surface friction coefficients $\intfric, \surffric$\revision{, and compare its} horizontal travel distance and sinkage \revision{with those of MPM on the same ground (Fig.~\ref{fig:sim-contact-ablation}(b)).
+The travel distance of \modelthreedrft correlates with that of MPM with a coefficient of $0.96$, against $0.53$ for \modeltwodrft and $0.55$ for \modelconemulti, and its sinkage is the closest to that of MPM in $93\%$ of the trials.}
+% \ye{instead of showing the result of 2D-RFT, does it make better sense to show the 3D RFT with heuristics for comparison?}
+% \junnosukereply{2D RFT and 3D RFT compute z force in the same way. I guess 3D RFT with heuristic means computing z force with 3D RFT and xy force with heuristics? I still think 2D/3D RFT is confusing and wondering what's the good way to avoid confusion.}
+% \junnosukereply{Renamed 2D RFT to Heuristic RFT}
+% Nonetheless, one discrepancy from MPM remains: both \modelthreedrft and \modeltwodrft exhibit oscillations in the GRF, since the quasi-static assumption makes the contact force respond instantaneously to changes in the intrusion velocity, without the transient damping of the granular media captured by MPM.
+% Notably, the oscillation of \modelthreedrft decays as the object settles, while that of \modeltwodrft persists throughout the episode.
+% \junnosuke{Check sentence.}
+
+\begin{figure}[t]
+    \vspace{1mm}
+    \centering
+    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_comparison_v5.pdf}
+    \caption{
+    \revision{(a) Ground reaction force (GRF) on a buried cube against its direction of motion, where $0^\circ$ is horizontal motion and positive angles are downward. The inset shows the cube in the MPM simulation at the direction marked by the arrow, with the sand colored by its speed.
+    (b) Correlation between the} horizontal travel distance and sinkage \revision{of a dropped box predicted with each contact model and the MPM reference.}
+    Each point corresponds to one trial with randomized material density, surface friction, and internal friction coefficients.
+    }
+    \label{fig:sim-contact-ablation}
+    \vspace{-2mm}
+\end{figure}
 
 % \begin{table}[t]
 %     \centering
@@ -241,52 +275,6 @@ While domain randomization helps improve the performance of \modeltwodrft and \m
 %     % \vspace{-3mm}
 %     \label{tab:contact-ablation}
 % \end{table}
-
-\begin{table}[t]
-    \vspace{2mm}
-    \centering
-    \scriptsize
-    \caption{
-    Comparison among vanilla policies trained with different contact models.
-    % : our 3D contact model (\modelthreedrft), \modeltwodrft~\cite{li2013terradynamics}, \modelconemulti~\cite{luo2025mild}, and the rigid contact model (\modelrigid).
-    Policies are evaluated on poppy seed terrain simulated by MPM.
-    % We report success rate (SR), velocity tracking error ($e^v$), and the $L_2$ norms of the torso's roll/pitch angular velocity ($\|\wxy\|_2$) and angular acceleration ($\|\wxydot\|_2$).
-    The highest success rate and lowest errors are highlighted in bold.
-    N/A indicates that the policy fails to achieve any successful episode; thus, tracking errors are not applicable.
-    % The \modelthreedrft policy corresponds to \baselineGM in Table~\ref{tab:mpm-evaluation}.
-    }
-    \begin{minipage}{1.0\linewidth}
-        \centering
-        % \scriptsize
-        % \resizebox{\linewidth}{!}{%
-        \begin{tabular}{c@{\hspace{4pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}c@{\hspace{3pt}}}
-            \toprule
-            Task & Name &  $\sr$ & $\dtw$ \\
-            \midrule
-            \multirow{3}{*}{\shortstack{Circular walk\\flat}} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.106}{0.024}$ \\
-            {} & \modeltwodrft & $\valb{100}$ & $\valstd{0.142}{0.026}$  \\
-            % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-            {} & \modelconemulti & $\valb{100}$ & $\valstd{0.173}{0.034}$ \\
-            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
-            % table break
-            \midrule
-            \multirow{3}{*}{\shortstack{Circular walk\\rough}} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.141}{0.047}$ \\
-            {} & \modeltwodrft & $\valb{100}$ & $\valstd{0.216}{0.042}$ \\
-            % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-            {} & \modelconemulti & $\valb{100}$ & $\valstd{0.455}{0.101}$ \\
-            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
-            \midrule
-            \multirow{3}{*}{\shortstack{Walk\\deep sand}} & \modelthreedrft & $\valb{85}$ & $\valstdb{0.133}{0.077}$ \\
-            {} & \modeltwodrft & $3$ & $\valstd{0.492}{0.229}$ \\
-            % {} & \modelconesingle~\cite{choi2023learning} & $0$ & N/A & N/A & N/A \\
-            {} & \modelconemulti & $8$ & $\valstd{0.353}{0.048}$ \\
-            % {} & \modelrigid & N/A & N/A & N/A & N/A \\
-            \bottomrule
-        \end{tabular}%
-        % }
-    \end{minipage}
-    \label{tab:contact-ablation}
-\end{table}
 
 % \begin{figure}[t]
 %     % \vspace{-5mm}
@@ -377,6 +365,7 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
 \begin{table}[t]
     \centering
     \scriptsize
+    % Caption format (Reviewer 6, minor comment): the only caption is the one above the table; nothing is placed below it.
     \caption{
     Results of per-terrain evaluation with MPM simulation.
     We report success rate (SR), velocity tracking error ($e^v$), and yaw tracking error ($e^{\theta}$).
@@ -409,6 +398,7 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
     \vspace{-2mm}
 \end{table}
 
+% Ablation of the VAE loss (Reviewer 14, Comment 26).
 \textbf{3D RFT enables dynamic jumping on sand.}
 Beyond bipedal walking, our method is applicable to dynamic jumping motion.
 To this end, we train a jumping controller based on imitation RL and assistive wrench from ZEST~\cite{sleiman2026zest} using the \modelthreedrft contact model.

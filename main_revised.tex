@@ -38,7 +38,12 @@
 \usepackage[english]{babel}
 \usepackage[colorlinks,linkcolor=black,citecolor=black,urlcolor=black,bookmarks=false,hypertexnames=true]{hyperref} 
 % \usepackage[textsize=tiny]{todonotes}
-\usepackage[font=footnotesize,skip=4pt]{caption}
+% Caption format (Reviewer 6, minor comment): the caption package replaced the IEEEtran caption format
+% ("Figure 2:", "Table I:"), and babel resets \figurename and \tablename at \begin{document}.
+% Without the caption package IEEEtran typesets "Fig. 2." and "TABLE I" with a centered small-caps title.
+% \usepackage[font=footnotesize,skip=4pt]{caption}
+\addto\captionsenglish{\def\figurename{Fig.}\def\tablename{TABLE}}
+\setlength{\abovecaptionskip}{4pt}
 \usepackage{etoolbox}
 \usepackage{soul}
 \apptocmd{\thebibliography}{\scriptsize}{}{}
@@ -127,6 +132,10 @@
 % ---------------------------------------------------------------------------
 \renewcommand{\revision}[1]{\textcolor{blue}{#1}}
 % \renewcommand{\revision}[1]{#1}
+% The cone baseline of Choi et al. and Luo et al. (cone model for the normal force, Coulomb friction for the tangential
+% force) is called Cone in the revision (Cone-RFT-Multi in the submission, whose
+% text in section/ keeps the old name). Cone-RFT-Single is no longer part of the paper.
+\renewcommand{\modelconemulti}{Cone\xspace}
 
 \begin{abstract}
 % Humanoid locomotion on granular terrain remains a significant challenge due to its complex foot-terrain interaction dynamics that are difficult to model.

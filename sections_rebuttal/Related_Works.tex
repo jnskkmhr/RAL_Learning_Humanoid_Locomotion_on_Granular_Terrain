@@ -1,13 +1,10 @@
 \section{Related Work}
 
 \subsection{Granular Contact Modeling}
-Accurately modeling robot-foot-terrain interaction on granular media remains an open problem.
 Mainstream rigid-body simulators~\cite{mujoco_warp, mittal2025isaac} assume non-penetrating contact, which fails to capture severe sinkage and slippage caused by granular terrain.
-Particle-based methods such as the discrete element method (DEM)~\cite{zhang2024chrono} explicitly model inter-grain interactions and offer high simulation fidelity.
-However, their computational cost prohibits use in online control or policy training, restricting them to small-scale offline analysis.
-Continuum-based methods such as the material point method (MPM)~\cite{daviet2016semi} offer improved efficiency by discretizing the material on a spatial grid. 
+Particle-based methods such as DEM~\cite{zhang2024chrono} \revision{and continuum-based methods such as MPM}~\cite{daviet2016semi} offer high simulation fidelity\revision{, but they are}
 %\revision{Nevertheless, precise contact modeling, which is crucial for large-terrain simulation, necessitates fine-grained resolution, rendering MPM impractical for integration into a learning pipeline. \ye{I thought the problem for MPM is from the high computation burden rather than the resolution, isn't it?}}
-Nevertheless, it still solves contact forces on a high-resolution spatial grid, which is computationally burdensome to scale for larger terrains and thousands of parallel simulations necessary for RL training.
+computationally burdensome to scale for larger terrains and thousands of parallel simulations necessary for RL training.
 To reduce computational cost, a variety of simplified contact models have been proposed, including spring-damper compliant models~\cite{leesoft}, linear viscoelastic models~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}.
 However, they oversimplify the fluidic nature of granular mechanics and poorly align with real-world granular behavior.
 In this work, we propose to incorporate Resistive force theory (RFT)~\cite{li2013terradynamics, agarwal2021surprising, treers2021granular, agarwal2023mechanistic} into the granular media contact model.
@@ -23,19 +20,13 @@ Since RFT retains an analytical structure with parameters fit from intrusion exp
 % \junnosuke{In our work, we leverage RFT to simulate granular terrain to retain accuracy and high computational efficiency for policy training.}
 
 \subsection{Legged Locomotion on Deformable Surface}
-The robotics community has explored model-based and learning-based approaches to legged locomotion on granular terrain.
-Model-based approaches incorporate granular contact models either as gait and contact force constraints or as system dynamics in trajectory optimization (TO)~\cite{xiong2017stability,gosyne2018bipedial,hubicki2016tractable,chang2020learning}.
-For example, a few works define moment constraints by estimating the stability region of a linear inverted pendulum and imposing it in hybrid zero dynamics optimization~\cite{xiong2017stability}, while others synthesize stable gaits via zero moment point methods~\cite{gosyne2018bipedial}.
-Other approaches embed terrain dynamics into TO, such as incorporating a terrain model into hopper dynamics for impulsive jumping on granular media~\cite{hubicki2016tractable} or learning ground reaction forces online via Gaussian processes~\cite{chang2020learning}.
+Model-based approaches incorporate granular contact models either as gait and contact force constraints~\cite{xiong2017stability, gosyne2018bipedial} or as system dynamics in trajectory optimization~\cite{hubicki2016tractable, chang2020learning}.
 Despite recent progress on locomotion over mud~\cite{godon2025mud} and dry sand~\cite{chen2025sand}, model-based methods generally suffer from model mismatch and remain primarily validated on low-dimensional robots in simplified laboratory settings.
 
 Learning-based methods, particularly reinforcement learning (RL), offer a promising alternative.
-A representative approach relies on domain randomization and privileged learning without explicitly modeling intricate terrain dynamics~\cite{miki2022learning, lee2020challenging, radosavovic2024real, wu2025learn}. 
-These methods have demonstrated robust locomotion across natural terrain.
-Fundamentally, these methods mitigate the model mismatch between a rigid contact model and granular terrain through exhaustive domain randomization, rather than principled deformable contact modeling.
-To explicitly model granular contact dynamics, recent work incorporates granular media dynamics into the simulation pipeline during policy training.
-Previous works utilize quasistatic RFT~\cite{li2013terradynamics} or a jammed granular cone model~\cite{choi2023learning} to describe granular intrusion dynamics in the normal direction for quadrupedal locomotion, and a similar approach applies to bipedal locomotion on a soft mattress~\cite{luo2025mild}.
-However, these methods rely on a normal force model and supplement it with heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics. 
+A representative approach relies on domain randomization and privileged learning without explicitly modeling intricate terrain dynamics~\cite{miki2022learning, lee2020challenging, radosavovic2024real, wu2025learn}.
+To explicitly model granular contact dynamics, previous works utilize quasistatic RFT~\cite{li2013terradynamics} or a jammed granular cone model~\cite{choi2023learning} to describe granular intrusion dynamics in the normal direction for quadrupedal locomotion, and a similar approach applies to bipedal locomotion on a soft mattress~\cite{luo2025mild}.
+However, these methods supplement a normal force model with heuristic components such as Coulomb friction and spring-damper models for tangential forces, introducing ad-hoc design choices not grounded in granular contact physics. 
 %\ye{I feel the statements above have already been covered by the last part of the previous paragraph, where you also discussed the reference [10].  So maybe for the previous paragraph, you don't discuss much the legged locomotion work on granular media, and simply end that paragraph with the RFT method is a nice method (don't discuss the 2D or 3D version). Then save your statement here to discuss all these details.}
 % NOTE: Brown et al. (Reviewer 14, comment 1a): that the paper integrates 3D RFT into MuJoCo is taken from the reviewer; that it
 % NOTE: explores neither parallel simulation for learning nor policy evaluation is the authors' statement. Confirm both against arXiv:2606.19504.
