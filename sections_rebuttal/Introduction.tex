@@ -124,7 +124,7 @@ In this work, we implement GPU-accelerated 3D RFT to train humanoid locomotion p
 \revision{However, 3D RFT comes with its own limitations.
 It assumes quasistatic, low-speed intrusion and neglects velocity-dependent and added-mass effects (Sec.~\ref{sec:contact}).
 Whether a policy trained under these assumptions can still achieve agile locomotion on real granular terrain remains largely unexplored.
-The focus of this work is therefore not to evaluate the physical accuracy of the contact model, but to take a first step toward incorporating a physics-grounded granular contact model into agile humanoid locomotion.}
+The focus of this work is therefore not to re-evaluate the physical accuracy of the contact model, which prior work has verified for quasistatic intrusion, but to take a first step toward incorporating a physics-grounded granular contact model into agile humanoid locomotion.}
 
 \revision{Beyond agility, the adaptivity of the policy to changes in terrain material is essential for reliable autonomy, as real-world granular materials vary widely in mechanical properties.}
 Since terrain properties such as stiffness are not directly observable, we train the policy via teacher-student reinforcement learning with a learned terrain encoder.
@@ -135,7 +135,7 @@ The teacher is then distilled into a deployable student policy that infers the t
 % To the best of our knowledge, this is the first study of dynamic multi-gait humanoid locomotion, including running and jumping, on granular terrain.
 In summary, our key contributions are:
 \begin{itemize}
-\item \revision{A GPU-parallel implementation of a three-dimensional granular contact model based on 3D RFT that enables RL training of humanoid locomotion at scale, and its evaluation against reduced-order contact models and MPM.}
+\item \revision{A GPU-parallel implementation of 3D RFT that enables RL training of humanoid locomotion in thousands of parallel environments, and a comparison of the policies trained with it against policies trained with other reduced-order contact models.}
 % "and gait frequency" removed from the next item (Reviewer 6, experiments comment 3): no result in the paper shows it.
 \item A terrain-adaptive locomotion policy that produces adaptive swing foot clearance under changing terrain stiffness.
 \item Demonstration of \revision{diverse} dynamic humanoid locomotion \revision{behaviors}, including circular walking \revision{and} running over simulation and real-world granular terrain\revision{, and jumping in simulation}.

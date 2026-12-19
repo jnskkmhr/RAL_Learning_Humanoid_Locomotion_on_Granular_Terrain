@@ -153,8 +153,13 @@ Dear Editors and Reviewers,
 We thank the editor and all reviewers for the time they spent reviewing our paper and for their constructive feedback. We have carefully revised the manuscript to address the reviewers' concerns. Changes are marked in \textcolor{blue}{blue} in the revised manuscript. In particular, we have made major revisions in the following aspects:
 
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{\todo{headline of major change 1}.}
-    \todo{two or three sentences on what was added or changed, where it is in the revised manuscript, and what it shows.}
+  \item \textbf{Scope and contribution.}
+    % NOTE: confirm against Ref. [13] that 3D RFT was verified against physical intrusion experiments (and not only against
+    % NOTE: DEM or continuum simulation) before this sentence is sent.
+    We have revised the introduction to improve the clarity of the scope of the paper.
+    3D RFT is an existing force model whose predictions have been verified against intrusion experiments in the literature.
+    Our contribution is to bring this model into large-scale RL training and to show that the resulting policies achieve agile humanoid locomotion on real granular terrain.
+    The paper does not re-evaluate the physical accuracy of the model, and the first contribution is reworded accordingly.
   \item \textbf{\todo{headline of major change 2}.}
     \todo{summary.}
   \item \textbf{\todo{headline of major change 3}.}
@@ -234,7 +239,7 @@ The validity of the quasistatic assumption during running and jumping is address
 Reviewer 6: The reviewer's main concerns are the lack of validation of the 3D-RFT model against real-world force measurements and the limited hardware comparisons with other contact models. The reviewer also questions the accuracy of the predicted contact forces, the validity of the quasistatic assumption during running and jumping, and the lack of independent validation of the estimated terrain stiffness. More quantitative hardware results are requested to support the claims regarding gait adaptation, ankle compliance, and energy consumption.
 }
 {\label{c:ed3}
-Validation against real-world force measurements is addressed in Comment~\ref{c:r6force}, and the hardware comparison with other contact models in Comment~\ref{c:r6hw}.
+Validation against real-world force measurements is addressed in Comment~\ref{c:r6force}, where we point to the experimental validation of the model in the literature and state the scope of the paper, and the hardware comparison with other contact models in Comment~\ref{c:r6hw}.
 The accuracy of the predicted contact forces is discussed in Comments~\ref{c:r6cone} and~\ref{c:r6grf}, the quasistatic assumption in Comment~\ref{c:r6quasi}, and the estimated terrain stiffness in Comment~\ref{c:r6stiff}.
 The additional quantitative hardware results on gait adaptation, ankle compliance, and energy consumption are given in Comments~\ref{c:r6gait} and~\ref{c:r6run}.
 }
@@ -246,7 +251,7 @@ Please see the detailed comments of the reviewers.
 }
 {\label{c:ed4}
 The novelty with respect to existing 3D-RFT implementations and teacher-student approaches is clarified in Comment~\ref{c:r14novelty}.
-The concern that the RFT model is fitted to MPM data and then validated against MPM is addressed in Comment~\ref{c:r14fit}.
+The concern that the RFT model is fitted to MPM data and then validated against MPM is addressed in Comment~\ref{c:r14fit}, together with the validation against real-world data in the literature.
 The hardware comparison with other RFT-based policies and the experimental statistics are given in Comment~\ref{c:r14hw}, and the ablation of the VAE-based encoder in Comment~\ref{c:r14vae}.
 }
 
@@ -333,7 +338,17 @@ We rolled out the jumping policy in MPM simulation and on 3D-RFT terrain with th
 % NOTE: checked these on the page yet. The old statements (overestimation of 34 to 82 percent at landing, shorter
 % NOTE: travel and zero horizontal force on MPM) must not be used. Fig. R1 shows the settling bed and has to be
 % NOTE: redrawn. The old text is kept below as comments.
-\todo{sim results: jump comparison on an MPM bed at rest, and a new Fig.~R1}
+% NOTE (2026-12-17): numbers below are from the results page, Part 5, last section (Fig. 80, version 1797493907-59d1),
+% NOTE: MPM bed at rest, two runs per material. Landing peak MPM 2128, 1766, 1849 N and 1969, 1657, 1831 N. Forward travel
+% NOTE: MPM 1.18, 1.27, 1.66 m and 1.34, 1.22, 1.67 m. 3D-RFT values are the single runs of Part 4.
+% NOTE: Not available on the bed at rest: push-off peak, flight time, sole depth, timing of the peak, force time series.
+% NOTE: Fig. R1 therefore still shows the MPM bed that settles (MPM landing peak of 1029 to 1196 N) and does not match
+% NOTE: this text. Redraw it when the time series of the bed at rest is available, or remove it.
+% NOTE: The macro-inertial number uses the sole speed of the Part 4 runs (1.82 to 2.02 m/s).
+At landing, the soles reach the ground at about 2\,m/s, and the macro-inertial number of Ref.~[13] is 0.07 to 0.10.
+The peak vertical GRF at landing is 1657 to 2128\,N in MPM over two runs per material and 1556 to 1879\,N with 3D-RFT, so 3D-RFT is between 27\% lower and 13\% higher than MPM.
+The jump travels 1.2 to 1.7\,m forward in MPM and 0.9 to 1.3\,m on 3D-RFT terrain, with a mean horizontal push-off force of 78 to 91\,N against 44 to 61\,N.
+3D-RFT thus reproduces the landing force of the jump within about 30\% and gives a lower horizontal push-off force, which results in a shorter jump.
 % During push-off, the two models agree in the vertical direction. The peak vertical GRF is 877 to 909\,N in MPM and 830 to 857\,N with 3D-RFT (the robot weighs 327\,N), a difference of at most 7\%, and the flight time is 0.43\,s against 0.47 to 0.48\,s.
 % NOTE (2026-12-15): confirmed by the simulation session, the jump MPM bed (4 x 2 x 0.3 m, particle offsets of 5 cm,
 % NOTE: 20 mm contact margin) settles like the walking beds. The MPM numbers of this paragraph after take-off (landing
@@ -539,20 +554,21 @@ Therefore, we rely on the hardware experiments in Sec.~V-B for our final conclus
 }
 {\label{c:r6force}
 We thank the reviewer for raising this point.
-We chose a simulation reference for Fig.~5 for three reasons.
+The verification of the physics model against real force measurements is not a contribution of this work, as it has been carried out in the literature.
+% NOTE: confirm against Ref. [13] that 3D RFT was verified against physical intrusion experiments (and not only against
+% NOTE: DEM or continuum simulation) before this sentence is sent.
+The planar RFT was established from direct force measurements on plates intruding into granular media~[11], and 3D RFT was verified against intrusion experiments of bodies with arbitrary shapes and motions~[13].
+We use the published coefficients of Ref.~[13].
+We now state the scope of the paper in Sec.~I:
 
-First, Fig.~5 asks how well each reduced-order model reproduces the coupled motion of a free body with the mass of the robot, namely its horizontal travel, its sinkage, and the reaction forces, over a range of material parameters.
-A simulation reference lets us vary the density and the internal and surface friction independently and repeat the same initial condition for every model, which is difficult in a physical test bed.
+\manuscript{
+\revision{The focus of this work is therefore not to re-evaluate the physical accuracy of the contact model, which prior work has verified for quasistatic intrusion, but to take a first step toward incorporating a physics-grounded granular contact model into agile humanoid locomotion.}
+}
 
-Second, the force law is not our contribution.
-3D-RFT was derived and validated in Ref.~[13], and the two-dimensional RFT that it generalizes was established from direct force measurements on intruding plates [11].
-Our contribution is the integration of this model into large-scale RL simulation and its use for humanoid locomotion.
-
-Third, the Unitree G1 has no force sensors in its feet, so the ground reaction force cannot be measured directly during locomotion.
-The hardware evidence that we can provide for the complete system is the locomotion performance of policies trained with each contact model.
-
-We agree that a direct comparison with measured forces would be more convincing.
-\todo{hardware results}
+The comparison with MPM in Sec.~V-A has a different purpose.
+It supports the comparison of trained policies by showing how the contact models differ on a body with the mass of the robot.
+A simulation reference lets us vary the density and the friction coefficients independently and repeat the same initial condition for every model, which is difficult in a physical test bed.
+For the complete system, the Unitree G1 has no force sensors in its feet, so the hardware evidence that we provide is the locomotion performance of the trained policies.
 }
 
 \review[Cone-RFT-Multi results in Fig. 5]{
@@ -581,6 +597,15 @@ We have rerun the experiment in our current simulation pipeline with the same ga
 Every model sees the same randomized grounds, and 83 MPM trials enter the comparison.
 With the matched gain, the travel distance of \modelconemulti and \modeltwodrft differs from that of MPM on the same ground by a median of 2.6\,cm and 3.0\,cm, against 1.3\,cm for \modelthreedrft.
 \modelthreedrft is the closest of the reduced-order models in travel distance in 51 of the 83 trials and in sinkage in 61.
+The result of the rerun is the new contact model figure of Sec.~V-A, reproduced in Fig.~\ref{fig:r-contact}, where panel (b) shows the travel distance and sinkage of each model against MPM.
+
+% NOTE: this is the figure of the revised paper (figures/Results/simulation/contact_model_comparison_v5.pdf). It calls the
+% NOTE: cone baseline "Cone", while this response still prints Cone-RFT-Multi.
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{figures/Results/simulation/contact_model_comparison_v5.pdf}
+  \captionof{figure}{Comparison of the contact models with MPM in the buried cube test (a) and the dropped box test (b).}
+  \label{fig:r-contact}
+\end{center}
 
 \textbf{Resistance moment.}
 The expectation of the reviewer holds for the moment.
@@ -861,6 +886,19 @@ An estimate of hard ground thus produces a low clearance and an estimate of soft
 Conversely, the estimate does not follow the gait.
 In the same runs, the gait changes with the estimate given to the policy, but the estimate that the encoder computes from the proprioceptive history stays close to its value in the normal run. Expressed as the foot depth that corresponds to the estimated stiffness, it changes by at most 2.3\,cm on every ground, while the values given to the policy span 1.4 to 10.7\,cm.
 The encoder thus reads the effect of the ground on the robot and not the change of gait.
+
+% NOTE (2026-12-18): drafted from the two hardware bags of 2026-09-01 (15:05 and 15:08), not yet reviewed by the authors.
+% NOTE: 0.5 m/s command, firm ground, soft sand pile, firm ground. The first bag matches the "Ours" trace of the hardware
+% NOTE: transition figure. That the second bag is a repeat with the same policy is an assumption, confirm it.
+% NOTE: Estimate on firm ground 0.97 in both runs (mean over strides), minimum on the pile 0.30 and 0.27.
+% NOTE: Power = sum over the 12 leg joints of |torque x velocity|, torque from motor currents, 0.7 s moving average. It
+% NOTE: exceeds 1.5 times its firm-ground level 0.6 s and 1.0 s before the estimate falls below 0.8.
+\textbf{Consistency on hardware.}
+The estimate is a parameter of the contact model and not a measured material property, so we evaluate it by its consistency and not by its absolute value.
+In two hardware runs of the terrain transition experiment (Fig.~10), the estimate is 0.97 on the firm ground in both runs, drops to 0.3 on the soft sand pile, and returns to 1.0 when the robot leaves the pile.
+It also agrees with a signal that is measured independently of the encoder.
+The mechanical power of the leg joints, computed from the measured motor currents and joint velocities, rises by 54 to 67\% on the same strides (Table~\ref{tab:r-hw-gait}), and the estimate drops 0.6 to 1.0\,s after this rise.
+The estimate thus orders the terrains by their softness repeatably, which is the property that the policy relies on.
 }
 
 \review[Gait adaptation, ankle compliance, and energy]{
@@ -876,7 +914,40 @@ The second contribution in Sec.~I now reads:
 A terrain-adaptive locomotion policy that produces adaptive swing foot clearance under changing terrain stiffness.
 }
 
-\todo{hardware results}
+% NOTE (2026-12-18): drafted from the two hardware bags of 2026-09-01, not yet reviewed by the authors (see the notes in
+% NOTE: the response on the independent validation of the estimated stiffness). Strides at a command of 0.5 m/s, split
+% NOTE: at foot lift-off from the contact estimate. Firm ground: 94 and 83 strides, sand pile: 13 and 15 strides.
+% NOTE: Standard deviations over strides, firm / pile. Run 1: stride period 0.05 / 0.04 s, swing height 0.9 / 1.0 cm,
+% NOTE: ankle range 4.7 / 6.1 deg, ankle torque 6 / 10 Nm, power 19 / 36 W. Run 2: 0.04 / 0.07 s, 0.8 / 1.0 cm,
+% NOTE: 4.7 / 7.5 deg, 5 / 8 Nm, 14 / 46 W. Swing height = highest point of the swing foot above the stance foot.
+% NOTE: The response does not yet answer the second half of the comment (ankle torque figure at 1.5 m/s). No data of
+% NOTE: those runs is available, so the proposal is to reword that paragraph of Sec. V to the lower peak torque only.
+\textbf{Gait characteristics under an identical velocity command.}
+We analyzed the recorded hardware data of the terrain transition experiment (Fig.~10), in which the robot walks at a commanded velocity of 0.5\,m/s from firm ground over a soft sand pile and back, in two runs.
+Table~\ref{tab:r-hw-gait} compares the gait on the two terrains.
+On the sand pile, the stride period shortens by 13 to 16\%, the peak ankle pitch torque rises by about 40\%, and the mechanical power of the leg joints rises by 54 to 67\%.
+The range of the ankle pitch motion and the swing height change by less than their variation from stride to stride.
+The policy therefore keeps the motion of the foot on the soft terrain and pays for it with a higher step rate and a higher joint power.
+
+\begin{center}
+  \captionof{table}{Gait on firm ground and on the sand pile in two hardware runs at a commanded velocity of 0.5\,m/s, mean over strides.}
+  \label{tab:r-hw-gait}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Run 1} & \multicolumn{2}{c}{Run 2} \\
+    & Firm & Sand pile & Firm & Sand pile \\
+    \midrule
+    Estimated terrain stiffness & 0.97 & 0.68 & 0.97 & 0.84 \\
+    Stride period (s) & 0.67 & 0.58 & 0.68 & 0.57 \\
+    Swing time (s) & 0.33 & 0.27 & 0.33 & 0.27 \\
+    Swing height above the stance foot (cm) & 7.4 & 8.0 & 7.4 & 7.6 \\
+    Range of ankle pitch motion (deg) & 21.7 & 22.3 & 22.1 & 20.6 \\
+    Peak ankle pitch torque in the stance phase (Nm) & 31 & 44 & 30 & 44 \\
+    Mechanical power of the leg joints (W) & 94 & 158 & 91 & 141 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
 }
 
 \review[Quantitative running results and hardware jumping]{
@@ -965,13 +1036,13 @@ It consists of the following.
 \begin{itemize}[leftmargin=*]
   \item \textbf{Scale.} Our model is implemented in NVIDIA Warp and runs on the GPU inside IsaacLab, with 4096 environments in parallel, so that it can be used for RL training.
   \item \textbf{Use.} We train whole-body humanoid locomotion policies with it and deploy them on a 35\,kg humanoid, walking and running at up to 2.5\,m/s on three real granular terrains.
-  \item \textbf{Evaluation.} We compare 3D-RFT with three other reduced-order models and with MPM, both at the level of forces (Fig.~5) and at the level of the policies trained with each model (Table~I).
+  \item \textbf{Evaluation.} We compare the policies trained with 3D-RFT against policies trained with other reduced-order contact models in MPM simulation (Table~I), and we support this comparison with two intrusion tests against MPM (Sec.~V-A).
   \item \textbf{Terrain awareness.} The scaling coefficient of the contact model is the quantity that the terrain encoder learns to estimate, which links the contact model to the adaptive policy.
 \end{itemize}
 The first contribution in Sec.~I now reads:
 
 \manuscript{
-\revision{A GPU-parallel implementation of a three-dimensional granular contact model based on 3D RFT that enables RL training of humanoid locomotion at scale, and its evaluation against reduced-order contact models and MPM.}
+\revision{A GPU-parallel implementation of 3D RFT that enables RL training of humanoid locomotion in thousands of parallel environments, and a comparison of the policies trained with it against policies trained with other reduced-order contact models.}
 }
 
 In Sec.~II-B, we have added:
@@ -1006,7 +1077,6 @@ Unlike prior works, \revision{in which the latent is shaped only by the policy o
 }
 {\label{c:r14fit}
 We thank the reviewer for this comment and have clarified the point in Sec.~III and Sec.~V-A.
-
 The coefficients of the 3D-RFT model were fitted by the authors of Ref.~[13], not by us, and we use their published coefficients without modification.
 None of our MPM data is used to fit or tune the contact model.
 Our comparison in Fig.~5 differs from the data that the model was fitted to in three respects.
@@ -1017,14 +1087,24 @@ Our comparison in Fig.~5 differs from the data that the model was fitted to in t
   \item \textbf{Materials.} The density and the friction coefficients are randomized across the trials of Fig.~5.
 \end{itemize}
 
-We agree with the reviewer on the remaining point. The model and the reference are both based on a continuum description of the medium, so agreement between them does not replace a comparison with real data.
-The real-world evidence in the manuscript is at the level of the complete system, namely the hardware experiments with policies trained with and without the contact model.
-\todo{hardware results}
+Regarding real-world data, the comparison with measured forces exists in the literature.
+% NOTE: confirm against Ref. [13] that 3D RFT was verified against physical intrusion experiments (and not only against
+% NOTE: DEM or continuum simulation) before this sentence is sent.
+The planar RFT was established from force measurements~[11], and 3D RFT was verified against intrusion experiments~[13].
+Our comparison with MPM does not replace this validation and is not meant to.
+Its purpose is to compare the contact models under the conditions of our policy evaluation.
+The real-world evidence that we add is at the level of the complete system, namely the hardware experiments with the trained policies.
 The revised text in Sec.~III reads:
 
 \manuscript{
 \ldots obtained by a $3$rd-order polynomial function fitted to plate intrusion experiment data generated via material point method (MPM) simulation.
 \revision{The detailed values of the coefficients can be found in~[13], and the reference MPM data are independent of the MPM simulations in Sec.~V.}
+}
+
+The scope of the paper is now stated in Sec.~I:
+
+\manuscript{
+\revision{The focus of this work is therefore not to re-evaluate the physical accuracy of the contact model, which prior work has verified for quasistatic intrusion, but to take a first step toward incorporating a physics-grounded granular contact model into agile humanoid locomotion.}
 }
 }
 
