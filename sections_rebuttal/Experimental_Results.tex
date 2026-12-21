@@ -438,7 +438,7 @@ The policy outputs joint position targets at $50$\,Hz, which are sent to the rob
 We test the policy on three types of granular terrain, namely basalt, a beach volleyball court, and a beach, as illustrated in Fig.~\ref{fig:hardware-results}.
 As in simulation, we use success rate, velocity tracking error, and yaw tracking error as metrics.
 We consider an episode a failure if the robot fails to maintain upright posture and requires human intervention.
-\revision{Each policy is tested in one trial per terrain and commanded velocity.}
+\revision{Each policy is tested in one trial per terrain and commanded velocity, in which the robot traverses the terrain once in each direction.}
 
 %\ye{if space allows, I would suggest replacing this short title phrase of each paragraph by a full sentence to highlight the key message of the test. You can check REFINE-DP paper by Zhaoyuan.}
 %\junnosukereply{See updated version.}

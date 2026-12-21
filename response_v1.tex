@@ -1256,15 +1256,17 @@ Cone had the smallest foot yaw, and \modelthreedrft had 32\% higher swing cleara
 
 \textbf{Number of trials, success criterion, and success rate.}
 % NOTE (2026-12-21): from the first author: one trial per condition in Fig. 6(a) and (b), and the success metric is the one used in Fig. 6.
+% NOTE (2026-12-21): "once in each direction" for the velocity tracking trials is from the first author (walk forward and back). Confirm the wording.
 The velocity tracking experiment of Fig.~6(a) and (b) has one trial per policy, terrain, and commanded velocity.
+Each trial covers a symmetric pair of passes, in which the robot traverses the terrain once in each direction, so a trial does not reflect a single favorable pass.
 A trial is a failure if the robot does not stay upright and needs human intervention, and a failed trial appears as a missing point in Fig.~6(a) and (b).
 With one trial per condition, we report the success or failure of each condition instead of a success rate.
-For the new lateral walking comparison, each policy was recorded in one run with one pass per direction, and the statistics of Fig.~6(c) are taken over 18 to 24 windows and 135 to 186 stance phases per policy.
+The new lateral walking comparison follows the same principle, with one pass to the left and one to the right per policy, and the statistics of Fig.~6(c) are taken over 18 to 24 windows and 135 to 186 stance phases per policy.
 We now state the number of trials in Sec.~V-B:
 
 \manuscript{
 We consider an episode a failure if the robot fails to maintain upright posture and requires human intervention.
-\revision{Each policy is tested in one trial per terrain and commanded velocity.}
+\revision{Each policy is tested in one trial per terrain and commanded velocity, in which the robot traverses the terrain once in each direction.}
 }
 }
 
