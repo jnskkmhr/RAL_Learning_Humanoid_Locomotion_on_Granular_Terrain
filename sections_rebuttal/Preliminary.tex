@@ -59,7 +59,7 @@ where the characteristic angles $( \beta, \gamma, \psi )$ are computed from the 
 We now derive the total contact force \revision{$\contactforce$} and moment \revision{$\contactmoment$, which are applied to the robot's feet in the whole-body dynamics}.
 While the previous work in~\cite{luo2025mild} treats all finite element points as contact points in the whole-body dynamics, which results in a high-dimensional, aggregated contact Jacobian matrix, we instead sum forces on each foot and apply only the net wrench to reduce simulation cost.
 For each foot body $c$, we predefine a collider as a set of $N$ grid points $\{\contactpoint \mid i = 1, \ldots, N\}$ on the body surface $\mathcal{S}_c$.
-\revision{Each foot collider is a $20.6 \times 7.4 \times 3.5$\,cm box with a $5 \times 5$ grid of elements on each face ($N = 150$).}
+\revision{The geometry of each foot is a $20.6 \times 7.4 \times 3.5$\,cm box with a $5 \times 5$ grid of elements on each face ($N = 150$).}
 A grid point is treated as an active contact point when its $z$ position is below the surface level ($z=0$).
 Using the resistive force $\resforce$ derived above, the discretized contact force at each active contact point follows  Eq.~\ref{eq:1}, given by $\contactforcelement = \resforce_i |z_i| \mathds{1}_{z_i < 0} \mathrm{d}S_i$, evaluated at contact point $i$.
 \revision{An element contributes a force only when it is below the surface and moves into the medium ($\nvector \cdot \vvector \geq 0$), so no force is generated during unloading.}
@@ -70,5 +70,4 @@ Finally, we accumulate the contact forces and moments over all active contact po
 \revision{\textbf{Regime of validity.}
 3D RFT is rate-independent and was derived for quasistatic intrusion~\cite{agarwal2023mechanistic}.
 We expect it to hold when the inertial stress of the grains, $\density v^2$ for an intrusion speed $v$, is small compared with the depth-dependent frictional stress.
-For legged locomotion, $v$ is the speed of the foot relative to the terrain at touchdown and during the stance phase, not the forward speed of the robot, and, unlike the wheels studied in~\cite{agarwal2021surprising}, each step lands on material that the previous step has not disturbed.
-The model loses accuracy for high-speed impacts such as landing from a jump, where inertial and added-mass effects~\cite{hubicki2016tractable, agarwal2021efficacy} become comparable to the static resistance, and when a foot moves through material that it has already disturbed.}
+The model loses accuracy for high-speed intrusion, such as walking over very soft material and landing from a jump, where inertial and added-mass effects~\cite{hubicki2016tractable, agarwal2021efficacy} become comparable to the static resistance, and when a foot moves through material that it has already disturbed.}

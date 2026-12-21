@@ -19,10 +19,12 @@ handles the robot's whole-body and rigid contact dynamics, while the MPM solver 
 % NOTE: MPM values are from contrib/velocity_mpm on the IsaacLab branch ral26_gm_loco_3.0 (MPM_VOXEL_SIZE = 0.02,
 % NOTE: MPM_PARTICLES_PER_CELL = 1.25 per axis); confirm that they are the settings behind the reported results.
 \revision{The MPM simulation uses a grid cell size of $2$\,cm, an initial particle spacing of $1.6$\,cm, and a time step of $5$\,ms.
-The granular material is cohesionless and is parameterized by its bulk density and internal friction coefficient. The values for each terrain are listed on the project page.}
+% NOTE: material values as in the response letter (R5, MPM and RFT implementation details); confirm them against the runs of Table II.
+The granular material is cohesionless and is parameterized by its bulk density and internal friction coefficient, which are $1660$\,kg/m$^3$ and $0.88$ for basalt, $1800$\,kg/m$^3$ and $0.80$ for sand, and $640$\,kg/m$^3$ and $0.73$ for poppy seed.}
 We treat Newton's MPM simulation as a continuum reference for granular intrusion.
-\revision{We use it as a higher-fidelity, held-out simulation benchmark for the contact models and the trained policies.
-Even with its higher fidelity, MPM has limitations, such as numerical dissipation, an approximate treatment of the free surface, sensitivity to the grid resolution, and the absence of grain-scale effects.
+% NOTE: that agarwal2021efficacy compares continuum MPM with intrusion experiments is from memory, confirm it.
+\revision{Continuum MPM reproduces granular intrusion experiments over a wide range of scenarios~\cite{agarwal2021efficacy}, and we use it as a higher-fidelity simulation benchmark for the contact models and the trained policies.
+Even so, MPM has limitations, such as numerical dissipation, an approximate treatment of the free surface, sensitivity to the grid resolution, and the absence of grain-scale effects.
 Therefore, we rely on the hardware experiments in Sec.~\ref{sec:hardware} for our final conclusions.}
 % Since Newton does not natively propagate forces between solvers, we implement a coupling mechanism that retrieves contact impulses from the MPM solver and applies the resulting wrench to the robot's feet in the MuJoCo Warp solver.
 % Furthermore, we assume each foot carries half of the robot's total mass, since the feet's original mass does not yield sufficient contact force to support the robot's weight. 
@@ -180,11 +182,11 @@ The travel distance of \modelthreedrft correlates with that of MPM with a coeffi
 \begin{figure}[t]
     \vspace{1mm}
     \centering
-    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_comparison_v5.pdf}
+    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/contact_model_comparison_v6.pdf}
     \caption{
-    \revision{(a) Ground reaction force (GRF) on a buried cube against its direction of motion, where $0^\circ$ is horizontal motion and positive angles are downward. The inset shows the cube in the MPM simulation at the direction marked by the arrow, with the sand colored by its speed.
-    (b) Correlation between the} horizontal travel distance and sinkage \revision{of a dropped box predicted with each contact model and the MPM reference.}
-    Each point corresponds to one trial with randomized material density, surface friction, and internal friction coefficients.
+    \revision{Comparison of the contact models with MPM.
+    (a) Ground reaction force against the direction of motion in the intrusion experiment of Agarwal \textit{et al.}~\cite{agarwal2023mechanistic}.
+    (b) Horizontal travel distance and sinkage of a dropped box, with one point per trial with randomized material parameters.}
     }
     \label{fig:sim-contact-ablation}
     \vspace{-2mm}
@@ -398,6 +400,7 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
     \vspace{-2mm}
 \end{table}
 
+
 % Ablation of the VAE loss (Reviewer 14, Comment 26).
 \textbf{3D RFT enables dynamic jumping on sand.}
 Beyond bipedal walking, our method is applicable to dynamic jumping motion.
@@ -411,10 +414,12 @@ Further implementation details are available on our project page.
     \centering
     \begin{minipage}[t]{0.49\linewidth}
         \centering
+        {\scriptsize PPO-Rigid\par}
         \includegraphics[width=\linewidth]{figures/Results/simulation/jump/jump_rigid_policy.pdf}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.49\linewidth}
         \centering
+        {\scriptsize PPO-3D-RFT\par}
         \includegraphics[width=\linewidth]{figures/Results/simulation/jump/jump_rft_policy.pdf}
     \end{minipage}
     \caption{
@@ -440,7 +445,7 @@ We consider an episode a failure if the robot fails to maintain upright posture 
 % \textbf{Per-Terrain Evaluation:} 
 \textbf{3D RFT enables successful running behavior and our teacher-student policy improves velocity tracking performance.} 
 We investigate the performance of the proposed controller on basalt and dry sand to analyze its robustness across different materials.
-Specifically, we compare (1) \modelrigid, (2) \modelthreedrft, and (3) \ours, with commanded velocities of $0.5$, $1.0$, $1.5$, $2.0$, and $2.5$\,m/s as shown in Fig.~\ref{fig:hardware-vel-tracking-v2}.
+Specifically, we compare (1) \modelrigid, (2) \modelthreedrft, and (3) \ours, with commanded velocities of $0.5$, $1.0$, $1.5$, $2.0$, and $2.5$\,m/s as shown in Fig.~\ref{fig:hardware-vel-tracking-v2}(a) and (b).
 On dry sand, all controllers show comparable velocity tracking up to $1.0$\,m/s.
 At low speeds, the foot experiences small granular resistive forces, so \modelrigid can still maintain balance and achieve accurate velocity tracking.
 However, at higher speeds ($\geq 1.5$\,m/s), \modelrigid experiences substantial degradation in performance due to increased perturbations to the foot, and fails to walk above $1.5$\,m/s. 
@@ -450,24 +455,30 @@ Furthermore, while \modelthreedrft and \ours maintain stable locomotion at the h
 On basalt, which is rougher and less uniform than the volleyball court sand, \modelrigid fails to maintain balance at all commanded velocities.
 The combination of granular slippage and uneven terrain exceeds what the rigid-contact-trained policy can handle.
 In contrast, \modelthreedrft and \ours successfully achieve locomotion across the entire range, with \ours achieving better velocity tracking than \modelthreedrft at all commanded velocities.
-This highlights the advantage of our approach under varying terrain conditions.
+
+% NOTE: source of the lateral walking numbers and definitions: ral_experiment/data_1218/result/report/paper_edit_handoff.md
+\revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and \modelconemulti on hardware in lateral walking on dry sand, with one pass per direction at about $0.5$\,m/s (Fig.~\ref{fig:hardware-vel-tracking-v2}(c)).
+All quantities are onboard estimates.
+Forward position drift is the displacement along the forward axis within $2$\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
+\modelthreedrft showed $47\%$ less forward position drift, $21\%$ less foot slippage, and $37\%$ less foot yaw than \modeltwodrft.
+\modelconemulti had the smallest foot yaw, and \modelthreedrft had $32\%$ higher swing clearance than \modelconemulti.}
 
 \begin{figure}[t]
     \centering
-    \begin{minipage}[t]{0.49\linewidth}
-        \centering
-        \includegraphics[width=\linewidth]{figures/Results/hardware/beach_volleyball_vel_tracking.pdf}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.49\linewidth}
-        \centering
-        \includegraphics[width=\linewidth]{figures/Results/hardware/basalt_vel_tracking.pdf}
-    \end{minipage}
+    % (a) and (b) with their titles and the shared legend are one file, drawn by figures/src/fig_vel_tracking.py
+    \includegraphics[width=\linewidth]{figures/Results/hardware/hardware_vel_tracking.pdf}
+    \par\smallskip
+    {\scriptsize (c) Lateral walking (dry sand)\par}
+    \includegraphics[width=\linewidth]{figures_rebuttal/hardware_lateral.pdf}
     \caption{
-    Command velocity tracking of \modelrigid, \modelthreedrft, and \ours on dry sand (left) and basalt (right).
-    Missing data points represent failed trials.
+    % Longer caption (metric definitions), removed to save space:
+    % \revision{TSL-3D-RFT denotes our teacher-student policy (\ours). In (a) and (b), missing points indicate failures.
+    % In (c), bars show onboard estimates (mean $\pm$ SD) for one pass per direction. Forward position drift is the absolute displacement along the initial forward axis of each 2\,s window. Foot slippage and yaw are the horizontal displacement and yaw range during stance. Clearance is the peak swing height. Each image overlays four poses at equal time intervals on the initial frame. Dashed lines connect the start (right star) and end (left star) of each pass to the robot's right.}
+    \revision{(a), (b) Velocity tracking of PPO-Rigid, PPO-3D-RFT, and our teacher-student policy (TSL-3D-RFT), where missing points indicate failures.
+    (c) Lateral walking, where bars show the mean $\pm$ std of onboard estimates and each image overlays four poses of one pass.}
     }
     \label{fig:hardware-vel-tracking-v2}
-    \vspace{-5mm}
+    \vspace{-3mm}
 \end{figure}
 
 
@@ -484,7 +495,7 @@ This finding aligns with the observation in the supplementary video that our con
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=1.0\linewidth]{figures/Results/hardware/ankle_torque.pdf}
+    \includegraphics[width=0.8\linewidth]{figures/Results/hardware/ankle_torque.pdf}
     \caption{
     Estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s), comparing \modelrigid, \modelthreedrft, and \ours.
     }
@@ -557,7 +568,7 @@ We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown 
 \begin{figure}[t]
     \vspace{1mm}
     \centering
-    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/sim_terrain_transition.pdf}
+    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/sim_terrain_transition_v2.pdf}
     \caption{
         Online terrain estimation and adapted left foot clearance in MPM simulation.
         When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
@@ -569,7 +580,7 @@ We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown 
 \begin{figure}[t]
     \centering
     \includegraphics[width=1.0\linewidth]
-    {figures/Results/hardware/terrain_transition_v2.pdf}
+    {figures/Results/hardware/terrain_transition_v3.pdf}
     % {figures/Results/hardware/hw_terrain_transition.pdf}
     \caption{
         Online terrain stiffness estimation, swing foot clearance (left foot), and total joint torque (leg+waist) from hardware experiment.
