@@ -911,6 +911,15 @@ Table~\ref{tab:r-hw-lateral} lists the values behind Fig.~6(c).
 Compared with \modeltwodrft, the \modelthreedrft policy shows 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw.
 Compared with Cone, the \modelthreedrft policy has a lower mean foot slippage and 32\% higher swing clearance, the Cone policy has the smallest foot yaw, and the forward position drift of the two policies is comparable.
 A higher swing clearance could help the foot avoid raised sand during swing, which we regard as a hypothesis.
+The paragraph added to Sec.~V-B reads:
+
+\manuscript{
+\revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and Cone on hardware in lateral walking on dry sand, with one pass per direction at about 0.5\,m/s (Fig.~6(c)).
+All quantities are onboard estimates.
+Forward position drift is the displacement along the forward axis within 2\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
+\modelthreedrft showed 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw than \modeltwodrft.
+Cone had the smallest foot yaw, and \modelthreedrft had 32\% higher swing clearance than Cone.}
+}
 
 \textbf{Scope of the comparison.}
 The comparison gives a quantitative picture of the foot-terrain interaction of the three policies on real sand.
@@ -931,16 +940,6 @@ For turning, we recorded one circular walking pass per policy, which we regard a
 In the order of Table~\ref{tab:r-hw-lateral}, the mean foot slippage is 0.128, 0.123, and 0.113\,m, and the mean foot yaw is 7.2, 11.0, and 5.4\,deg.
 The achieved forward speeds differ, with 1.25, 1.04, and 1.00\,m/s, so the three passes are not directly comparable.
 The lower foot slippage of \modelthreedrft in lateral walking does not appear in these passes, and we do not draw a conclusion on turning from them.
-
-The paragraph added to Sec.~V-B reads:
-
-\manuscript{
-\revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and Cone on hardware in lateral walking on dry sand, with one pass per direction at about 0.5\,m/s (Fig.~6(c)).
-All quantities are onboard estimates.
-Forward position drift is the displacement along the forward axis within 2\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
-\modelthreedrft showed 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw than \modeltwodrft.
-Cone had the smallest foot yaw, and \modelthreedrft had 32\% higher swing clearance than Cone.}
-}
 }
 
 \review[Independent validation of estimated terrain stiffness]{
@@ -1245,22 +1244,28 @@ The comparison therefore shows a clear difference between the two RFT-based poli
 Even so, it has limitations, such as one recorded run per policy and foot motion that is estimated by the onboard odometry.
 We therefore report the results as differences between the deployed policies and do not attribute them to the contact model alone.
 The protocol, the definition of the metrics, and the full list of limitations are given in Comment~\ref{c:r6hw}.
+The paragraph added to Sec.~V-B reads:
+
+\manuscript{
+\revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and Cone on hardware in lateral walking on dry sand, with one pass per direction at about 0.5\,m/s (Fig.~6(c)).
+All quantities are onboard estimates.
+Forward position drift is the displacement along the forward axis within 2\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
+\modelthreedrft showed 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw than \modeltwodrft.
+Cone had the smallest foot yaw, and \modelthreedrft had 32\% higher swing clearance than Cone.}
+}
 
 \textbf{Number of trials, success criterion, and success rate.}
 % NOTE (2026-12-21): from the first author: one trial per condition in Fig. 6(a) and (b), and the success metric is the one used in Fig. 6.
-% NOTE: The number of trials is not stated in Sec. V-B of the manuscript, which still lists "success rate" as a hardware metric.
-The success criterion of the hardware experiments is the one used in Fig.~6, and it is stated in Sec.~V-B as follows:
+The velocity tracking experiment of Fig.~6(a) and (b) has one trial per policy, terrain, and commanded velocity.
+A trial is a failure if the robot does not stay upright and needs human intervention, and a failed trial appears as a missing point in Fig.~6(a) and (b).
+With one trial per condition, we report the success or failure of each condition instead of a success rate.
+For the new lateral walking comparison, each policy was recorded in one run with one pass per direction, and the statistics of Fig.~6(c) are taken over 18 to 24 windows and 135 to 186 stance phases per policy.
+We now state the number of trials in Sec.~V-B:
 
 \manuscript{
 We consider an episode a failure if the robot fails to maintain upright posture and requires human intervention.
+\revision{Each policy is tested in one trial per terrain and commanded velocity.}
 }
-
-The velocity tracking experiment of Fig.~6(a) and (b) has one trial per policy, terrain, and commanded velocity.
-With one trial per condition, we report the success or failure of each condition instead of a success rate, and a failed trial appears as a missing point in Fig.~6(a) and (b).
-For the new lateral walking comparison, each policy was recorded in one run with one pass per direction.
-The statistics of Fig.~6(c) are taken over 18 to 24 windows and 135 to 186 stance phases per policy.
-
-The paragraph added to Sec.~V-B is quoted in Comment~\ref{c:r6hw}.
 }
 
 \review[Ablation of the VAE encoder]{
