@@ -459,10 +459,9 @@ In contrast, \modelthreedrft and \ours successfully achieve locomotion across th
 
 % NOTE: source of the lateral walking numbers and definitions: ral_experiment/data_1218/result/report/paper_edit_handoff.md
 \revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and \modelconemulti on hardware in lateral walking on dry sand, with one pass per direction at about $0.5$\,m/s (Fig.~\ref{fig:hardware-vel-tracking-v2}(c)).
-All quantities are onboard estimates.
 Forward position drift is the displacement along the forward axis within $2$\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
-\modelthreedrft showed $47\%$ less forward position drift, $21\%$ less foot slippage, and $37\%$ less foot yaw than \modeltwodrft.
-\modelconemulti had the smallest foot yaw, and \modelthreedrft had $32\%$ higher swing clearance than \modelconemulti.}
+\modelthreedrft shows $47\%$ less forward position drift, $21\%$ less foot slippage, and $37\%$ less foot yaw than \modeltwodrft.
+\modelconemulti has the smallest foot yaw, and \modelthreedrft has $32\%$ higher swing clearance than \modelconemulti.}
 
 \begin{figure}[t]
     \centering
@@ -485,13 +484,13 @@ Forward position drift is the displacement along the forward axis within $2$\,s 
 
 % \textbf{Energy Efficiency: }
 % \textbf{Compliant Ankle: }
-\textbf{Our policy achieves compliant ankle control.}
+% Heading and paragraph reworded (Reviewer 6, experiments comment 3): the compliance and energy inferences are removed.
+\textbf{\revision{Our policy shows a lower peak ankle torque.}}
 % \junnosuke{Unfortunately, the way I calculate CoT was wrong as I did not take absolute value of motor power. This makes our argument about lowest CoT invalid.}
 Next, we analyze the resulting behavior of our teacher-student policy on hardware while walking on dry sand. 
-To this end, we pay attention to the ankle pitch torque estimated from the measured motor currents, since it directly reflects how each controller absorbs terrain disturbance during stance.
+To this end, we pay attention to the ankle pitch torque estimated from the measured motor currents.
 Fig.~\ref{fig:hardware-energy} shows the estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s).
-Our policy shows a lower peak ankle pitch torque than \modelrigid and \modelthreedrft on both legs, indicating compliant ankle control that minimizes terrain disturbance.
-We conjecture that this is induced by the terrain encoder that estiamtes terrain stiffness, and baseline PPO without terrain estimation learns energy consuming gait that works for any terrain condition.
+Our policy shows a lower peak ankle pitch torque than \modelrigid and \modelthreedrft on both legs \revision{in the recorded trial}.
 This finding aligns with the observation in the supplementary video that our controller exhibits the least stamping motion and kicks up the least sand among the three controllers.
 
 \begin{figure}[t]
@@ -563,8 +562,9 @@ This adaptation tracks the decoded terrain stiffness $\mediascalingnorm$, which 
 
 % We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown in Fig.~\ref{fig:adaptation-hw}.
 % \ours maintains consistent periodic stepping motion, while the PPO policy loses balance, as demonstrated by the non-periodic foot clearance and joint torque data. The predicted ground stiffness also follows the ground condition, indicating that our terrain-aware policy correctly identifies the terrain.
-We observe the same trend on hardware while walking at $v = 0.5$\,m/s, as shown in Fig.~\ref{fig:adaptation-hw}.
+\revision{On hardware, we test this transition} while walking at $v = 0.5$\,m/s, as shown in Fig.~\ref{fig:adaptation-hw}.
 \ours maintains positive foot clearance throughout the transition, while the PPO policy's foot clearance repeatedly drops below the ground reference, indicating that the foot drags into the sand rather than clearing it. This is corroborated by the recorded joint torques, where PPO exhibits large, reactive torque spikes indicative of repeated balance recovery, consistent with the foot-dragging observed in the hardware video, whereas \ours maintains a comparatively bounded torque profile. The predicted ground stiffness also tracks the terrain condition, indicating that our terrain-aware policy correctly identifies the terrain.
+\revision{On the sand pile, the stride period of \ours shortens from $0.67$ to $0.57$\,s, and the mechanical power of the leg joints rises from $95$ to $150$\,W.}
 
 \begin{figure}[t]
     \vspace{1mm}

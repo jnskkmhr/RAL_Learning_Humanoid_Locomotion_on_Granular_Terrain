@@ -614,7 +614,9 @@ We use the published coefficients of Ref.~[13], and we replicate the intrusion e
 We now state the scope of the paper in Sec.~I:
 
 \manuscript{
-\revision{The focus of this work is therefore not to re-evaluate the physical accuracy of the contact model, which prior work has verified for quasistatic intrusion, but to take a first step toward incorporating a physics-grounded granular contact model into agile humanoid locomotion.}
+\revision{3D RFT is developed for quasistatic intrusion and neglects velocity-dependent and added-mass effects (Sec.~III).
+An important open question is whether such a computationally efficient model captures sufficient contact dynamics for learning agile humanoid locomotion policies that transfer to real granular terrain.
+In this paper, we present GM-Loco, a framework for learning terrain-adaptive humanoid locomotion on granular media, and we investigate this question through cross-simulator evaluation in MPM and hardware experiments.}
 }
 
 The comparison with MPM in Sec.~V-A has a different purpose.
@@ -915,28 +917,27 @@ The paragraph added to Sec.~V-B reads:
 
 \manuscript{
 \revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and Cone on hardware in lateral walking on dry sand, with one pass per direction at about 0.5\,m/s (Fig.~6(c)).
-All quantities are onboard estimates.
 Forward position drift is the displacement along the forward axis within 2\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
-\modelthreedrft showed 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw than \modeltwodrft.
-Cone had the smallest foot yaw, and \modelthreedrft had 32\% higher swing clearance than Cone.}
+\modelthreedrft shows 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw than \modeltwodrft.
+Cone has the smallest foot yaw, and \modelthreedrft has 32\% higher swing clearance than Cone.}
 }
 
 \textbf{Scope of the comparison.}
 The comparison gives a quantitative picture of the foot-terrain interaction of the three policies on real sand.
 Even so, it has limitations.
-Each policy was recorded in one run, so the statistics are taken over the windows and steps of that run and not over independent trials.
+Each policy is recorded in one run, so the statistics are taken over the windows and steps of that run and not over independent trials.
 The motion of the foot is estimated by the onboard odometry, which can underestimate slippage, and we have no independent measurement of it.
-The operators also held a support bar for safety.
+The operators also hold a support bar for safety.
 % NOTE: the handoff states that the 3D policy "also differed in its no-flight reward"; confirm the wording of the next sentence.
 In addition, the reward of the \modelthreedrft policy differs from that of the other two policies in the term on the flight phase.
 We therefore report the results as differences between the deployed policies and do not attribute them to the contact model alone.
 
 \textbf{Foot sinkage.}
-Sinkage requires the height of the local sand surface under each step, which we could not measure independently in this experiment.
+Sinkage requires the height of the local sand surface under each step, which we cannot measure independently in this experiment.
 Sinkage is therefore compared in simulation, where it is known exactly, in the dropped box test of Sec.~V-A.
 
 \textbf{Turning.}
-For turning, we recorded one circular walking pass per policy, which we regard as exploratory.
+For turning, we record one circular walking pass per policy, which we regard as exploratory.
 In the order of Table~\ref{tab:r-hw-lateral}, the mean foot slippage is 0.128, 0.123, and 0.113\,m, and the mean foot yaw is 7.2, 11.0, and 5.4\,deg.
 The achieved forward speeds differ, with 1.25, 1.04, and 1.00\,m/s, so the three passes are not directly comparable.
 The lower foot slippage of \modelthreedrft in lateral walking does not appear in these passes, and we do not draw a conclusion on turning from them.
@@ -965,8 +966,8 @@ For the same reason, a reference value of the intrusive strength computed from n
 
 \textbf{Limitation.}
 This is a consequence of the reduced-order contact model, which represents the effect of the material as a scaling of the contact force.
-Richer terrain models and additional sensing, such as vision, could be promising directions for separating density from internal friction, but their validation is beyond the scope of this work.
-We have added this to Sec.~IV-A:
+Richer terrain models and additional sensing, such as a surface elevation map, could be promising directions for separating density from internal friction, but their validation is beyond the scope of this work.
+We have clarified these points in Sec.~IV-A:
 
 \manuscript{
 \revision{We refer to $\mediascalingnorm$ as the terrain stiffness, since it is the single quantity through which the granular material sets the magnitude of the contact force. The density $\density$ and the internal friction coefficient $\intfric$ enter the contact model only through $\mediascaling$, which scales the generic RFT function (Eq.~(1)).
@@ -990,9 +991,12 @@ As a consequence of this reduced-order model, materials with the same $\mediasca
 % NOTE: surface on the 700 layer and the speed over the bed is 0.47 m/s against 0.53 m/s.
 % NOTE: Available on the page and not used here: on the four sands the student estimates 5.3, 7.8, 10.4 and 13.8 cm of
 % NOTE: foot depth and its feet sink 5.2, 8.0, 10.0 and 12.7 cm (an independent check of the estimate in simulation).
-To test whether the adaptation is driven by the terrain estimate, and is not merely a response to the locomotion state, we intervened on the estimate in MPM simulation.
+To test whether the adaptation is driven by the terrain estimate, and is not merely a response to the locomotion state, we intervene on the estimate in MPM simulation.
 The robot walks at 0.5\,m/s from rigid ground over three granular layers with bulk densities of 2400, 1800, and 1200\,kg/m$^3$ and internal friction coefficients of 0.8, 0.6, and 0.6, in this order (2\,cm grid and 1.6\,cm particle spacing, as in Comment~\ref{c:r5details}).
-At every control step, we shift the latent variable of the student by the smallest amount for which the decoder returns the terrain estimate that the student produces on one chosen ground, and we keep this setting over the whole bed.
+We first record the terrain estimate that the student decodes on each ground in a normal run.
+In the intervention, we choose one ground and use its recorded estimate as the target, regardless of the ground under the robot.
+At every control step, we take the latent variable computed by the encoder and adjust it along the gradient of the decoder output until the decoder returns the target.
+The policy then acts on the adjusted latent variable.
 Fig.~\ref{fig:r-latent-swing} shows the resulting swing height on each ground, that is, the highest point of the swing sole above the sole of the stance foot, averaged over the steps on that ground.
 Each solid line is one trial with the estimate set to the value of the indicated ground, and the dashed line is the mean of five runs in which the policy uses its own estimate.
 With the estimate set to rigid ground, the swing foot is lifted 11.0 to 12.2\,cm above the stance foot on every ground. With the estimate set to the softest layer, it is lifted 13.9 to 24.6\,cm.
@@ -1017,11 +1021,15 @@ The encoder thus reads the effect of the ground on the robot and not the change 
 % NOTE: Estimate on firm ground 0.97 in both runs (mean over strides), minimum on the pile 0.30 and 0.27.
 % NOTE: Power = sum over the 12 leg joints of |torque x velocity|, torque from motor currents, 0.7 s moving average. It
 % NOTE: exceeds 1.5 times its firm-ground level 0.6 s and 1.0 s before the estimate falls below 0.8.
+% NOTE (2026-12-21): recomputed. Firm-ground mean 0.967 and 0.976, minimum on the pile 0.30 and 0.27, mean after the pile 0.96.
+% NOTE: Not in the text: the estimate also dips briefly on firm ground (minimum 0.66 in run 1, 0.42 in run 2 about 6 s after
+% NOTE: the pile), the power also exceeds 1.5 times its level once on firm ground in each run without a drop of the estimate,
+% NOTE: and after the robot stops the estimate reads 0.77 (run 1) and 0.16 (run 2) while standing.
 \textbf{Consistency on hardware.}
 The estimate is a parameter of the contact model and not a measured material property, so we evaluate it by its consistency and not by its absolute value.
-In two hardware runs of the terrain transition experiment (Fig.~9), the estimate is 0.97 on the firm ground in both runs, drops to 0.3 on the soft sand pile, and returns to 1.0 when the robot leaves the pile.
+In the terrain transition experiment on hardware (Fig.~9), the estimate is 0.97 on the firm ground, drops to 0.3 on the soft sand pile, and returns to its value on firm ground when the robot leaves the pile.
 It also agrees with a signal that is measured independently of the encoder.
-The mechanical power of the leg joints, computed from the measured motor currents and joint velocities, rises by 54 to 67\% on the same strides (Table~\ref{tab:r-hw-gait}), and the estimate drops 0.6 to 1.0\,s after this rise.
+The mechanical power of the leg joints, computed from the measured motor currents and joint velocities, rises by 59\% on the sand pile (Table~\ref{tab:r-hw-gait}), and the estimate drops 0.6 to 1.0\,s after this rise.
 The estimate thus orders the terrains by their softness repeatably, which is the property that the policy relies on.
 }
 
@@ -1029,49 +1037,85 @@ The estimate thus orders the terrains by their softness repeatably, which is the
 3) One of the major contributions claimed by the authors is the adaptation of swing foot clearance and gait frequency to varying terrain conditions. However, the current hardware results mainly demonstrate foot clearance adaptation during terrain transition. I would expect more systematic comparisons of gait characteristics across different granular terrains under identical velocity commands. Additionally, in Fig. 8, the reduction in peak ankle torque alone is insufficient to justify the claims of compliant ankle control and reduced energy consumption. More quantitative analysis of ankle motion and joint mechanical power is needed.
 }
 {\label{c:r6gait}
-We thank the reviewer for pointing this out.
-The adaptation of gait frequency was listed in the second contribution, but it is not supported by the results in the manuscript, which show the adaptation of swing foot clearance (Figs.~8 and~9).
-We have therefore removed gait frequency from the contribution.
-The second contribution in Sec.~I now reads:
+We thank the reviewer for this comment, which led us to re-examine our claim on gait adaptation.
+After a careful analysis of the simulation and hardware data, we find that the results support the adaptation of swing foot clearance (Fig.~8), but not a consistent adaptation of gait frequency.
+We have therefore focused the second contribution on swing foot clearance, and it now reads:
 
 \manuscript{
 A terrain-adaptive locomotion policy that produces adaptive swing foot clearance under changing terrain stiffness.
 }
 
-% NOTE (2026-12-18): drafted from the two hardware bags of 2026-09-01, not yet reviewed by the authors (see the notes in
-% NOTE: the response on the independent validation of the estimated stiffness). Strides at a command of 0.5 m/s, split
-% NOTE: at foot lift-off from the contact estimate. Firm ground: 94 and 83 strides, sand pile: 13 and 15 strides.
-% NOTE: Standard deviations over strides, firm / pile. Run 1: stride period 0.05 / 0.04 s, swing height 0.9 / 1.0 cm,
-% NOTE: ankle range 4.7 / 6.1 deg, ankle torque 6 / 10 Nm, power 19 / 36 W. Run 2: 0.04 / 0.07 s, 0.8 / 1.0 cm,
-% NOTE: 4.7 / 7.5 deg, 5 / 8 Nm, 14 / 46 W. Swing height = highest point of the swing foot above the stance foot.
-% NOTE: The response does not yet answer the second half of the comment (ankle torque figure at 1.5 m/s). No data of
-% NOTE: those runs is available, so the proposal is to reword that paragraph of Sec. V to the lower peak torque only.
+% NOTE (2026-12-21): numbers recomputed from bag/2026-09-01_15-05-47_0.mcap (run 1) and bag/2026-09-01_15-08-50_0.mcap
+% NOTE: (run 2) with figures/src/hw_gait/. Run 1 is the "Ours" trace of the hardware transition figure (its stiffness
+% NOTE: trace matches the figure with an RMS difference of 0.009), and its sand pile interval is the shaded interval of
+% NOTE: that figure (4.0 s). Run 2 has no annotation. Both recordings contain the encoder and decoder outputs of the
+% NOTE: distilled policy, so both are teacher-student runs. That run 2 uses the same checkpoint is not verifiable from
+% NOTE: the recording, confirm it.
+% NOTE: Joint torque = effort field of /joint_states, taken as the motor-current estimate, confirm it.
+% NOTE: There is no motion capture in the recordings, so the actual walking speed is not known.
+% NOTE: Method. Strides split at the lift-off of each foot (contact estimate), a stride is on the pile when its midpoint
+% NOTE: lies in the 4.0 s interval on the pile. Values are pooled over the two recordings of 2026-09-01 (187 strides on
+% NOTE: firm ground, 27 on the pile). The first recording is the one of Fig. 9 and uses its shaded interval, in the second
+% NOTE: the interval is placed at the same time relative to the minimum of the estimated stiffness.
+% NOTE: Swing height = highest point of the swing foot above the stance foot, at the ankle, from joint angles and pelvis
+% NOTE: orientation (not a clearance above the sand). Power = |torque x velocity| averaged over the stride, torque from
+% NOTE: motor currents. Commanded velocity 0.49 to 0.50 m/s on both ground conditions. Script: figures/src/hw_gait/pooled.py
 \textbf{Gait characteristics under an identical velocity command.}
-We analyzed the recorded hardware data of the terrain transition experiment (Fig.~9), in which the robot walks at a commanded velocity of 0.5\,m/s from firm ground over a soft sand pile and back, in two runs.
-Table~\ref{tab:r-hw-gait} compares the gait on the two terrains.
-On the sand pile, the stride period shortens by 13 to 16\%, the peak ankle pitch torque rises by about 40\%, and the mechanical power of the leg joints rises by 54 to 67\%.
-The range of the ankle pitch motion and the swing height change by less than their variation from stride to stride.
-The policy therefore keeps the motion of the foot on the soft terrain and pays for it with a higher step rate and a higher joint power.
+To compare the gait on different ground conditions under an identical command, we analyze the hardware data of the terrain transition experiment (Fig.~9), in which the robot walks at a commanded velocity of 0.5\,m/s from firm ground over a pile of loosely packed sand.
+Table~\ref{tab:r-hw-gait} compares the strides on the two ground conditions.
+On the sand pile, the stride period shortens by 15\% and the swing time by 21\%, while the peak ankle pitch torque in the stance phase rises by 38\% and the mechanical power of the leg joints by 59\%.
+The swing height and the range of the ankle pitch motion change by less than their standard deviation.
+The policy therefore responds to the sand pile with faster steps and a higher joint torque and power.
+The mechanical power is the absolute product of joint torque and joint velocity, summed over the leg joints, and it is not a measure of electrical energy consumption.
+A comparison across granular materials such as basalt and dry sand at matched walking speeds remains future work.
+We add the two clearest observations to Sec.~V-C:
+
+\manuscript{
+\revision{On the sand pile, the stride period of Ours shortens from $0.67$ to $0.57$\,s, and the mechanical power of the leg joints rises from $95$ to $150$\,W.}
+}
 
 \begin{center}
-  \captionof{table}{Gait on firm ground and on the sand pile in two hardware runs at a commanded velocity of 0.5\,m/s, mean over strides.}
+  \captionof{table}{Gait of the teacher-student policy on firm ground and on the sand pile at a commanded velocity of 0.5\,m/s on hardware, mean $\pm$ standard deviation over strides.}
   \label{tab:r-hw-gait}
   \small
-  \begin{tabular}{@{}lcccc@{}}
+  \begin{tabular}{@{}lcc@{}}
     \toprule
-    & \multicolumn{2}{c}{Run 1} & \multicolumn{2}{c}{Run 2} \\
-    & Firm & Sand pile & Firm & Sand pile \\
+    & Firm ground & Sand pile \\
     \midrule
-    Estimated terrain stiffness & 0.97 & 0.68 & 0.97 & 0.84 \\
-    Stride period (s) & 0.67 & 0.58 & 0.68 & 0.57 \\
-    Swing time (s) & 0.33 & 0.27 & 0.33 & 0.27 \\
-    Swing height above the stance foot (cm) & 7.4 & 8.0 & 7.4 & 7.6 \\
-    Range of ankle pitch motion (deg) & 21.7 & 22.3 & 22.1 & 20.6 \\
-    Peak ankle pitch torque in the stance phase (Nm) & 31 & 44 & 30 & 44 \\
-    Mechanical power of the leg joints (W) & 94 & 158 & 91 & 141 \\
+    Stride period (s) & $0.67 \pm 0.05$ & $0.57 \pm 0.06$ \\
+    Swing time (s) & $0.33 \pm 0.04$ & $0.26 \pm 0.07$ \\
+    Swing height above the stance foot (cm) & $8.1 \pm 0.7$ & $8.2 \pm 1.1$ \\
+    Range of ankle pitch motion (deg) & $22.2 \pm 5.3$ & $21.9 \pm 8.8$ \\
+    Peak ankle pitch torque in the stance phase (Nm) & $31 \pm 6$ & $43 \pm 10$ \\
+    Mechanical power of the ankle pitch joint (W) & $7.7 \pm 3.4$ & $15.7 \pm 7.5$ \\
+    Mechanical power of the leg joints (W) & $95 \pm 19$ & $150 \pm 47$ \\
     \bottomrule
   \end{tabular}
 \end{center}
+
+% NOTE: "not available" below = the joint recordings of the three controllers at 1.5 m/s were not found. Confirm, or
+% NOTE: provide them so that ankle motion and joint power can be added for that comparison.
+\textbf{Ankle compliance and energy consumption.}
+We also thank the reviewer for pointing out the ambiguity in our discussion of the ankle torque (Fig.~8 of the submission, Fig.~7 in the revised manuscript).
+Our intention in this paragraph is to describe the ankle behavior of the teacher-student policy.
+The manuscript does not report a measurement of energy consumption, but our conjecture that the PPO baseline learns an energy consuming gait can be read as a claim of an energy advantage.
+We have removed this conjecture, and the study of energy-efficient walking gaits on sand remains future work in Sec.~VI.
+We also agree that a lower peak ankle torque alone does not establish compliant ankle control.
+The joint recordings of the three controllers at 1.5\,m/s are not available, so the ankle motion and the joint mechanical power cannot be compared between the controllers in this experiment.
+We have therefore limited the statement in Sec.~V-B to the observed peak torque.
+The ankle motion and the joint mechanical power that we can report are those of the teacher-student policy at 0.5\,m/s in Table~\ref{tab:r-hw-gait}.
+In these recordings, the ankle pitch torque in the stance phase has only a weak correlation with the ankle pitch angle, with a coefficient of $-0.08$ on firm ground and $-0.42$ on the sand pile, so they do not determine an ankle stiffness.
+They describe one policy on two ground conditions, and they do not compare the three controllers at 1.5\,m/s.
+The paragraph in Sec.~V-B now reads:
+
+\manuscript{
+\textbf{\revision{Our policy shows a lower peak ankle torque.}}
+Next, we analyze the resulting behavior of our teacher-student policy on hardware while walking on dry sand.
+To this end, we pay attention to the ankle pitch torque estimated from the measured motor currents.
+Fig.~7 shows the estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s).
+Our policy shows a lower peak ankle pitch torque than Rigid and 3D-RFT on both legs \revision{in the recorded trial}.
+This finding aligns with the observation in the supplementary video that our controller exhibits the least stamping motion and kicks up the least sand among the three controllers.
+}
 }
 
 \review[Quantitative running results and hardware jumping]{
@@ -1225,7 +1269,9 @@ The revised text in Sec.~III reads:
 The scope of the paper is now stated in Sec.~I:
 
 \manuscript{
-\revision{The focus of this work is therefore not to re-evaluate the physical accuracy of the contact model, which prior work has verified for quasistatic intrusion, but to take a first step toward incorporating a physics-grounded granular contact model into agile humanoid locomotion.}
+\revision{3D RFT is developed for quasistatic intrusion and neglects velocity-dependent and added-mass effects (Sec.~III).
+An important open question is whether such a computationally efficient model captures sufficient contact dynamics for learning agile humanoid locomotion policies that transfer to real granular terrain.
+In this paper, we present GM-Loco, a framework for learning terrain-adaptive humanoid locomotion on granular media, and we investigate this question through cross-simulator evaluation in MPM and hardware experiments.}
 }
 }
 
@@ -1248,10 +1294,9 @@ The paragraph added to Sec.~V-B reads:
 
 \manuscript{
 \revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and Cone on hardware in lateral walking on dry sand, with one pass per direction at about 0.5\,m/s (Fig.~6(c)).
-All quantities are onboard estimates.
 Forward position drift is the displacement along the forward axis within 2\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
-\modelthreedrft showed 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw than \modeltwodrft.
-Cone had the smallest foot yaw, and \modelthreedrft had 32\% higher swing clearance than Cone.}
+\modelthreedrft shows 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw than \modeltwodrft.
+Cone has the smallest foot yaw, and \modelthreedrft has 32\% higher swing clearance than Cone.}
 }
 
 \textbf{Number of trials, success criterion, and success rate.}
