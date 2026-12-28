@@ -65,8 +65,6 @@ Using the resistive force $\resforce$ derived above, the discretized contact for
 \revision{An element contributes a force only when it is below the surface and moves into the medium ($\nvector \cdot \vvector \geq 0$), so no force is generated during unloading.}
 Finally, we accumulate the contact forces and moments over all active contact points as follows: $\contactforce = \sum_i \contactforcelement$, $\contactmoment = \sum_i (\contactpoint - \anchorpoint) \times \contactforcelement$ where $\anchorpoint$ is the anchor point of contact body $c$, which is the ankle joint position in our setup.
 
-% NOTE: regime-of-validity paragraph for Reviewer 5 (comment 1) and Reviewer 6 (RFT comment 5). The description of
-% NOTE: \cite{agarwal2021surprising} as a study of wheels and the bib entry agarwal2021efficacy are from memory; confirm both.
 \revision{\textbf{Regime of validity.}
 3D RFT is rate-independent and was derived for quasistatic intrusion~\cite{agarwal2023mechanistic}.
 We expect it to hold when the inertial stress of the grains, $\density v^2$ for an intrusion speed $v$, is small compared with the depth-dependent frictional stress.

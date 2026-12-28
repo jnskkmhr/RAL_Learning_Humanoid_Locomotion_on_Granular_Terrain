@@ -580,14 +580,13 @@ Even with its higher fidelity, MPM has the following limitations in our setup.
 
 Regarding the conclusions of Sec.~V-A, all reduced-order models in Fig.~4 are compared against the same benchmark, so the result is their relative agreement with a higher-fidelity simulation.
 In Tables~I and~II, the policies are ranked by their performance in MPM, and we acknowledge that large numerical errors in MPM could change this ranking.
-We nevertheless consider the policy evaluation in MPM to be trustworthy to a reasonable degree, given its agreement with intrusion experiments~[32] and given that our MPM setup reproduces the forces published in Ref.~[13] within 13\% (Sec.~V-A).
+We nevertheless consider the policy evaluation in MPM to be trustworthy to a reasonable degree, given its agreement with intrusion experiments~[32] and given that our MPM setup reproduces the forces published in Ref.~[13] within 13\%.
 For our final conclusions, we rely on the hardware experiments of Sec.~V-B.
 The revised text in Sec.~V-A reads:
 
 \manuscript{
-We treat Newton's MPM simulation as a continuum reference for granular intrusion.
-\revision{Continuum MPM reproduces granular intrusion experiments over a wide range of scenarios~[32], and we use it as a higher-fidelity simulation benchmark for the contact models and the trained policies.
-Even so, MPM has limitations, such as numerical dissipation, an approximate treatment of the free surface, sensitivity to the grid resolution, and the absence of grain-scale effects.
+We treat Newton's MPM simulation as a continuum reference for granular intrusion\revision{~[32]}.
+\revision{Even so, MPM has limitations, such as numerical dissipation, an approximate treatment of the free surface, sensitivity to the grid resolution, and the absence of grain-scale effects.
 Therefore, we rely on the hardware experiments in Sec.~V-B for our final conclusions.}
 }
 }
@@ -680,9 +679,8 @@ Between gains of 10 and 100\,N\,s/m, the median travel distance of \modelconemul
 We have replaced Fig.~4 and revised the text of Sec.~V-A accordingly:
 
 \manuscript{
-\revision{To support this explanation, we compare the contact models directly against MPM in two rigid body intrusion experiments (Fig.~4).
-First, following the test of~[13], a $7.5$\,cm cube buried $27$\,cm deep is moved at $0.1$\,m/s along directions from $75^\circ$ upward to $75^\circ$ downward.
-With $8$ particles per grid cell and a time step of $2$\,ms, MPM reproduces the forces published in~[13] within $13\%$.
+\revision{To support this explanation, we compare the contact models directly against MPM in two rigid body intrusion experiments (Fig.~4), first in the ground reaction force and second in the resulting motion of the body.
+First, following the intrusion experiment of~[13], a $7.5$\,cm cube buried $27$\,cm deep is moved at $0.1$\,m/s along directions from $75^\circ$ upward to $75^\circ$ downward.
 The force of \modelthreedrft follows that of MPM over all directions (Fig.~4(a)), with an RMS difference of $14\%$ of the MPM force, against $104\%$ for \modeltwodrft and $61\%$ for \modelconemulti, whose force vanishes once the cube rises.
 Second, we drop} a $35$\,kg object, whose mass matches the Unitree G1 robot's, \revision{from} a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s\revision{, onto grounds with randomized} grain density and internal and surface friction coefficients\revision{, and compare its} horizontal travel distance and sinkage \revision{with those of MPM on the same ground (Fig.~4(b)).
 The travel distance of \modelthreedrft correlates with that of MPM with a coefficient of $0.96$, against $0.53$ for \modeltwodrft and $0.55$ for \modelconemulti, and its sinkage is the closest to that of MPM in $93\%$ of the trials.}
