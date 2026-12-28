@@ -39,8 +39,8 @@ Locomotion on granular terrain therefore remains a difficult open problem for le
 \revision{%
 GPU-accelerated parallel simulation~\cite{makoviychuk2021isaac, mittal2025isaac} has unlocked the potential of reinforcement learning (RL) for agile and robust locomotion on diverse terrains~\cite{lee2020challenging, miki2022learning, wu2025learn, radosavovic2024real}, yet mainstream robotics simulators do not capture granular contact behavior.
 Granular terrain can be simulated with particle-based, continuum, or reduced-order models.
-Particle-based and continuum models such as the discrete element method (DEM)~\cite{zhang2024chrono}, the material point method (MPM)~\cite{daviet2016semi}, and the continuous representation model (CRM)~\cite{unjhawala2026physics} represent granular media faithfully~\cite{werner2026material}, but their computational cost is a major bottleneck for training, and training on the unbounded terrain that locomotion requires has not been achieved.
-Reduced-order models~\cite{li2013terradynamics, agarwal2023mechanistic, chen2025sand, chen2026bipedal} instead exploit locality, as the contact force depends only on the state of the intruding body and local terrain information, so they remain cheap in thousands of parallel environments and on unbounded terrain.
+Particle-based and continuum models such as the discrete element method (DEM)~\cite{zhang2024chrono}, the material point method (MPM)~\cite{daviet2016semi}, and the continuous representation model (CRM)~\cite{unjhawala2026physics} represent granular media faithfully~\cite{werner2026material}, but their computational cost and memory grow with the terrain size, which prevents the large-scale batched simulation that RL requires.
+Reduced-order models~\cite{li2013terradynamics, agarwal2023mechanistic, chen2025sand, chen2026bipedal} instead exploit locality, as the contact force depends only on the pose and velocity of the intruding body, its depth below the terrain surface, and the terrain material properties, so they remain cheap in thousands of parallel environments and on unbounded terrain.
 }
 
 \revision{%
