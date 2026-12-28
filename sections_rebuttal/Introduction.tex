@@ -53,10 +53,11 @@ We follow this approach, but leverage 3D RFT~\cite{treers2021granular, agarwal20
 Although 3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~\ref{sec:contact}), it captures the direction-dependent resistance underlying granular contact.
 An important open question is whether such a computationally efficient approximation captures sufficient contact dynamics for learning agile humanoid locomotion policies that transfer to real-world granular terrain.
 We investigate this question through cross-simulator evaluations and extensive hardware experiments.
-The scope of this work is therefore agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of its physical accuracy in quasistatic intrusion.
+The scope of this work is therefore agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.
 }
 
 \revision{%
+In this paper, we present GM-Loco, a framework for learning agile and terrain-adaptive humanoid locomotion on granular media with a GPU-parallel implementation of 3D RFT.
 Beyond agility, the adaptivity of the policy to changes in terrain material is essential for reliable autonomy, as real-world granular materials vary widely in mechanical properties.%
 }
 Since terrain properties such as stiffness are not directly observable, we train the policy via teacher-student \revision{RL} with a learned terrain encoder.
