@@ -131,8 +131,6 @@
 %    For the camera-ready, switch to the second definition to turn the color off.
 % ---------------------------------------------------------------------------
 \renewcommand{\revision}[1]{\textcolor{blue}{#1}}
-% Second round of edits (after the co-author comments of 2026-12-26), shown in red until they are agreed.
-\newcommand{\revisionred}[1]{\textcolor{red}{#1}}
 % \renewcommand{\revision}[1]{#1}
 % The cone baseline of Choi et al. and Luo et al. (cone model for the normal force, Coulomb friction for the tangential
 % force) is called Cone in the revision (Cone-RFT-Multi in the submission, whose
@@ -152,7 +150,7 @@
 Humanoid locomotion on granular terrain remains a significant challenge due to its complex foot-terrain interaction dynamics that are difficult to model.
 Existing approaches either ignore granular contact dynamics or incorporate simplified normal force models with heuristic tangential components.
 In this work, we present a physics-grounded granular contact model based on three-dimensional resistive force theory (3D RFT) and efficiently simulate granular terrain for reinforcement learning (RL) training.
-Our contact solver \revisionred{computes the three-dimensional granular contact force from a single force law}, enabling the policy to learn behaviors that transfer to real-world granular terrain where rigid contact models fail.
+Our contact solver \revision{computes the three-dimensional granular contact force from a single force law}, enabling the policy to learn behaviors that transfer to real-world granular terrain where rigid contact models fail.
 To adapt to varying terrain conditions, we train a terrain-adaptive locomotion controller via teacher-student RL, using a variational autoencoder to encode terrain information into a compact latent representation.
 Simulation studies using material point method (MPM) with NVIDIA Newton demonstrate that our method generalizes to unseen granular terrains and demonstrates zero-shot terrain identification and adaptation.
 In particular, policies trained with our contact model achieve an 85\% success rate on deep, low-friction sand where heuristic granular models reach at most 8\%, and 100\% success across basalt, sand, and poppy seed terrains where rigid-contact policies fail entirely.
