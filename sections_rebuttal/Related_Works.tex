@@ -6,7 +6,7 @@ Particle-based methods such as DEM~\cite{zhang2024chrono} \revision{and continuu
 %\revision{Nevertheless, precise contact modeling, which is crucial for large-terrain simulation, necessitates fine-grained resolution, rendering MPM impractical for integration into a learning pipeline. \ye{I thought the problem for MPM is from the high computation burden rather than the resolution, isn't it?}}
 computationally burdensome to scale for larger terrains and thousands of parallel simulations necessary for RL training.
 Simplified contact models, including spring-damper compliant models~\cite{leesoft}, linear viscoelastic models~\cite{lynch2020soft, lynch2024efficient}, and rate-dependent plastic models~\cite{ding2013foot, vasilopoulos2014compliant}, reduce this cost but oversimplify the fluidic nature of granular mechanics and poorly align with real-world granular behavior.
-In this work, we incorporate RFT~\cite{li2013terradynamics, agarwal2021surprising, treers2021granular, agarwal2023mechanistic} into the granular media contact model.
+In this work, we incorporate RFT~\cite{li2013terradynamics, agarwal2021surprising}, particularly 3D RFT~\cite{treers2021granular, agarwal2023mechanistic}, into the granular media contact model.
 RFT computes the quasistatic reaction force on an intruding body from its velocity direction, orientation, and penetration depth with parameters fit from intrusion experiments, which places it between simplified contact models and high-fidelity particle-based models.
 % \revision{
 % Recent works on legged locomotion have demonstrated the use of RFT in policy learning as a promising approach~\cite{choi2023learning,chen2024identifying,luo2025mild}.
@@ -26,7 +26,7 @@ To explicitly model granular contact, previous works on quadrupedal~\cite{choi20
 % NOTE: explores neither parallel simulation for learning nor policy evaluation is the authors' statement. Confirm both against arXiv:2606.19504.
 \revision{Recent work~\cite{brown2026simulating} integrates 3D RFT into the MuJoCo physics engine to simulate robotic locomotion in sand, but it neither explores parallel simulation for policy learning nor evaluates learned policies.}
 In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics and integrate it into IsaacLab~\cite{mittal2025isaac}.
-\revision{Our GPU-parallel implementation enables RL training across thousands of environments, and we show that the policies trained with it transfer to MPM simulation and to humanoid hardware.}
+\revision{Our GPU-parallel implementation enables RL training across thousands of environments, and we show that the policies trained with it transfer to MPM simulation and to real-world hardware experiments.}
 
 
 \subsection{Terrain-Adaptive Locomotion}
@@ -46,5 +46,5 @@ Other works estimate robot states~\cite{ji2022concurrent, choi2023learning, luo2
 %\junnosukereply{Cut a few sentences.}
 The training pipeline follows a teacher-student RL framework that leverages an expert teacher to guide a student with a restricted observation space~\cite{chen2020learning,lee2020challenging,miki2022learning,wu2025learn}.
 In this work, we adopt a terrain parameter estimation approach with teacher-student RL.
-Unlike prior works, \revision{in which the latent is shaped only by the policy objective, we train the terrain encoder as a VAE whose decoder reconstructs a physical parameter of the contact model, so that} our approach recovers terrain stiffness from proprioception.
+Unlike prior works, \revision{in which the latent is shaped only by the policy objective, we train the terrain encoder as a VAE whose decoder reconstructs the terrain stiffness of the contact model, which the student estimates from proprioception}.
 We demonstrate that this architecture enables terrain-adaptive behaviors including swing foot clearance modulation on soft granular surfaces.

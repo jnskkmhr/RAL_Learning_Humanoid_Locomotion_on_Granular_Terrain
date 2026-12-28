@@ -1219,7 +1219,7 @@ In Sec.~II-B, we have added:
 \manuscript{
 \revision{Recent work~[27] integrates 3D RFT into the MuJoCo physics engine to simulate robotic locomotion in sand, but it neither explores parallel simulation for policy learning nor evaluates learned policies.}
 In this work, we develop a granular terrain contact model derived entirely from 3D RFT without resorting to heuristics and integrate it into IsaacLab~[17].
-\revision{Our GPU-parallel implementation enables RL training across thousands of environments, and we show that the policies trained with it transfer to MPM simulation and to humanoid hardware.}
+\revision{Our GPU-parallel implementation enables RL training across thousands of environments, and we show that the policies trained with it transfer to MPM simulation and to real-world hardware experiments.}
 }
 
 \textbf{(b) Relation to standard teacher-student training.}
@@ -1237,7 +1237,7 @@ The contribution is therefore the combination of a physically grounded contact m
 We have made this distinction explicit in Sec.~II-C:
 
 \manuscript{
-Unlike prior works, \revision{in which the latent is shaped only by the policy objective, we train the terrain encoder as a VAE whose decoder reconstructs a physical parameter of the contact model, so that} our approach recovers terrain stiffness from proprioception.
+Unlike prior works, \revision{in which the latent is shaped only by the policy objective, we train the terrain encoder as a VAE whose decoder reconstructs the terrain stiffness of the contact model, which the student estimates from proprioception}.
 }
 }
 
