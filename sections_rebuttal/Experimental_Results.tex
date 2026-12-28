@@ -4,7 +4,7 @@ We evaluate the performance of the proposed control system for robust walking an
 
 \subsection{Simulation Evaluation}
 
-We \revision{first} examine how the contact model used during training affects the bipedal locomotion policy, evaluating torso stability and tracking accuracy under straight-line and turning walking, as well as robustness to unmodeled payload.
+We \revision{first} examine how the contact model used during training affects the bipedal locomotion policy \revision{by evaluating the success rate and path tracking error in circular walking on flat and rough terrain and in straight walking on deep sand}.
 \revision{We then compare the contact models against the material point method (MPM) in two rigid body intrusion experiments, in terms of contact force, horizontal travel distance, and ground penetration.}
 
 Next, we evaluate our terrain-adaptive policy across basalt, sand, and poppy seed terrain and compare it against policies trained with the rigid and 3D RFT contact models.
@@ -25,12 +25,11 @@ An episode is considered a failure if the robot violates the base height constra
 The tracking error is measured as the mean absolute error between the commanded and measured base velocity, computed over $10$\,s episodes.
 
 \textbf{3D RFT facilitate the best RL policy performance.}
-We \revision{first} evaluate the contribution of each contact model to the RL policy performance of bipedal locomotion \revision{by training a PPO policy with each of them}.
+\revision{We first train a PPO policy with each contact model.}
 The compared models are (1) IsaacLab's default rigid contact model (\modelrigid), (2) 2D RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), (3) the jammed granular cone model with a Coulomb friction model~\cite{choi2023learning, luo2025mild} (\modelconemulti), \revision{and} (4) \modelthreedrft~\cite{agarwal2023mechanistic}.
 We then evaluate each policy with MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
 We select three evaluation scenarios, circular walking on flat terrain and \revision{on rough terrain with a sinusoidal height profile}, and straight walking on deep sand with a $30$\,cm depth and a low internal friction angle of $20^\circ$.
-More details on the terrain geometry are available on the supplementary project page.
-These scenarios are chosen to highlight the performance difference among \modeltwodrft, \modelconemulti, and \modelthreedrft policies, especially when the terrain involves complex tangential-direction intrusion dynamics.
+These scenarios are chosen to highlight the performance difference among \revision{different contact models}, especially when the terrain involves complex tangential-direction intrusion dynamics.
 As shown in Table~\ref{tab:contact-ablation}, \modelthreedrft outperforms the baselines in all three scenarios, and the performance gap is more significant when the robot walks on rough terrain or deep sand.
 This is because \modelthreedrft better captures tangential intrusion dynamics, which is crucial for stabilization in lateral direction.
 While domain randomization helps improve the performance of \modeltwodrft and \modelconemulti policies, it is not sufficient to match the performance of \modelthreedrft under difficult terrain conditions.
@@ -69,9 +68,9 @@ While domain randomization helps improve the performance of \modeltwodrft and \m
 \end{table}
 
 \textbf{\revision{3D RFT intrusion results align more closely with MPM than other contact models.}}
-\revision{To support this explanation, we compare the contact models directly against MPM in two rigid body intrusion experiments (Fig.~\ref{fig:sim-contact-ablation}), first in the ground reaction force and second in the resulting motion of the body.
+\revision{To better justify the superior performance of the \modelthreedrft policy in MPM, we compare the contact models against MPM in two rigid body intrusion experiments (Fig.~\ref{fig:sim-contact-ablation}), in terms of the ground reaction force and the resulting motion of the body.
 First, following the intrusion experiment of~\cite{agarwal2023mechanistic}, a $7.5$\,cm cube buried $27$\,cm deep is moved at $0.1$\,m/s along directions from $75^\circ$ upward to $75^\circ$ downward.
-The force of \modelthreedrft follows that of MPM over all directions (Fig.~\ref{fig:sim-contact-ablation}(a)), with an RMS difference of $14\%$ of the MPM force, against $104\%$ for \modeltwodrft and $61\%$ for \modelconemulti, whose force vanishes once the cube rises.
+\modelthreedrft produces a ground reaction force closely aligned with MPM over all directions (Fig.~\ref{fig:sim-contact-ablation}(a)), with an RMS difference of $14\%$ of the MPM force, against $104\%$ for \modeltwodrft and $61\%$ for \modelconemulti, whose force vanishes once the cube rises.
 Second, we drop} a $35$\,kg object, whose mass matches the Unitree G1 robot's, \revision{from} a height of $0.1$\,m above the surface with a forward velocity of $1.0$\,m/s\revision{, onto grounds with randomized} grain density $\density$ and internal and surface friction coefficients $\intfric, \surffric$\revision{, and compare its} horizontal travel distance and sinkage \revision{with those of MPM on the same ground (Fig.~\ref{fig:sim-contact-ablation}(b)).
 The travel distance of \modelthreedrft correlates with that of MPM with a coefficient of $0.96$, against $0.53$ for \modeltwodrft and $0.55$ for \modelconemulti, and its sinkage is the closest to that of MPM in $93\%$ of the trials.}
 
@@ -140,12 +139,12 @@ Further implementation details are available on our project page.
     \centering
     \begin{minipage}[t]{0.49\linewidth}
         \centering
-        {\scriptsize PPO-Rigid\par}
+        {\scriptsize\strut PPO-Rigid\par}
         \includegraphics[width=\linewidth]{figures_rebuttal/jump_rigid_rtx.pdf}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.49\linewidth}
         \centering
-        {\scriptsize PPO-3D-RFT\par}
+        {\scriptsize\strut PPO-3D-RFT\par}
         \includegraphics[width=\linewidth]{figures_rebuttal/jump_forward_rtx.pdf}
     \end{minipage}
     \caption{\revision{Two rollouts on packed poppy seeds in Newton MPM. PPO-Rigid falls before takeoff. The PPO-3D-RFT policy jumps forward and lands on both feet.}}

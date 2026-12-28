@@ -37,14 +37,14 @@ Locomotion on granular terrain therefore remains a difficult open problem for le
 \end{figure}
 
 \revision{%
-GPU-accelerated parallel simulation~\cite{makoviychuk2021isaac, mittal2025isaac} has unlocked the potential of reinforcement learning (RL) for agile and robust locomotion on diverse terrains~\cite{lee2020challenging, miki2022learning, wu2025learn, radosavovic2024real}, yet mainstream robotics simulators do not capture granular contact behavior.
+GPU-accelerated parallel simulation~\cite{mittal2025isaac} has unlocked the potential of reinforcement learning (RL) for agile and robust locomotion on diverse terrains~\cite{lee2020challenging, miki2022learning, wu2025learn, radosavovic2024real}, yet mainstream robotics simulators do not capture granular contact behavior.
 Granular terrain can be simulated with particle-based, continuum, or reduced-order models.
 Particle-based and continuum models such as the discrete element method (DEM)~\cite{zhang2024chrono}, the material point method (MPM)~\cite{daviet2016semi}, and the continuous representation model (CRM)~\cite{unjhawala2026physics} represent granular media faithfully~\cite{werner2026material}, but their computational cost and memory grow with the terrain size, which prevents the large-scale batched simulation that RL requires.
 Reduced-order models~\cite{li2013terradynamics, agarwal2023mechanistic, chen2025sand, chen2026bipedal} instead exploit locality, where the contact force depends only on the state of the intruding body, its penetration depth, and the material properties, and thus remain cheap in thousands of parallel environments and on unbounded terrain.
 }
 
 \revision{%
-Among them, resistive force theory (RFT)~\cite{li2013terradynamics} is the experimentally validated force model for legged locomotion on granular media~\cite{hubicki2016tractable, chang2020learning, xiong2017stability, gosyne2018bipedial, chen2025sand, chen2026bipedal}.
+Among them, resistive force theory (RFT)~\cite{li2013terradynamics} is the experimentally validated force model for legged locomotion on granular media~\cite{hubicki2016tractable, xiong2017stability}.
 Recent works~\cite{choi2023learning, luo2025mild} incorporate reduced-order granular contact models into RL training, such as a hybrid of a jammed granular cone model and a Coulomb friction model.
 We follow this approach, but leverage 3D RFT~\cite{treers2021granular, agarwal2023mechanistic}, which predicts the three-dimensional ground reaction force from a single force law.
 }
