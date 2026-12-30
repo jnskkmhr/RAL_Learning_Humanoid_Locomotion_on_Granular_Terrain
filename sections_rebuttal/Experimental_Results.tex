@@ -26,7 +26,7 @@ The tracking error is measured as the mean absolute error between the commanded 
 
 \textbf{3D RFT facilitate the best RL policy performance.}
 \revision{We first train a PPO policy with each contact model.}
-The compared models are (1) IsaacLab's default rigid contact model (\modelrigid), (2) 2D RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), (3) the jammed granular cone model with a Coulomb friction model~\cite{choi2023learning, luo2025mild} (\modelconemulti), \revision{and} (4) \modelthreedrft~\cite{agarwal2023mechanistic}.
+The compared models are (1) IsaacLab's default rigid contact model (\modelrigid), (2) 2D RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), (3) the jammed granular cone model~\cite{choi2023learning, luo2025mild} with a Coulomb friction model (\modelconemulti), \revision{and} (4) \modelthreedrft~\cite{agarwal2023mechanistic}.
 We then evaluate each policy with MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
 We select three evaluation scenarios, circular walking on flat terrain and \revision{on rough terrain with a sinusoidal height profile}, and straight walking on deep sand with a $30$\,cm depth and a low internal friction angle of $20^\circ$.
 These scenarios are chosen to highlight the performance difference among \revision{different contact models}, especially when the terrain involves complex tangential-direction intrusion dynamics.
