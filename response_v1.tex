@@ -723,7 +723,7 @@ The reward encourages the swing foot to reach this target height as follows:
 \begin{equation*}
     r_{\mathrm{clearance}} = \exp\!\Big(-\tfrac{1}{\sigma}\sum_{f \in \{\mathrm{L},\mathrm{R}\}} \big(p_{f,z} - p_f^{\mathrm{des}}\big)^2 \tanh\!\big(2\,\|\mathbf{v}_{f,xy}\|\big)\Big), \qquad \sigma = 0.05.
 \end{equation*}
-The $\tanh$ factor activates the reward only for a foot that moves horizontally, which is the swing foot.
+The $\tanh$ factor activates the reward only for a foot moving horizontally.
 
 \textbf{Relation to soft and stiff terrain.}
 $p_f^{\mathrm{des}}$ is the same on rigid and on soft ground, so the larger clearance on soft terrain in Figs.~8 and~9 is not prescribed by the reward.
