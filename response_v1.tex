@@ -549,10 +549,9 @@ We use the published coefficients of Ref.~[11] and replicate its intrusion exper
 We now state the scope of the paper in Sec.~I:
 
 \manuscript{
-\revision{Although 3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~III), it captures the direction-dependent resistance underlying granular contact.
+\revision{3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~III).
 An important open question is whether such a computationally efficient approximation captures sufficient contact dynamics for learning agile humanoid locomotion policies that transfer to real-world granular terrain.
-We investigate this question through cross-simulator evaluations and extensive hardware experiments.
-The scope of this work is therefore agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.}
+The scope of this work is agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.}
 }
 
 The comparison with MPM in Sec.~V-A has a different purpose.
@@ -712,25 +711,25 @@ We have stated the regime of validity of the model in Sec.~III (quoted in Commen
 We thank the reviewer for pointing out that this connection was not explained, and we have added it to Sec.~IV.
 
 \textbf{Connection between terrain estimation and behavior.}
-The contact model exposes one scalar that sets the strength of the medium, the media-dependent scaling coefficient $\mediascaling = \density g \scalingmu$ of Eq.~(1).
-Its normalized value $\mediascalingnorm$ is randomized in training and is given to the teacher encoder as privileged information, and the VAE decoder reconstructs $\mediascalingnorm$ from the latent variable, so the latent space is organized by terrain strength.
-The policy is conditioned on this latent variable, which the student infers from its proprioceptive history.
-The behavior can therefore change with terrain strength although all terrains share one reward function.
-The intervention test in Comment~\ref{c:r6stiff} confirms this dependence. When the terrain estimate given to the policy is replaced, the swing height follows the replaced estimate on every ground.
+No reward term makes the swing foot motion depend on the terrain stiffness.
+All terrains share one reward function, and the target height of the swing foot is the same constant on every terrain.
+The policy instead receives the terrain latent, which encodes the normalized media-dependent scaling coefficient $\mediascalingnorm$ of the contact model (Eq.~(1)).
+The swing foot motion changes with this latent.
+In the intervention test of Comment~\ref{c:r6stiff}, we replace the terrain estimate given to the policy, and the swing height follows the replaced estimate on every ground.
 
 \textbf{The desired foot position.}
-$p_f^{\mathrm{des}}$ is the target height of the swing foot in the foot-clearance reward.
-It is a constant of 10\,cm above the undeformed terrain surface.
-The reward is
+$p_f^{\mathrm{des}}$ is the target height of the swing foot in the foot-clearance reward, a constant of 10\,cm above the undeformed terrain surface.
+The reward encourages the swing foot to reach this target height as follows:
 \begin{equation*}
-    r_{\mathrm{clearance}} = \exp\!\Big(-\tfrac{1}{\sigma}\sum_{f \in \{\mathrm{L},\mathrm{R}\}} \big(p_{f,z} - p_f^{\mathrm{des}}\big)^2 \tanh\!\big(2\,\|\mathbf{v}_{f,xy}\|\big)\Big), \qquad \sigma = 0.05,
+    r_{\mathrm{clearance}} = \exp\!\Big(-\tfrac{1}{\sigma}\sum_{f \in \{\mathrm{L},\mathrm{R}\}} \big(p_{f,z} - p_f^{\mathrm{des}}\big)^2 \tanh\!\big(2\,\|\mathbf{v}_{f,xy}\|\big)\Big), \qquad \sigma = 0.05.
 \end{equation*}
-so it is active only for a foot that is moving horizontally, that is, during swing.
+The $\tanh$ factor activates the reward only for a foot that moves horizontally, which is the swing foot.
 
 \textbf{Relation to soft and stiff terrain.}
-$p_f^{\mathrm{des}}$ does not depend on the terrain, and the target is the same on rigid and on soft ground.
-The larger clearance on soft terrain in Figs.~8 and~9 is therefore not prescribed by the reward but emerges from training.
-We attribute it to the deeper sinkage of the stance foot on softer terrain. A swing foot that is not lifted clear of the medium meets resistive forces that degrade velocity tracking and raise the energy penalty, so the policy raises the foot above the fixed target.
+$p_f^{\mathrm{des}}$ is the same on rigid and on soft ground, so the larger clearance on soft terrain in Figs.~8 and~9 is not prescribed by the reward.
+The target is measured from the undeformed surface, while the stance foot sinks below this surface on softer terrain.
+The swing foot then has to be lifted further from its sunk position to reach the same target height.
+The policy learns this adaptation of the foot motion from the terrain latent.
 We have added the following to Sec.~IV-B:
 
 \manuscript{
@@ -745,19 +744,13 @@ No reward term depends on the terrain parameters, so the terrain-dependent behav
 }
 {\label{c:r6style}
 We thank the reviewer for the observation.
-The walking and running policy is not trained to imitate human motion. No motion-capture reference or style prior is used, and the gait is shaped only by the reward terms.
-The style that the reviewer describes comes mainly from two groups of terms.
-
-\begin{itemize}[leftmargin=*]
-  \item \textbf{Foot orientation.}
-    The reward penalizes the roll and pitch of the feet, both during swing and at contact, so that the sole stays parallel to the ground.
-    We introduced these terms to avoid toe-first contact, which digs the foot into the medium, and to keep the full sole as bearing area, which reduces sinkage.
-    As a consequence, the gait is flat-footed and has no heel-strike to toe-off roll of the ankle as in human walking.
-  \item \textbf{Swing height.}
-    The clearance reward targets a constant swing height of 10\,cm above the undeformed surface (Comment~\ref{c:r6reward}).
-    On soft terrain the stance foot sinks, so the visible distance between the swing foot and the deformed surface is smaller than on rigid ground.
-\end{itemize}
-
+A human-like gait is not the goal of this work, and we focus instead on robust and agile locomotion on granular terrain.
+The policy is not trained to imitate human motion.
+No motion-capture reference or style prior is used, and the gait is shaped only by the reward terms.
+The style that the reviewer describes comes mainly from the foot orientation terms.
+The reward penalizes the roll and pitch of the feet, both during swing and at contact, so that the sole stays parallel to the ground.
+We introduced these terms to avoid toe-first contact, which digs the foot into the medium, and to keep the full sole as bearing area, which reduces sinkage.
+As a consequence, the gait is flat-footed and has no heel-strike to toe-off roll of the ankle as in human walking.
 We also note that in Fig.~9 it is the baseline PPO policy that drags its foot, while the proposed policy keeps a positive clearance.
 Human-like ankle rolling could be obtained by adding a motion prior to the reward, which we leave for future work.
 }
@@ -1056,7 +1049,7 @@ It consists of the following.
 The first contribution in Sec.~I now reads:
 
 \manuscript{
-\revision{A GPU-parallel implementation of 3D RFT that enables RL training of humanoid locomotion in thousands of parallel environments, and a comparison of the policies trained with it against policies trained with other reduced-order contact models.}
+\revision{A GPU-parallel implementation of 3D RFT that enables RL training of humanoid locomotion in thousands of parallel environments, and a comparison against policies trained with other reduced-order contact models.}
 }
 
 In Sec.~II-B, we have added:
@@ -1115,10 +1108,9 @@ The revised text in Sec.~III reads:
 The scope of the paper is now stated in Sec.~I:
 
 \manuscript{
-\revision{Although 3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~III), it captures the direction-dependent resistance underlying granular contact.
+\revision{3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~III).
 An important open question is whether such a computationally efficient approximation captures sufficient contact dynamics for learning agile humanoid locomotion policies that transfer to real-world granular terrain.
-We investigate this question through cross-simulator evaluations and extensive hardware experiments.
-The scope of this work is therefore agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.}
+The scope of this work is agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.}
 }
 }
 

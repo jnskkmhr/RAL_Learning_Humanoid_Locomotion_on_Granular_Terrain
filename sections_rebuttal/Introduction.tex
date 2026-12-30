@@ -45,15 +45,15 @@ Reduced-order models~\cite{li2013terradynamics, agarwal2023mechanistic, chen2025
 
 \revision{%
 Among them, resistive force theory (RFT)~\cite{li2013terradynamics} is the experimentally validated force model for legged locomotion on granular media~\cite{hubicki2016tractable, xiong2017stability}.
-Recent works~\cite{choi2023learning, luo2025mild} incorporate reduced-order granular contact models into RL training, but they combine a vertical force model with separately tuned heuristic terms for the horizontal force.
-We instead leverage 3D RFT~\cite{treers2021granular, agarwal2023mechanistic}, which predicts the three-dimensional ground reaction force from a single force law, and we show in MPM simulation and on hardware that it improves the policy.
+Recent works~\cite{choi2023learning, luo2025mild} use reduced-order granular contact models in RL training, with a jammed granular cone model for the vertical force and a separately tuned heuristic term for the horizontal force.
+This vertical force is the same whether the foot moves straight down or slides while sinking, although granular resistance depends on this direction~\cite{li2013terradynamics}.
+We instead leverage 3D RFT~\cite{treers2021granular, agarwal2023mechanistic}, which predicts the ground reaction force as a function of the intrusion direction from a single force law, and we show in MPM simulation and on hardware that it improves the policy.
 }
 
 \revision{%
-Although 3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~\ref{sec:contact}), it captures the direction-dependent resistance underlying granular contact.
+3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~\ref{sec:contact}).
 An important open question is whether such a computationally efficient approximation captures sufficient contact dynamics for learning agile humanoid locomotion policies that transfer to real-world granular terrain.
-We investigate this question through cross-simulator evaluations and extensive hardware experiments.
-The scope of this work is therefore agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.
+The scope of this work is agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.
 }
 
 
@@ -110,7 +110,7 @@ To the best of our knowledge, no prior work has shown a humanoid robot performin
 % To the best of our knowledge, this is the first study of dynamic multi-gait humanoid locomotion, including running and jumping, on granular terrain.
 In summary, our key contributions are:
 \begin{itemize}
-\item \revision{A GPU-parallel implementation of 3D RFT that enables RL training of humanoid locomotion in thousands of parallel environments, and a comparison of the policies trained with it against policies trained with other reduced-order contact models.}
+\item \revision{A GPU-parallel implementation of 3D RFT that enables RL training of humanoid locomotion in thousands of parallel environments, and a comparison against policies trained with other reduced-order contact models.}
 % "and gait frequency" removed from the next item (Reviewer 6, experiments comment 3): no result in the paper shows it.
 \item A terrain-adaptive locomotion policy that produces adaptive swing foot clearance under changing terrain stiffness.
 \item Demonstration of \revision{diverse} dynamic humanoid locomotion \revision{behaviors}, including \revision{lateral and} circular walking \revision{and} running over simulation and real-world granular terrain\revision{, and jumping in simulation}.
