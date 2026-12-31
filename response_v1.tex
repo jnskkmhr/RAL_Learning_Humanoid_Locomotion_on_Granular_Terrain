@@ -55,6 +55,7 @@
 
 % Revised text is shown in blue, same as in main_revised.tex.
 \renewcommand{\revision}[1]{\textcolor{blue}{#1}}
+\newcommand{\deprecate}[1]{\textcolor{teal}{\%#1}}
 % Placeholder marker. Search for \todo before submitting; nothing should remain.
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 % Text quoted from the revised manuscript: italic, with vertical space above and below so that it
@@ -289,6 +290,7 @@ The authors demonstrate running and jumping at speeds of up to 2.5 m/s, which ma
 \end{itemize}
 }
 {\label{c:r5quasi}
+\junnosukereply{@Ye please check.}
 We agree that the regime of validity should be stated explicitly.
 We have added a paragraph on it to Sec.~III and a statement of the limitation to Sec.~VI, and both are quoted at the end of this response.
 
@@ -541,12 +543,15 @@ Therefore, we rely on the hardware experiments in Sec.~V-B for our final conclus
 1) Why did the authors choose to evaluate the performance of reduced-order models including 3D-RFT by reproducing the results of MPM simulations, instead of conducting hardware experiments and comparing with the real measurements from either loading cells or force sensors (it should be)? I believe this is more convincing that the 3D-RFT can produce realistic force calculations.
 }
 {\label{c:r6force}
+\junnosukereply{@Ye Please check.}
 We thank the reviewer for raising this point.
 In this work, we do not re-evaluate the force accuracy of 3D RFT against real force measurements, as this validation has been carried out in the literature.
-The planar RFT was established from force measurements on plates intruding into granular media~[10], and 3D RFT was verified against intrusion experiments in DEM simulation~[11].
+\deprecate{The planar RFT was established from force measurements on plates intruding into granular media~[10], and 3D RFT was verified against intrusion experiments in DEM simulation~[11].}
+\junnosuke{The planar RFT work from Chen Li et. al. derives a parametric force model as a fourier series based on plate intrusion experiments~[10], and 3D RFT is verified against intrusion data in DEM simulation~[11].}
 We kindly refer the reviewer to Ref.~[11] for the force accuracy of the model.
 We use the published coefficients of Ref.~[11] and replicate its intrusion experiment in Sec.~V-A (Fig.~4(a)).
-We now state the scope of the paper in Sec.~I:
+\deprecate{We now state the scope of the paper in Sec.~I:}
+\junnosuke{Our work does not aim for proposing a new physics model and we clarrified the scope more clearly in Sec.~I:}
 
 \manuscript{
 \revision{3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~III).
@@ -554,10 +559,16 @@ An important open question is whether such a computationally efficient approxima
 The scope of this work is agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.}
 }
 
+\deprecate{
 The comparison with MPM in Sec.~V-A has a different purpose.
 It supports the comparison of trained policies by showing how the contact models differ on a body with the mass of the robot.
 A simulation reference lets us vary the density and the friction coefficients independently and repeat the same initial condition for every model, which is difficult in a physical test bed.
 For the complete system, the Unitree G1 has no force sensors in its feet, so the hardware evidence that we provide is the locomotion performance of the trained policies.
+}
+\junnosuke{
+  We compared reduced order models against MPM to demonstrate 3D RFT's simulation results better align with MPM in terms of contact force and intrusion states.
+  We attribute superior performance of 3D-RFT-PPO policy over other baselines in Sec.~V-A to this better simulation alignment.
+  }
 }
 
 \review[Cone-RFT-Multi results in Fig. 5]{
@@ -761,24 +772,33 @@ Human-like ankle rolling could be obtained by adding a motion prior to the rewar
 1) The hardware experiments seem to be not very comprehensive. Although the authors demonstrate successful humanoid locomotion on several granular terrains, the hardware experiments are not to substantiate the advantages of the proposed 3D-RFT contact model. I would suggest extending the comparisons in Table I to hardware experiments, particularly for turning and lateral locomotion. Furthermore, quantitative comparisons of foot--terrain interaction characteristics, such as foot sinkage, slippage, and rotation during the stance phase, would help readers understand how the improved contact modeling during policy training contributes to enhanced locomotion performance.
 }
 {\label{c:r6hw}
+\junnosukereply{@Ye Please check.}
 We thank the reviewer for this suggestion.
 We have added a hardware comparison of the policies trained with \modelthreedrft, \modeltwodrft, and Cone, which are the three contact models of Table~I, in lateral walking on dry sand.
+\junnosuke{We have added a hardware comparison of the policies trained with \modelthreedrft, \modeltwodrft, and Cone (same as baselines from Table~1) in lateral walking task.}
 The result is the new panel (c) of Fig.~6, and it reports the slippage and the rotation of the foot during the stance phase, as the reviewer suggests.
+\junnosuke{We have included the new results in panel (c) of Fig.~6 and reported the slippage and the rotation of the foot during the stance phase.}
+\junnosuke{Each policy walks sideways across the volleyball court in left and right directions, at a commanded lateral speed of 0.5\,m/s.}
 
-\textbf{Protocol.}
-Each policy walks sideways across the volleyball court once in each direction, at a commanded lateral speed of about 0.5\,m/s.
+\deprecate{
+\textbf{Experiment setting.}
+Each policy walks sideways across the volleyball court in left and right directions, at a commanded lateral speed of 0.5\,m/s.
 The two directions are pooled.
 All quantities are estimated from the onboard sensing of the robot, which is recorded at 50\,Hz.
+}
 
 \textbf{Metrics.}
-Forward position drift is the absolute displacement along the forward axis of the robot within windows of 2\,s that do not overlap, where the axis is reset at the start of each window.
+\junnosuke{We report forward positin drift, stance foot slippage, foot yaw rotation, and swing foot clearance as our evaluation metrics.}
+\deprecate{Forward position drift is the absolute displacement along the forward axis of the robot within windows of 2\,s that do not overlap, where the axis is reset at the start of each window.}
+\junnosuke{Forward position drift is the absolute displacement along the forward axis of the robot within windows of 2\,s.}
+Foot slippage is the horizontal displacement of the sole between the start and the end of a stance phase. 
 A stance phase is detected from the height and the vertical velocity of the foot.
-Foot slippage is the horizontal displacement of the sole between the start and the end of a stance phase, and foot yaw is the range of the heading of the foot within the stance phase.
-Swing clearance is the peak height of the foot during swing above its local low position.
-It is not measured from the sand surface.
+Foot yaw is the foot's heading angle within the stance phase.
+\deprecate{Swing foot clearance is the peak height of the foot during swing above its local low position.}
+\junnosuke{Swing foot clearance is the peak height of the foot during swing phase above stance foot's location.}
 
 \begin{center}
-  \captionof{table}{Lateral walking on dry sand on hardware, mean $\pm$ standard deviation over the windows and steps of two passes per policy.}
+  \captionof{table}{Lateral walking on dry sand on hardware, mean $\pm$ standard deviation over the windows and steps of two passes per policy. \junnosuke{Please mark the best value and add up/down arrow for each property.}}
   \label{tab:r-hw-lateral}
   \small
   \begin{tabular}{@{}lccc@{}}
@@ -795,11 +815,13 @@ It is not measured from the sand surface.
 \end{center}
 
 \textbf{Result.}
-Table~\ref{tab:r-hw-lateral} lists the values behind Fig.~6(c).
+Table~\ref{tab:r-hw-lateral} lists the values of Fig.~6(c).
 Compared with \modeltwodrft, the \modelthreedrft policy shows 47\% less forward position drift, 21\% less foot slippage, and 37\% less foot yaw.
-Compared with Cone, the \modelthreedrft policy has a lower mean foot slippage and 32\% higher swing clearance, the Cone policy has the smallest foot yaw, and the forward position drift of the two policies is comparable.
-A higher swing clearance could help the foot avoid raised sand during swing, which we regard as a hypothesis.
-The paragraph added to Sec.~V-B reads:
+Compared with Cone, the \modelthreedrft policy has a lower mean foot slippage and 32\% higher swing clearance, yet the Cone policy has the smallest foot yaw.
+\deprecate{A higher swing clearance could help the foot avoid raised sand during swing, which we regard as a hypothesis.}
+\junnosuke{A higher swing clearance exposes robot to less foot dragging, thus achieving the most stable lateral walking.}
+% The paragraph added to Sec.~V-B reads:
+We have added a paragraph about hardware ablation study in Sec.~V-B:
 
 \manuscript{
 \revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and Cone on hardware in lateral walking on dry sand, with one pass per direction at about 0.5\,m/s (Fig.~6(c)).
@@ -832,25 +854,35 @@ The lower foot slippage of \modelthreedrft in lateral walking does not appear in
 2) Regarding terrain estimation in Fig. 10, the estimated terrain stiffness varies with terrain conditions, but no independent measurements are provided to validate the estimation accuracy. Since the estimated parameter has a clear physical meaning in the 3D-RFT formulation, can the authors independently characterize the intrusive strength of different granular materials and compare it with the estimated values? This would provide more convincing evidence that the policy identifies physical terrain properties rather than merely responding to changes in locomotion states.
 }
 {\label{c:r6stiff}
+\junnosukereply{@Ye Please check.}
 We thank the reviewer for this comment.
+\deprecate{
 We first clarify what the estimated quantity is, which the submitted manuscript did not state precisely.
-
 \textbf{What is estimated.}
 The quantity that we call terrain stiffness is the normalized media-dependent scaling coefficient of the 3D-RFT model, $\mediascalingnorm = \mediascaling / \mediascalingmax$ with $\mediascaling = \density g \scalingmu$ (Eq.~(1)), that is, the intrusive strength that the reviewer refers to.
 It is the single quantity through which the granular material sets the magnitude of the contact force in our contact model.
+}
+\junnosuke{
+  The terrain stiffness in our work is the normalized media-dependent scaling coefficient of the 3D-RFT model, $\mediascalingnorm = \mediascaling / \mediascalingmax$ with $\mediascaling = \density g \scalingmu$ (Eq.~(1)) which represents the intrusive strength.
+  It is the single scalar value that determines the magnitude of the contact forces in 3D RFT. 
+}
 
-\textbf{Why one value instead of density and friction.}
+
+\textbf{Why single lumped value instead of density and friction.}
 3D RFT scales the strength of the material by $\mediascaling = \density g \scalingmu$, so the density $\density$ and the internal friction coefficient $\intfric$ enter the contact force only as one lumped scaling coefficient.
 Two materials with different density and friction but the same $\mediascaling$ therefore produce the same contact forces in our contact model for a given surface friction, and it is infeasible for the estimator to recover the two parameters independently.
 For this reason, we estimate and report $\mediascalingnorm$ as one stiffness value rather than as separate material parameters.
 Knowing one of the two parameters does not resolve this in practice.
-Even when the density of a material is known from its material properties, the packing fraction of the terrain varies, for example between a loosely and a closely packed bed, and with it the effective density $\density$.
+Even when the density of a material is known from its material properties, the packing fraction of the terrain varies \deprecate{, for example between a loosely and a closely packed bed, and with it the effective density $\density$} \junnosuke{across different terrain region, thus it alters effective density}.
+\deprecate{
 The internal friction coefficient can therefore not be determined accurately from the estimate either.
 For the same reason, a reference value of the intrusive strength computed from nominal material properties would itself be uncertain for the terrains of Fig.~9.
+}
+\junnosukereply{What's the point of saying this? I would no claim like accurately estimating blah blah as this would be still a challenge even for lumped parameter.}
 
 \textbf{Limitation.}
-This is a consequence of the reduced-order contact model, which represents the effect of the material as a scaling of the contact force.
-Richer terrain models and additional sensing, such as a surface elevation map, could be promising directions for separating density from internal friction, but their validation is beyond the scope of this work.
+This is a consequence of the reduced-order contact model, which represents the effect of the material as a scaling value of the contact force.
+Richer terrain models and additional sensing, such as a surface elevation map and tactile sensors, could be promising directions for separating density from internal friction, but their validation is beyond the scope of this work.
 We have clarified these points in Sec.~IV-A:
 
 \manuscript{
@@ -859,6 +891,8 @@ As a consequence of this reduced-order model, materials with the same $\mediasca
 }
 
 \textbf{The policy acts on the estimate.}
+\junnosukereply{Do we need to show this? I mean reviewers are simply asking if independent terrain parameter estimation is possible. I mean results of R3 is also not super clear either, like at rho=1200, swing value does not differ too much across rigid, 2400, 1800 kg/m3. Shall we do more evenly scattered samples like rho=3000 (rigid), 2500, 2000, 1500, 1000, 500?}
+\junnosukereply{Also simply the paragraph it is too long. Also please stop using "... that is ..." expression, I told you explicitly not to use this as it sounds like it's too wordy.}
 To test whether the adaptation is driven by the terrain estimate, and is not merely a response to the locomotion state, we intervene on the estimate in MPM simulation.
 The robot walks at 0.5\,m/s from rigid ground over three granular layers with bulk densities of 2400, 1800, and 1200\,kg/m$^3$ and internal friction coefficients of 0.8, 0.6, and 0.6, in this order (2\,cm grid and 1.6\,cm particle spacing, as in Comment~\ref{c:r5details}).
 We first record the terrain estimate that the student decodes on each ground in a normal run.
@@ -877,11 +911,13 @@ An estimate of hard ground thus produces a low clearance and an estimate of soft
   \label{fig:r-latent-swing}
 \end{center}
 
+\junnosukereply{remove the following paragraph, not much info.}
 Conversely, the estimate does not follow the gait.
 In the same runs, the gait changes with the estimate given to the policy, but the estimate that the encoder computes from the proprioceptive history stays close to its value in the normal run. Expressed as the foot depth that corresponds to the estimated stiffness, it changes by at most 2.3\,cm on every ground, while the values given to the policy span 1.4 to 10.7\,cm.
 The encoder thus reads the effect of the ground on the robot and not the change of gait.
 
 \textbf{Consistency on hardware.}
+\junnosukereply{remove the following paragraph as well, no benefit.}
 The estimate is a parameter of the contact model and not a measured material property, so we evaluate it by its consistency and not by its absolute value.
 In the terrain transition experiment on hardware (Fig.~9), the estimate is 0.97 on the firm ground, drops to 0.3 on the soft sand pile, and returns to its value on firm ground when the robot leaves the pile.
 It also agrees with a signal that is measured independently of the encoder.
@@ -893,21 +929,27 @@ The estimate thus orders the terrains by their softness repeatably, which is the
 3) One of the major contributions claimed by the authors is the adaptation of swing foot clearance and gait frequency to varying terrain conditions. However, the current hardware results mainly demonstrate foot clearance adaptation during terrain transition. I would expect more systematic comparisons of gait characteristics across different granular terrains under identical velocity commands. Additionally, in Fig. 8, the reduction in peak ankle torque alone is insufficient to justify the claims of compliant ankle control and reduced energy consumption. More quantitative analysis of ankle motion and joint mechanical power is needed.
 }
 {\label{c:r6gait}
+\junnosukereply{@Ye Please check.}
 We thank the reviewer for this comment, which led us to re-examine our claim on gait adaptation.
 After a careful analysis of the simulation and hardware data, we find that the results support the adaptation of swing foot clearance (Fig.~8), but not a consistent adaptation of gait frequency.
 We have therefore focused the second contribution on swing foot clearance, and it now reads:
+\junnosukereply{Please specify what's this second contribution is. I guess you mean second is bullet point in intro, but in this case, just better to say focus the contribution on swing foot clearance.}
 
 \manuscript{
 A terrain-adaptive locomotion policy that produces adaptive swing foot clearance under changing terrain stiffness.
 }
 
 \textbf{Gait characteristics under an identical velocity command.}
+\junnosukereply{Please simplify the following a bit more like simplify the setting part as this is already clear from manuscript?}
 To compare the gait on different ground conditions under an identical command, we analyze the hardware data of the terrain transition experiment (Fig.~9), in which the robot walks at a commanded velocity of 0.5\,m/s from firm ground over a pile of loosely packed sand.
 Table~\ref{tab:r-hw-gait} compares the strides on the two ground conditions.
+\junnosukereply{What's the stride here means??? Please explain more. Is it gait period?}
 On the sand pile, the stride period shortens by 15\% and the swing time by 21\%, while the peak ankle pitch torque in the stance phase rises by 38\% and the mechanical power of the leg joints by 59\%.
 The swing height and the range of the ankle pitch motion change by less than their standard deviation.
 The policy therefore responds to the sand pile with faster steps and a higher joint torque and power.
+\junnosukereply{Isn't that then denying our foot clearance story as well right? THat's very bad, please don't do that. You can just say clear gait adaptation is not seen. Just include gait related stuff like swing time and gait time, remove mechanical power, swing foot clearance, ankle pitch motion from table.}
 The mechanical power is the absolute product of joint torque and joint velocity, summed over the leg joints, and it is not a measure of electrical energy consumption.
+\junnosukereply{odd transition, why do you suddenly starts explaining mechanical power stuff? remove it if this is not really necessary.}
 A comparison across granular materials such as basalt and dry sand at matched walking speeds remains future work.
 We add the two clearest observations to Sec.~V-C:
 
@@ -946,6 +988,8 @@ The ankle motion and the joint mechanical power that we can report are those of 
 In these recordings, the ankle pitch torque in the stance phase has only a weak correlation with the ankle pitch angle, with a coefficient of $-0.08$ on firm ground and $-0.42$ on the sand pile, so they do not determine an ankle stiffness.
 They describe one policy on two ground conditions, and they do not compare the three controllers at 1.5\,m/s.
 The paragraph in Sec.~V-B now reads:
+\junnosukereply{We also don't necessarily have to follow what the reviewer says. It is clear that the absolute ankle joint torque is lower. And we actally so that the robot is stepping with less ankle torque and thus, less sand sprash. This was more helpful for walking over pile of soft sand to keep more stable walking gait. PPO was more wobbling. If we can just say that, that's enough. I mean we did not claim energy efficiency, so idk why reviewer is being this picky.}
+\junnosukereply{Yeah, I like changing sub section tile to lower peak ankle torque. Idk what's this "in the recorded trial" change is for. Remove it, not necessary.}
 
 \manuscript{
 \textbf{\revision{Our policy shows a lower peak ankle torque.}}
@@ -962,16 +1006,18 @@ This finding aligns with the observation in the supplementary video that our con
 }
 {\label{c:r6run}
 We thank the reviewer for this comment.
-We first clarify the term ``multi-gait''.
-We used it to say that the same framework produces several locomotion behaviors, namely straight, lateral, and circular walking, running, and jumping.
+% We first clarify the term ``multi-gait''.
+We used ``multi-gait'' to say that the same framework produces several locomotion behaviors, such as straight, lateral, and circular walking, running, and jumping.
 We did not mean an analysis of gait patterns or of transitions between gaits.
-Because the term can be read in the latter sense, we have replaced it.
-The third contribution in Sec.~I now reads:
+\junnosuke{Therefore, we have replaced ``multi-gait'' with  ``diverse locomotion behaviors'' in Sec.~I: }
+% Because the term can be read in the latter sense, we have replaced it.
+% The third contribution in Sec.~I now reads:
 
 \manuscript{
 Demonstration of \revision{diverse} dynamic humanoid locomotion \revision{behaviors}, including \revision{lateral and} circular walking \revision{and} running over simulation and real-world granular terrain\revision{, and jumping in simulation}.
 }
 
+\junnosukereply{What are the following? Remove it, just say Regarding jumping, ...., Its validation on hardware is future work....}
 Regarding running, the quantitative results are the velocity tracking on hardware at commanded velocities up to 2.5\,m/s on dry sand and basalt (Fig.~6(a) and (b)), and the success rates and tracking errors in MPM simulation for commanded velocities from 1.0 to 2.5\,m/s (Table~II).
 In addition, the revised manuscript characterizes lateral walking on hardware quantitatively in Fig.~6(c), as described in Comment~\ref{c:r6hw}.
 Regarding jumping, the jumping controller is validated in simulation (Fig.~5).
