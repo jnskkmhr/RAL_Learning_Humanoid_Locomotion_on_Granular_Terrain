@@ -195,7 +195,7 @@ Forward position drift is the displacement along the forward axis within $2$\,s 
 Next, we analyze the resulting behavior of our teacher-student policy on hardware while walking on dry sand. 
 To this end, we pay attention to the ankle pitch torque estimated from the measured motor currents.
 Fig.~\ref{fig:hardware-energy} shows the estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s).
-Our policy shows a lower peak ankle pitch torque than \modelrigid and \modelthreedrft on both legs \revision{in the recorded trial}.
+Our policy shows a lower peak ankle pitch torque than \modelrigid and \modelthreedrft on both legs.
 This finding aligns with the observation in the supplementary video that our controller exhibits the least stamping motion and kicks up the least sand among the three controllers.
 
 \begin{figure}[t]
@@ -216,7 +216,6 @@ This adaptation tracks the decoded terrain stiffness $\mediascalingnorm$, which 
 
 \revision{On hardware, we test this transition} while walking at $v = 0.5$\,m/s, as shown in Fig.~\ref{fig:adaptation-hw}.
 \ours maintains positive foot clearance throughout the transition, while the PPO policy's foot clearance repeatedly drops below the ground reference, indicating that the foot drags into the sand rather than clearing it. This is corroborated by the recorded joint torques, where PPO exhibits large, reactive torque spikes indicative of repeated balance recovery, consistent with the foot-dragging observed in the hardware video, whereas \ours maintains a comparatively bounded torque profile. The predicted ground stiffness also tracks the terrain condition, indicating that our terrain-aware policy correctly identifies the terrain.
-\revision{On the sand pile, the stride period of \ours shortens from $0.67$ to $0.57$\,s, and the mechanical power of the leg joints rises from $95$ to $150$\,W.}
 
 \begin{figure}[t]
     \vspace{1mm}
