@@ -12,25 +12,12 @@ Locomotion on granular terrain therefore remains a difficult open problem for le
 
 \begin{figure}[t]
     \centering
-    \setlength{\tabcolsep}{0pt}%
-    \hspace{0pt}%
-    % First minipage
-    \begin{minipage}[t]{0.333\linewidth}
-        \includegraphics[width=\linewidth]{figures/Results/basalt_walk_09_15_crop_blurred.pdf}
-        % \label{fig:grass}
-    \end{minipage}%  <-- % after first
-    \begin{minipage}[t]{0.333\linewidth}
-        \includegraphics[width=\linewidth]{figures/Results/sand_run_01_83_crop_blurred.pdf}
-        % \label{fig:basalt}
-    \end{minipage}%  <-- % after second (YOU WERE MISSING THIS)
-    \begin{minipage}[t]{0.333\linewidth}
-        \includegraphics[width=\linewidth]{figures/Results/beach_05_63_crop.pdf}
-        % \label{fig:beach}
-    \end{minipage}
-    \vspace{-3mm}
+    \includegraphics[width=\linewidth]{figures_rebuttal/fig1_overview.pdf}
+    \vspace{-4mm}
     \caption{
-    The figure illustrates deployment of our policy on real-world granular terrains.
-    Terrain corresponds to basalt (left), dry sand (center), and beach sand (right).
+    \revision{Overview of GM-Loco.
+    Top: a terrain-adaptive policy trained with a GPU-parallel 3D RFT contact model transfers zero-shot to the real humanoid running on a beach.
+    Bottom: deployment on basalt, dry sand, and beach sand.}
     }
     \label{fig:hardware-results}
     \vspace{-6mm}
@@ -44,16 +31,12 @@ Reduced-order models~\cite{li2013terradynamics, agarwal2023mechanistic, chen2025
 }
 
 \revision{%
-Among them, resistive force theory (RFT)~\cite{li2013terradynamics} is the experimentally validated force model for legged locomotion on granular media~\cite{hubicki2016tractable, xiong2017stability}.
-Recent works~\cite{choi2023learning, luo2025mild} use reduced-order granular contact models in RL training, with a jammed granular cone model for the vertical force and a separately tuned heuristic term for the horizontal force.
-This vertical force is the same whether the foot moves straight down or slides while sinking, although granular resistance depends on this direction~\cite{li2013terradynamics}.
-We instead leverage 3D RFT~\cite{treers2021granular, agarwal2023mechanistic}, which predicts the ground reaction force as a function of the intrusion direction from a single force law, and we show in MPM simulation and on hardware that it improves the policy.
-}
-
-\revision{%
-3D RFT was originally developed for quasistatic intrusion and does not consider velocity-dependent and added-mass effects (Sec.~\ref{sec:contact}).
-An important open question is whether such a computationally efficient approximation captures sufficient contact dynamics for learning agile humanoid locomotion policies that transfer to real-world granular terrain.
-The scope of this work is agile humanoid locomotion on granular terrain through 3D RFT, and we rely on prior work for the validation of the physical accuracy of the model in quasistatic intrusion.
+Recent RL work~\cite{choi2023learning, luo2025mild} models granular contact by combining a vertical jammed-cone force with a separately tuned horizontal friction heuristic.
+Because this decoupled formulation ignores the coupling between vertical and tangential motion, it misrepresents tangential drag under oblique or deep intrusion and loses resistance as soon as a buried foot begins to rise.
+While this decoupled approach is effective on shallow, flat ground, these limitations cause policies to degrade on rough terrain, deep loose sand, and lateral walking, where oblique intrusion and foot burial play a larger role.
+We instead use 3D resistive force theory (3D RFT)~\cite{treers2021granular, agarwal2023mechanistic}, which predicts smooth, direction-coupled three-dimensional resistance from a single unified formulation.
+Although 3D RFT was originally developed for quasistatic intrusion and neglects velocity-dependent and added-mass effects (Sec.~\ref{sec:contact}), an important open question is whether such a computationally efficient approximation captures sufficient contact dynamics for learning agile humanoid locomotion policies that transfer to real-world granular terrain.
+We investigate this question through cross-simulator evaluations and extensive hardware experiments.%
 }
 
 

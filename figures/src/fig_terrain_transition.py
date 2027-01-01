@@ -6,9 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from style import *
 import numpy as np
 from matplotlib.lines import Line2D
-import matplotlib.patheffects as pe
-from matplotlib.font_manager import FontProperties
-ICON = FontProperties(fname="/usr/share/fonts/truetype/ancient-scripts/Symbola_hint.ttf")
+from matplotlib.patches import Circle
+from matplotlib.transforms import Affine2D, ScaledTranslation
 D = json.load(open(HERE + "/data/terrain_transition.json"))
 TSL, PPO = "GM-Loco", "PPO-3D-RFT"
 BOX = dict(boxstyle="square,pad=0.25", fc="white", ec="black", lw=0.8)
@@ -16,6 +15,12 @@ LW = 1.5
 def picture(ax, img, label):
     ax.imshow(img); ax.set_axis_off()
     ax.text(0.02, 0.975, label, transform=ax.transAxes, ha="left", va="top", bbox=BOX, fontsize=15)
+def mark(fig, ax, x, y, ok, r=8.5):
+    """Check or cross mark in a filled circle (style of the submitted figure), centred at axes fraction (x, y); r in points."""
+    tr = Affine2D().scale(r / 72) + fig.dpi_scale_trans + ScaledTranslation(x, y, ax.transAxes)
+    ax.add_patch(Circle((0, 0), 1, transform=tr, fc="#4BAE4F" if ok else "#E21B1B", ec="none", clip_on=False, zorder=5))
+    for seg in ([[(-0.48, 0.0), (-0.14, -0.34), (0.50, 0.34)]] if ok else [[(-0.36, -0.36), (0.36, 0.36)], [(-0.36, 0.36), (0.36, -0.36)]]):
+        ax.add_line(Line2D(*zip(*seg), transform=tr, color="white", lw=2.6, solid_capstyle="butt", solid_joinstyle="miter", clip_on=False, zorder=6))
 def timeplot(ax, ylabel, yticks, ylim, xlim, xticks, bands, last):
     for (t0, t1, name) in bands:
         ax.axvspan(t0, t1, color=BAND, lw=0, zorder=0)
@@ -70,13 +75,10 @@ with mpl.rc_context(BIG):
         n = int(hh / aspect); o = (ww - n) // 2; return im[:, o:o + n]
     for k, (im, lab, note, ok) in enumerate([(fit(a), TSL, "High foot clearance", True), (fit(p), PPO, "Foot dragging", False)]):
         ax = fig.add_axes([k * (iw + 0.005), 1 - ih, iw, ih]); picture(ax, im, lab)
-        col = "#1E8A3E" if ok else "#CC2229"
-        # thumb icon (Symbola font) in green or red, then the note; a white outline keeps both readable on the photo
+        # check or cross mark, then the note
         xi = 0.30 if ok else 0.36
-        ax.text(xi, 0.075, "\U0001F44D" if ok else "\U0001F44E", transform=ax.transAxes, ha="right", va="center", fontsize=30, color=col,
-                fontproperties=ICON, path_effects=[pe.Stroke(linewidth=4.5, foreground="white"), pe.Stroke(linewidth=1.1, foreground=col), pe.Normal()])
-        ax.text(xi + 0.02, 0.075, note, transform=ax.transAxes, ha="left", va="center", fontsize=16, color="black",
-                path_effects=[pe.withStroke(linewidth=3, foreground="white")])
+        mark(fig, ax, xi - 0.03, 0.085, ok)
+        ax.text(xi + 0.02, 0.085, note, transform=ax.transAxes, ha="left", va="center", fontsize=16, color="black")
     x0, pw = 0.108, 0.882; ph = 0.152; gap = 0.042
     ph = 0.148; y3 = 0.083; y2 = y3 + ph + gap; y1 = y2 + ph + gap + 0.047
     ax1 = fig.add_axes([x0, y1, pw, ph]); ax2 = fig.add_axes([x0, y2, pw, ph]); ax3 = fig.add_axes([x0, y3, pw, ph])
