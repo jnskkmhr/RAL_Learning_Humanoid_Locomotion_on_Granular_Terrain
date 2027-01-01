@@ -5,6 +5,7 @@ from style import *
 import numpy as np
 D = json.load(open(HERE + "/data/hardware_vel_tracking.json"))
 ORDER = ["PPO-Rigid", "PPO-3D-RFT", "TSL-3D-RFT"]
+LABELS = {"PPO-Rigid": "PPO-Rigid", "PPO-3D-RFT": "PPO-3D-RFT", "TSL-3D-RFT": "GM-Loco"}
 OFF = {"PPO-Rigid": -0.02, "PPO-3D-RFT": 0.0, "TSL-3D-RFT": 0.02}  # horizontal offset so that the error bars do not overlap
 with mpl.rc_context(RC):
     fig = plt.figure(figsize=(WIDTH, 2.75))
@@ -25,7 +26,7 @@ with mpl.rc_context(RC):
     axs[0].set_ylim(0.25, 3.0); axs[1].set_ylim(0.3, 1.6)
     axs[0].set_ylabel("Average velocity (m/s)", labelpad=3)
     from matplotlib.lines import Line2D
-    fig.legend(handles=[Line2D([], [], color=C[n], marker="o", ms=4.5, lw=1.6, label=n) for n in ORDER], loc="upper center", ncol=3,
+    fig.legend(handles=[Line2D([], [], color=C[n], marker="o", ms=4.5, lw=1.6, label=LABELS[n]) for n in ORDER], loc="upper center", ncol=3,
                bbox_to_anchor=(0.53, 1.01), frameon=False, columnspacing=2.2, handlelength=1.8, handletextpad=0.5)
     out = HERE + "/../Results/hardware/hardware_vel_tracking.pdf"
-    fig.savefig(out); fig.savefig("/tmp/claude-353763860/s/553972618539/scratchpad/figs/new_vel.png", dpi=110)
+    fig.savefig(out)

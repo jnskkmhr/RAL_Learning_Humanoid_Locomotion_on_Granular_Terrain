@@ -10,7 +10,7 @@ import matplotlib.patheffects as pe
 from matplotlib.font_manager import FontProperties
 ICON = FontProperties(fname="/usr/share/fonts/truetype/ancient-scripts/Symbola_hint.ttf")
 D = json.load(open(HERE + "/data/terrain_transition.json"))
-TSL, PPO = "TSL-3D-RFT", "PPO-3D-RFT"
+TSL, PPO = "GM-Loco", "PPO-3D-RFT"
 BOX = dict(boxstyle="square,pad=0.25", fc="white", ec="black", lw=0.8)
 LW = 1.5
 def picture(ax, img, label):
@@ -50,7 +50,7 @@ with mpl.rc_context(BIG):
     ax2.plot(s["clearance_TSL"]["t"], s["clearance_TSL"]["y"], color=C[TSL], lw=LW)
     legend(ax2, cs=0.7, hl=1.0)
     fig.align_ylabels([ax1, ax2])
-    fig.savefig(HERE + "/../Results/simulation/sim_terrain_transition_v2.pdf"); fig.savefig("/tmp/claude-353763860/s/553972618539/scratchpad/figs/new_sim.png", dpi=110)
+    fig.savefig(HERE + "/../Results/simulation/sim_terrain_transition_v2.pdf")
     plt.close(fig)
 
     # ---------------- Fig. 9: hardware ----------------
@@ -91,4 +91,4 @@ with mpl.rc_context(BIG):
     ax3.plot(hw["torque_TSL"]["t"], hw["torque_TSL"]["y"], color=C[TSL], lw=LW)
     legend(ax2)
     fig.align_ylabels([ax1, ax2, ax3])
-    fig.savefig(HERE + "/../Results/hardware/terrain_transition_v3.pdf", dpi=300); fig.savefig("/tmp/claude-353763860/s/553972618539/scratchpad/figs/new_hw.png", dpi=110)
+    fig.savefig(HERE + "/../Results/hardware/terrain_transition_v3.pdf", dpi=300)

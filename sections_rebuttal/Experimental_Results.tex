@@ -1,18 +1,54 @@
 \section{Results}
 \label{sec:results}
-We evaluate the performance of the proposed control system for robust walking and running on different types of granular terrain in both simulation and real-world experiments.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/Results/hardware/hardware_vel_tracking.pdf}
+    \par\smallskip
+    {\scriptsize (c) Lateral walking (dry sand)\par}
+    \includegraphics[width=\linewidth]{figures_rebuttal/hardware_lateral.pdf}
+    \caption{
+    \revision{(a), (b) Velocity tracking of PPO-Rigid, PPO-3D-RFT, and our teacher-student policy (GM-Loco), where missing points indicate failures.
+    (c) Lateral walking, where bars show the mean $\pm$ std of onboard estimates and each image overlays four poses of one pass.}
+    }
+    \label{fig:hardware-vel-tracking-v2}
+    \vspace{-3mm}
+\end{figure}
+We evaluate our framework across real-world granular terrains and high-fidelity material point method (MPM) simulations.
+\revision{We first present hardware experiments (Sec.~\ref{sec:hardware}), followed by contact-model ablations and per-terrain evaluations in simulation (Sec.~\ref{sec:sim-eval}), behavioral and terrain-adaptation analyses (Sec.~\ref{sec:adaptation}), and dynamic jumping in simulation (Sec.~\ref{sec:jumping}).}
+
+\subsection{Hardware Experiments}
+\label{sec:hardware}
+We deploy the trained RL policy on a Unitree G1 humanoid robot to validate our approach in \revision{the} real world.
+The policy outputs joint position targets at $50$\,Hz, which are sent to the robot's low-level PD controller.
+We test the policy on three types of granular terrain, namely basalt, a beach volleyball court, and a beach, as illustrated in Fig.~\ref{fig:hardware-results}.
+\revision{We evaluate each policy using} success rate, velocity tracking error, and yaw tracking error as metrics.
+We consider an episode a failure if the robot fails to maintain upright posture and requires human intervention.
+\revision{Each policy is tested in one trial per terrain and commanded velocity, in which the robot traverses the terrain once in each direction.}
+
+\textbf{3D RFT enables successful running behavior and \revision{GM-Loco} improves velocity tracking performance.}
+We investigate the performance of the proposed controller on basalt and dry sand to analyze its robustness across different materials.
+\revision{We compare three policies at commanded velocities from $0.5$ to $2.5$\,m/s (Fig.~\ref{fig:hardware-vel-tracking-v2}(a) and (b)): PPO trained with IsaacLab's default rigid contact model (PPO-Rigid), PPO trained with \modelthreedrft (PPO-3D-RFT), and our terrain-adaptive teacher-student policy trained with \modelthreedrft (GM-Loco).}
+On dry sand, all controllers show comparable velocity tracking up to $1.0$\,m/s.
+At low speeds, the foot experiences small granular resistive forces, so \revision{PPO-Rigid} can still maintain balance and achieve accurate velocity tracking.
+However, at higher speeds ($\geq 1.5$\,m/s), \revision{PPO-Rigid} experiences substantial degradation in performance due to increased perturbations to the foot, and fails to walk above $1.5$\,m/s.
+Furthermore, while \revision{PPO-3D-RFT} and \revision{GM-Loco} maintain stable locomotion at the highest commanded velocity, \revision{GM-Loco} achieves the best velocity tracking.
+On basalt, which is rougher and less uniform than the volleyball court sand, \revision{PPO-Rigid} fails to maintain balance at all commanded velocities.
+The combination of granular slippage and uneven terrain exceeds what the rigid-contact-trained policy can handle.
+In contrast, \revision{PPO-3D-RFT} and \revision{GM-Loco} succeed across the entire range, with \revision{GM-Loco} achieving better tracking at every speed.
+
+\textbf{\revision{3D RFT facilitates the most stable policy in lateral walking.}}
+\revision{We also compare vanilla PPO policies trained with \modelthreedrft, 2D RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), and the jammed granular cone model~\cite{choi2023learning, luo2025mild} with a Coulomb friction model (\modelconemulti) on hardware in lateral walking on dry sand, with one pass per direction at about $0.5$\,m/s (Fig.~\ref{fig:hardware-vel-tracking-v2}(c)).
+Forward position drift is the displacement along the forward axis within $2$\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
+\modelthreedrft shows $47\%$ less forward position drift, $21\%$ less foot slippage, and $37\%$ less foot yaw than \modeltwodrft.
+\modelconemulti has the smallest foot yaw, and \modelthreedrft has $32\%$ higher swing clearance than \modelconemulti.}
 
 \subsection{Simulation Evaluation}
-
-We \revision{first} examine how the contact model used during training affects the bipedal locomotion policy \revision{by evaluating the success rate and path tracking error in circular walking on flat and rough terrain and in straight walking on deep sand}.
-\revision{We then compare the contact models against the material point method (MPM) in two rigid body intrusion experiments, in terms of contact force, horizontal travel distance, and ground penetration.}
-
-Next, we evaluate our terrain-adaptive policy across basalt, sand, and poppy seed terrain and compare it against policies trained with the rigid and 3D RFT contact models.
-Finally, we analyze the policy's ability to perceive and adapt its behavior during transitions among terrains of varying stiffness.
+\label{sec:sim-eval}
+\revision{In simulation, we evaluate (1) how the contact models affect RL policy performance, (2) how closely each contact model matches MPM in rigid-body intrusion, and (3) how GM-Loco outperforms the baselines across different granular terrain types.}
 
 \textbf{Simulation Setup: }
 We test on high-fidelity granular terrain simulated with the MPM solver~\cite{daviet2016semi} from NVIDIA Newton physics~\cite{newton_physics}.
-The evaluation uses two contact solvers: MuJoCo Warp~\cite{mujoco_warp} 
+The evaluation uses two contact solvers: MuJoCo Warp~\cite{mujoco_warp}
 handles the robot's whole-body and rigid contact dynamics, while the MPM solver computes contact forces on deformable sand.
 \revision{The MPM simulation uses a grid cell size of $2$\,cm, an initial particle spacing of $1.6$\,cm, and a time step of $5$\,ms.
 The granular material is cohesionless and is parameterized by its bulk density and internal friction coefficient, which are $1660$\,kg/m$^3$ and $0.88$ for basalt, $1800$\,kg/m$^3$ and $0.80$ for sand, and $640$\,kg/m$^3$ and $0.73$ for poppy seed.}
@@ -24,14 +60,12 @@ The success rate is measured by running $100$ episodes and computing the proport
 An episode is considered a failure if the robot violates the base height constraint ($p_z < 0.2\,\text{m}$), the orientation constraint ($|\theta_x| > \tfrac{\pi}{4}$ or $|\theta_y| > \tfrac{\pi}{4}$\,rad), or fails to complete the terrain within $10$\,s.
 The tracking error is measured as the mean absolute error between the commanded and measured base velocity, computed over $10$\,s episodes.
 
-\textbf{3D RFT facilitate the best RL policy performance.}
-\revision{We first train a PPO policy with each contact model.}
-The compared models are (1) IsaacLab's default rigid contact model (\modelrigid), (2) 2D RFT~\cite{li2013terradynamics} with a Coulomb friction model (\modeltwodrft), (3) the jammed granular cone model~\cite{choi2023learning, luo2025mild} with a Coulomb friction model (\modelconemulti), \revision{and} (4) \modelthreedrft~\cite{agarwal2023mechanistic}.
-We then evaluate each policy with MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
+\textbf{3D RFT \revision{facilitates} the best RL policy performance.}
+\revision{We evaluate the vanilla PPO policies trained with \modelthreedrft, \modeltwodrft, and \modelconemulti} in MPM simulation on poppy seed using success rate and path tracking error, computed via dynamic time warping between the executed and commanded trajectories.
 We select three evaluation scenarios, circular walking on flat terrain and \revision{on rough terrain with a sinusoidal height profile}, and straight walking on deep sand with a $30$\,cm depth and a low internal friction angle of $20^\circ$.
 These scenarios are chosen to highlight the performance difference among \revision{different contact models}, especially when the terrain involves complex tangential-direction intrusion dynamics.
 As shown in Table~\ref{tab:contact-ablation}, \modelthreedrft outperforms the baselines in all three scenarios, and the performance gap is more significant when the robot walks on rough terrain or deep sand.
-This is because \modelthreedrft better captures tangential intrusion dynamics, which is crucial for stabilization in lateral direction.
+This is because \modelthreedrft better captures tangential intrusion dynamics, which is crucial for stabilization in \revision{the} lateral direction.
 While domain randomization helps improve the performance of \modeltwodrft and \modelconemulti policies, it is not sufficient to match the performance of \modelthreedrft under difficult terrain conditions.
 
 \begin{table}[t]
@@ -87,13 +121,11 @@ The travel distance of \modelthreedrft correlates with that of MPM with a coeffi
     \vspace{-2mm}
 \end{figure}
 
-\textbf{Our policy with 3D RFT achieves the best performance across diverse granular terrain.}
-We assess the policy performance across basalt, sand, and poppy seed simulated by MPM. 
-We vary the internal friction coefficient $\intfric$ and grain density $\density$ to respective values for each terrain.
-Here, we compare three policies: (1) \modelrigid, (2) PPO policies trained with \modelthreedrft contact model, and (3) our proposed terrain-aware teacher-student policy (\ours) trained with 3D-RFT contact model.
+\textbf{\revision{GM-Loco} achieves the best performance across diverse granular \revision{terrains}.}
+We next assess \revision{PPO-Rigid, PPO-3D-RFT, and GM-Loco} across basalt, sand, and poppy seed simulated by MPM, varying the internal friction coefficient $\intfric$ and grain density $\density$ to each material's values.
 We sample forward velocity commands from $1.0$ to $2.5$\,m/s to evaluate walking and running behaviors.
-Results summarized in Table~\ref{tab:mpm-evaluation} demonstrate that the policies trained with \modelthreedrft achieve substantially higher success rates and tracking accuracy than \modelrigid, and \ours achieves the best tracking accuracy overall.
-As evaluation terrain becomes softer, the success rate of \modelrigid drops sharply, confirming that accurate granular contact modeling during training is critical for locomotion over granular terrain.
+Results summarized in Table~\ref{tab:mpm-evaluation} demonstrate that \revision{PPO-3D-RFT and GM-Loco} achieve substantially higher success rates and tracking accuracy than \revision{PPO-Rigid}, and \revision{GM-Loco} achieves the best tracking accuracy overall.
+As evaluation terrain becomes softer, the success rate of \revision{PPO-Rigid} drops sharply, confirming that accurate granular contact modeling during training is critical for locomotion over granular terrain.
 
 \begin{table}[t]
     \centering
@@ -111,15 +143,15 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
         \toprule
         Terrain & Policy & Contact Model & $\sr$ & $\ev$ & $\eyaw$ \\
         \midrule
-        \multirow{3}{*}{basalt} & \ours & \modelthreedrft & $\valb{100}$ & $\valstdb{0.29}{0.15}$ & $\valstdb{0.93}{0.27}$ \\
+        \multirow{3}{*}{basalt} & \revision{GM-Loco} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.29}{0.15}$ & $\valstdb{0.93}{0.27}$ \\
         {} & PPO & \modelthreedrft & $\valb{100}$ & $\valstd{0.35}{0.18}$  & $\valstd{2.71}{0.89}$ \\
         {} & PPO & \modelrigid & $98$ & $\valstd{0.35}{0.17}$ & $\valstd{1.55}{0.67}$ \\
         \midrule
-        \multirow{3}{*}{sand} & \ours & \modelthreedrft & $\valb{100}$ & $\valstdb{0.33}{0.14}$  & $\valstdb{1.86}{0.47}$ \\
+        \multirow{3}{*}{sand} & \revision{GM-Loco} & \modelthreedrft & $\valb{100}$ & $\valstdb{0.33}{0.14}$  & $\valstdb{1.86}{0.47}$ \\
         {} & PPO & \modelthreedrft & $\valb{100}$  & $\valstd{0.35}{0.14}$  & $\valstd{2.14}{0.85}$ \\
         {} & PPO & \modelrigid & $0$ & N/A & N/A \\
         \midrule
-        \multirow{3}{*}{poppy seed} & \ours & \modelthreedrft & $\valb{100}$ &  $\valstdb{0.35}{0.14}$ & $\valstd{2.07}{0.42}$ \\
+        \multirow{3}{*}{poppy seed} & \revision{GM-Loco} & \modelthreedrft & $\valb{100}$ &  $\valstdb{0.35}{0.14}$ & $\valstd{2.07}{0.42}$ \\
         {} & PPO & \modelthreedrft & $\valb{100}$ &  $\valstd{0.36}{0.12}$ & $\valstdb{1.77}{0.73}$ \\
         {} & PPO & \modelrigid & $0$ & N/A & N/A \\
         \bottomrule
@@ -129,8 +161,64 @@ As evaluation terrain becomes softer, the success rate of \modelrigid drops shar
     \vspace{-2mm}
 \end{table}
 
+\subsection{\revision{Behavioral Analysis and Terrain Adaptation}}
+\label{sec:adaptation}
+
+\textbf{\revision{GM-Loco shows a lower peak ankle torque.}}
+Next, we analyze the resulting behavior of our teacher-student policy on hardware while walking on dry sand.
+To this end, we pay attention to the ankle pitch torque estimated from the measured motor currents.
+Fig.~\ref{fig:hardware-energy} shows the estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s).
+\revision{GM-Loco} shows a lower peak ankle pitch torque than \revision{PPO-Rigid} and \revision{PPO-3D-RFT} on both legs.
+This finding aligns with the observation in the supplementary video that our controller exhibits the least stamping motion and kicks up the least sand among the three controllers.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/Results/hardware/ankle_torque.pdf}
+    \caption{
+    Estimated ankle pitch torques during forward walking ($v = 1.5$\,m/s) for \revision{PPO-Rigid (Rigid), PPO-3D-RFT (3D-RFT), and GM-Loco (Ours)}.
+    }
+    \label{fig:hardware-energy}
+    \vspace{-3mm}
+\end{figure}
+
+\textbf{\revision{Online adaptation under terrain transition.}}
+To evaluate terrain stiffness estimation and adaptation, we test \revision{GM-Loco} in simulation on three consecutive sand layers of increasing softness (basalt, dry sand, and poppy seed) simulated with the MPM solver.
+On hardware, we achieve this terrain variation by building a pile of loosely packed sand.
+In simulation, swing foot clearance stays near its nominal value of $9$\,cm on stiff terrain and rises up to $16$\,cm on softer terrain to avoid dragging the foot into the ground, as shown in Fig.~\ref{fig:adaptation}.
+This adaptation tracks the decoded terrain stiffness $\mediascalingnorm$, which drops sharply as the robot enters softer sand layers, showing that the policy perceives terrain conditions and adjusts its behavior accordingly.
+
+\revision{On hardware, we test this transition} while walking at $v = 0.5$\,m/s, as shown in Fig.~\ref{fig:adaptation-hw}.
+\revision{GM-Loco} maintains positive foot clearance throughout the transition, while \revision{PPO-3D-RFT}'s foot clearance repeatedly drops below the ground reference, indicating foot dragging. Correspondingly, \revision{PPO-3D-RFT} exhibits large, reactive joint torque spikes from repeated balance recovery (consistent with the hardware video), whereas \revision{GM-Loco} maintains a bounded torque profile. The predicted ground stiffness also tracks the terrain condition, indicating that our terrain-aware policy correctly identifies the terrain.
+
+\begin{figure}[t]
+    \vspace{1mm}
+    \centering
+    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/sim_terrain_transition_v2.pdf}
+    \caption{
+        Online terrain estimation and adapted left foot clearance in MPM simulation.
+        When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
+    }
+    \label{fig:adaptation}
+    \vspace{-2mm}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=1.0\linewidth]
+    {figures/Results/hardware/terrain_transition_v3.pdf}
+    \caption{
+        Online terrain stiffness estimation, swing foot clearance (left foot), and total joint torque (leg+waist) from hardware experiment.
+        \revision{GM-Loco} maintains consistent walking behavior while \revision{PPO-3D-RFT} loses balance during terrain transition.
+        The shaded region marks the interval during which the foot is on the soft sand patch.
+    }
+    \label{fig:adaptation-hw}
+    \vspace{-3mm}
+\end{figure}
+
+\subsection{\revision{Extension to Dynamic Jumping}}
+\label{sec:jumping}
 \textbf{3D RFT enables jumping on granular terrain.}
-We train a \modelthreedrft controller to imitate a jump retargeted from human motion capture using the assistive wrench from ZEST~\cite{sleiman2026zest}.
+\revision{Finally, to test whether 3D RFT extends beyond walking and running to more dynamic maneuvers, we} train a \revision{PPO-3D-RFT} controller to imitate a jump retargeted from human motion capture using the assistive wrench from ZEST~\cite{sleiman2026zest}.
 \revision{We then remove assistance and reward forward center-of-mass velocity during push-off and flight (Fig.~\ref{fig:jumping}).}
 Further implementation details are available on our project page.
 
@@ -149,95 +237,5 @@ Further implementation details are available on our project page.
     \end{minipage}
     \caption{\revision{Two rollouts on packed poppy seeds in Newton MPM. PPO-Rigid falls before takeoff. The PPO-3D-RFT policy jumps forward and lands on both feet.}}
     \label{fig:jumping}
-    \vspace{-3mm}
-\end{figure}
-
-\subsection{Hardware Experiments}
-\label{sec:hardware}
-We deploy the trained RL policy on a Unitree G1 humanoid robot to validate our approach in real world.
-The policy outputs joint position targets at $50$\,Hz, which are sent to the robot's low-level PD controller.
-We test the policy on three types of granular terrain, namely basalt, a beach volleyball court, and a beach, as illustrated in Fig.~\ref{fig:hardware-results}.
-As in simulation, we use success rate, velocity tracking error, and yaw tracking error as metrics.
-We consider an episode a failure if the robot fails to maintain upright posture and requires human intervention.
-\revision{Each policy is tested in one trial per terrain and commanded velocity, in which the robot traverses the terrain once in each direction.}
-
-\textbf{3D RFT enables successful running behavior and our teacher-student policy improves velocity tracking performance.} 
-We investigate the performance of the proposed controller on basalt and dry sand to analyze its robustness across different materials.
-Specifically, we compare (1) \modelrigid, (2) \modelthreedrft, and (3) \ours, with commanded velocities of $0.5$, $1.0$, $1.5$, $2.0$, and $2.5$\,m/s as shown in Fig.~\ref{fig:hardware-vel-tracking-v2}(a) and (b).
-On dry sand, all controllers show comparable velocity tracking up to $1.0$\,m/s.
-At low speeds, the foot experiences small granular resistive forces, so \modelrigid can still maintain balance and achieve accurate velocity tracking.
-However, at higher speeds ($\geq 1.5$\,m/s), \modelrigid experiences substantial degradation in performance due to increased perturbations to the foot, and fails to walk above $1.5$\,m/s. 
-Furthermore, while \modelthreedrft and \ours maintain stable locomotion at the highest commanded velocity, \ours achieves the best velocity tracking.
-On basalt, which is rougher and less uniform than the volleyball court sand, \modelrigid fails to maintain balance at all commanded velocities.
-The combination of granular slippage and uneven terrain exceeds what the rigid-contact-trained policy can handle.
-In contrast, \modelthreedrft and \ours successfully achieve locomotion across the entire range, with \ours achieving better velocity tracking than \modelthreedrft at all commanded velocities.
-
-\revision{We also compare the policies trained with \modelthreedrft, \modeltwodrft, and \modelconemulti on hardware in lateral walking on dry sand, with one pass per direction at about $0.5$\,m/s (Fig.~\ref{fig:hardware-vel-tracking-v2}(c)).
-Forward position drift is the displacement along the forward axis within $2$\,s windows, foot slippage and foot yaw are the horizontal displacement and the yaw range of the foot during the stance phase, and swing clearance is the peak foot height during swing.
-\modelthreedrft shows $47\%$ less forward position drift, $21\%$ less foot slippage, and $37\%$ less foot yaw than \modeltwodrft.
-\modelconemulti has the smallest foot yaw, and \modelthreedrft has $32\%$ higher swing clearance than \modelconemulti.}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\linewidth]{figures/Results/hardware/hardware_vel_tracking.pdf}
-    \par\smallskip
-    {\scriptsize (c) Lateral walking (dry sand)\par}
-    \includegraphics[width=\linewidth]{figures_rebuttal/hardware_lateral.pdf}
-    \caption{
-    \revision{(a), (b) Velocity tracking of PPO-Rigid, PPO-3D-RFT, and our teacher-student policy (TSL-3D-RFT), where missing points indicate failures.
-    (c) Lateral walking, where bars show the mean $\pm$ std of onboard estimates and each image overlays four poses of one pass.}
-    }
-    \label{fig:hardware-vel-tracking-v2}
-    \vspace{-3mm}
-\end{figure}
-
-\textbf{\revision{Our policy shows a lower peak ankle torque.}}
-Next, we analyze the resulting behavior of our teacher-student policy on hardware while walking on dry sand. 
-To this end, we pay attention to the ankle pitch torque estimated from the measured motor currents.
-Fig.~\ref{fig:hardware-energy} shows the estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s).
-Our policy shows a lower peak ankle pitch torque than \modelrigid and \modelthreedrft on both legs.
-This finding aligns with the observation in the supplementary video that our controller exhibits the least stamping motion and kicks up the least sand among the three controllers.
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=0.8\linewidth]{figures/Results/hardware/ankle_torque.pdf}
-    \caption{
-    Estimated left and right ankle pitch torques during forward walking ($v = 1.5$\,m/s), comparing \modelrigid, \modelthreedrft, and \ours.
-    }
-    \label{fig:hardware-energy}
-    \vspace{-3mm}
-\end{figure}
-
-\subsection{Locomotion under Terrain Transition}
-To evaluate terrain stiffness estimation and adaptation, we test our teacher-student policy in simulation on three consecutive sand layers of increasing softness (basalt, dry sand, and poppy seed) simulated with the MPM solver. 
-On hardware, we achieve this terrain variation by building a pile of loosely packed sand.
-In simulation, swing foot clearance stays near its nominal value of $9$\,cm on stiff terrain and rises up to $16$\,cm on softer terrain to avoid dragging the foot into the ground, as shown in Fig.~\ref{fig:adaptation}.
-This adaptation tracks the decoded terrain stiffness $\mediascalingnorm$, which drops sharply as the robot enters softer sand layers, showing that the policy perceives terrain conditions and adjusts its behavior accordingly.
-
-\revision{On hardware, we test this transition} while walking at $v = 0.5$\,m/s, as shown in Fig.~\ref{fig:adaptation-hw}.
-\ours maintains positive foot clearance throughout the transition, while the PPO policy's foot clearance repeatedly drops below the ground reference, indicating that the foot drags into the sand rather than clearing it. This is corroborated by the recorded joint torques, where PPO exhibits large, reactive torque spikes indicative of repeated balance recovery, consistent with the foot-dragging observed in the hardware video, whereas \ours maintains a comparatively bounded torque profile. The predicted ground stiffness also tracks the terrain condition, indicating that our terrain-aware policy correctly identifies the terrain.
-
-\begin{figure}[t]
-    \vspace{1mm}
-    \centering
-    \includegraphics[width=1.0\linewidth]{figures/Results/simulation/sim_terrain_transition_v2.pdf}
-    \caption{
-        Online terrain estimation and adapted left foot clearance in MPM simulation.
-        When the robot moves from stiff to softer granular layers, the predicted terrain stiffness drops, and foot clearance increases to clear the foot from the ground.
-    }   
-    \label{fig:adaptation}
-    \vspace{-2mm}
-\end{figure}
-
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=1.0\linewidth]
-    {figures/Results/hardware/terrain_transition_v3.pdf}
-    \caption{
-        Online terrain stiffness estimation, swing foot clearance (left foot), and total joint torque (leg+waist) from hardware experiment.
-        Our method maintains consistent walking behavior while baseline PPO loses balance during terrain transition.
-        The shaded region marks the interval during which the foot is on the soft sand patch.
-    }
-    \label{fig:adaptation-hw}
     \vspace{-3mm}
 \end{figure}

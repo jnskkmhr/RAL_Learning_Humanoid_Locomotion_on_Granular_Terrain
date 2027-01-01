@@ -11,6 +11,6 @@ RC = {
     "xtick.major.size": 3, "ytick.major.size": 3, "xtick.major.pad": 3, "ytick.major.pad": 3,
 }
 C = {"3D-RFT": "#3B78D8", "Heuristic-RFT": "#3AA67A", "Cone": "#E8872F", "MPM": "#16213E",
-     "PPO-Rigid": "#8A8F98", "PPO-3D-RFT": "#3B78D8", "TSL-3D-RFT": "#16213E"}
+     "PPO-Rigid": "#8A8F98", "PPO-3D-RFT": "#3B78D8", "TSL-3D-RFT": "#16213E", "GM-Loco": "#16213E"}
 GRID = dict(color="#cccccc", lw=0.5)
 BAND = "#E9C9C9"  # shading of the soft-terrain interval
