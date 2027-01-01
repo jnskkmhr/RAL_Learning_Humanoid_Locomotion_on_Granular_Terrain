@@ -847,6 +847,7 @@ As a consequence of this reduced-order model, materials with the same $\mediasca
 }
 
 \textbf{The policy acts on the estimate.}
+\junnosuke{This needs improvement in fig R4.}
 To test whether the adaptation is driven by the terrain estimate and not by the locomotion state, we replace the estimate given to the policy in MPM simulation.
 The robot walks at 0.5\,m/s across four grounds in sequence, rigid ground followed by three granular layers with bulk densities of 2400, 1800, and 1200\,kg/m$^3$.
 In each trial, we give the policy a latent for which the decoder returns the terrain stiffness of one of these grounds, and we keep this stiffness fixed over all four grounds.
